@@ -20,7 +20,7 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 - When changing public API or behavior, update:
   - `docs/shared/**` (single source for the three usage chapters and badges; then run `pnpm docs:sync`)
   - Do not hand-edit the README injected chapters or generated `docs/guide/{examples,comparison,api}.md`
-  - Interactive examples live under `docs/examples/**`
+  - Interactive examples live under `docs/examples/**`. In the examples chapter, place `<!-- demo: id -->` right under the matching `###`; the site expands it to a “Try it” control that opens a right-hand drawer. Each demo must prove the adjacent H3 claim (a perceptible difference) and be registered in `docs/.vitepress/theme/demo-registry.ts`
   - the `Unreleased` section of `CHANGELOG.md`
 - Edit README badge chrome only in `docs/shared/readme-badges.md`.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat` / `fix` / `docs` / `refactor` / `test` / `chore` …). Mark breaking changes with `!` and a `BREAKING CHANGE:` footer. The `release:` prefix is reserved for releases.
