@@ -3,23 +3,9 @@ import DemoBlock from '../.vitepress/theme/components/DemoBlock.vue'
 import Demo from '../examples/intro/App.vue'
 </script>
 
-# 上手
+# 快速开始
 
-vue-layerx 让你用**命令式**打开业务弹层，同时继续使用项目里已有的 Dialog / Drawer / Popup——不必换掉现有弹层容器，也不必为引库再造一套弹窗。
-
-```ts
-const useDialog = createLayer(ElDialog)
-const dialog = useDialog(HelloWorld)
-dialog.$open()
-```
-
-<DemoBlock :demo="Demo" preview-only />
-
-> 同一套 API 支持 **Vue 3.3+** 与 **Vue 2.7**（同包；差异见 [Vue 2.7 兼容](/guide/vue2)）。
-
-## 解决什么问题
-
-弹层一多，页面容易堆 `visible` 样板；内容和 Dialog / Drawer 写死在一起后，换容器、页内复用都很痛。vue-layerx 只提供命令式 API，把「容器」和「内容」拆开编排。
+用命令式打开弹层：容器继续用项目里的 Dialog / Drawer，内容写成普通组件。和传统写法的差别见 [对比](/guide/comparison)。
 
 ## 安装
 
@@ -29,19 +15,40 @@ pnpm add vue-layerx
 npm install vue-layerx
 ```
 
-需要 Vue `^3.3.0` 或 `^2.7.0`。
+需要 Vue `^3.3.0` 或 `^2.7.0`。同一套 API，Vue 2.7 差异见 [Vue 2.7](/guide/vue2)。
 
-## 核心概念
+## 三步上手
+
+```ts
+import { createLayer } from 'vue-layerx'
+import { ElDialog } from 'element-plus'
+import HelloWorld from './HelloWorld.vue'
+
+// 1. 绑定容器，得到组合式函数
+const useDialog = createLayer(ElDialog)
+
+// 2. 绑定内容，得到实例
+const dialog = useDialog(HelloWorld)
+
+// 3. 命令式打开
+dialog.$open()
+```
+
+通常把第 1 步抽到 `composables/dialog.ts`，各页面只做 2、3 步。
+
+<DemoBlock :demo="Demo" preview-only />
+
+## 容器与内容
 
 | | 职责 | 例子 |
 |--|------|------|
-| **容器（container）** | 显隐、遮罩、标题栏等 | `ElDialog`、`ElDrawer`、项目内 `BaseDialog` |
-| **内容（content）** | 普通业务组件，可页内复用 | `HelloWorld`、`UserForm` |
+| **容器** | 显隐、遮罩、标题栏等 | `ElDialog`、`ElDrawer`、项目内 `BaseDialog` |
+| **内容** | 普通业务组件，可页内复用 | `HelloWorld`、`UserForm` |
 
 ```text
-createLayer(容器)  →  useDialog(内容)  →  instance.open()
+createLayer(容器) → useDialog(内容) → dialog.$open()
 ```
 
 ## 接下来
 
-完整用法按 README 叙事阅读 [示例](/guide/examples)，需要时查 [API](/guide/api)（站点内悬停可预览签名）。约定与案例见 [最佳实践](/guide/cookbook/)。顶栏 **Demos** 可打开独立示例站。
+完整用法见 [用法示例](/guide/examples)。也可先看 [与传统写法对比](/guide/comparison)，或查 [API](/guide/api)。
