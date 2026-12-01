@@ -78,6 +78,8 @@ dialog.close()
 
 > Calling `$open` / `open` again while the layer is open **fully replaces** the previous open config: after `$open({ id: 1 })`, calling `$open({ mode: 'create' })` drops the `id` prop.
 
+> `open({ ... })` accepts only a plain object (a per-open snapshot)—do not pass a function. Keep live defaults on `createLayer` / `defineLayer` / `useDialog` instead.
+
 > `createLayer` config focuses on the layer container, while `useDialog` / `open` config focuses on the layer content. See [Config stages and priority](#config-stages-and-priority) for the full rules.
 
 <SharedDemo id="basic" />

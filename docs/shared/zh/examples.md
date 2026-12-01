@@ -78,6 +78,8 @@ dialog.close()
 
 > 打开状态下再次 `$open` / `open` 会**整体替换**上一次的 open 配置：`$open({ id: 1 })` 后 `$open({ mode: 'create' })`，`id` 参数会被覆盖。
 
+> `open({ ... })` 只接受普通对象（当次快照），不要传函数；要跟着数据变的默认值写在 `createLayer` / `defineLayer` / `useDialog` 等处。
+
 > `createLayer` 的配置侧重弹窗容器，`useDialog` / `open` 的配置侧重弹窗内容，完整规则见 [配置逻辑与优先级](#配置逻辑与优先级)。
 
 <!-- demo: basic -->
