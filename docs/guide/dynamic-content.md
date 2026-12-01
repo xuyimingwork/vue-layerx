@@ -9,7 +9,7 @@ import AsyncAppSource from '../examples/dynamic-content/AsyncApp.vue?raw'
 import HeavySource from '../examples/dynamic-content/HeavyForm.vue?raw'
 </script>
 
-# 动态指定内容组件
+# 动态内容
 
 多数时候在 `useDialog(UserForm)` 里绑死内容即可。若打开前才知道要弹哪一个（路由式调度、AI 意图驱动的表单等），可以**创建实例时不传内容**，在 `open` 里再传入 `component`。
 
@@ -86,4 +86,4 @@ dialog.open({
 
 ## 下一步
 
-`confirm` 等结果见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。`bindHost` / Host 见 [上下文与生命周期](/guide/context-lifecycle)；`clone` 等见 [实例的更多能力](/guide/instance)。
+`confirm` 等结果见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。`bindHost` / Host 见 [上下文与生命周期](/guide/context-lifecycle)；`clone` 等见 [API：LayerInstance](/guide/api#layerinstance)。

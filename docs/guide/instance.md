@@ -1,8 +1,10 @@
 # 实例的更多能力
 
+> 成员表以 [API：LayerInstance](/guide/api#layerinstance) 为准；本页保留 `clone` / 组件引用 / `unmount` 的叙述示例。
+
 [打开与关闭](/guide/examples#基本用法) 里已经用过 `open` / `close` / `visible`。这里补充克隆、拿组件引用、`unmount`。
 
-要从弹层拿回数据，见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。provide / `bindHost` / 卸 Host，见 [上下文与生命周期](/guide/context-lifecycle)。成员表见 [API：LayerInstance](/guide/api#layerinstance)。
+要从弹层拿回数据，见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。provide / `bindHost` / 卸 Host，见 [上下文与生命周期](/guide/context-lifecycle)。
 
 ## 克隆一份独立实例
 
@@ -31,4 +33,4 @@ dialog.content?.validate?.()
 
 ## 下一步
 
-[用 adapter 统一改配置](/guide/adapter)
+[Adapter](/guide/adapter)

@@ -1,6 +1,6 @@
-# 最佳实践
+# 约定清单
 
-建议先读完侧栏「基础」；下面是项目里写弹层时的**约定清单**，完整场景见文末两篇案例。
+建议先读完侧栏「上手」与「指南」；下面是项目里写弹层时的**约定清单**，完整场景见文末案例。
 
 ## 先内容，再弹层反应
 
@@ -8,7 +8,7 @@
 
 不要用「内容如何控制弹窗」思考，而要用「弹窗如何基于内容的**事件**作出反应」。反应不对时，优先查是否缺事件或事件数据不够，而不是给内容注入 `close()`。
 
-详见 [用事件关闭弹层](/guide/examples#关闭弹窗)、[设计决策](/guide/design)。
+详见 [用事件关闭弹层](/guide/examples#关闭弹窗)、[设计思路](/guide/design)。
 
 ## 确定归内容，取消归壳
 
@@ -21,7 +21,7 @@
 
 **例外**：壳没有取消、页内复用、或按钮语义是「完成某步」而非放弃编辑（例如审核结果页的「完成」）——由内容自管，确认放在 **emit 之前**。壳已提供统一取消时，内容再写一个 `emit('cancel')` + `closeOn` 的取消，容易和 `beforeClose` 分叉，应避免。
 
-示范见 [综合案例](./form-workflow)。
+示范见 [表单与审批](./form-workflow)。
 
 ## 离开确认走壳 `beforeClose`
 
@@ -51,8 +51,8 @@
 
 | 场景 | 篇目 |
 |------|------|
-| 操作区既投壳槽又要页内落点（同款 `visible-outside` / 外壳不同时复用内层） | [页内与弹层共用操作区](./action-dual-host) |
-| 新建 / 编辑 / 详情 / 审批，壳取消与 `beforeClose`，页内复用 | [综合案例：用户域 CRUD + 审批](./form-workflow) |
-| 同一详情组件叠多层、自引用 `useDialog` | [详情里再开同款详情](./nested-self) |
+| 操作区既投壳槽又要页内落点（同款 `visible-outside` / 外壳不同时复用内层） | [操作区双宿主](./action-dual-host) |
+| 新建 / 编辑 / 详情 / 审批，壳取消与 `beforeClose`，页内复用 | [表单与审批](./form-workflow) |
+| 同一详情组件叠多层、自引用 `useDialog` | [嵌套同款详情](./nested-self) |
 
-相关进阶：[等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)、[上下文与生命周期](/guide/context-lifecycle)、[用 adapter 统一改配置](/guide/adapter)、[容器与内容未拆分](/guide/no-container)。更全的探索示例见导航栏 **Demos**。
+相关进阶：[等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)、[上下文与生命周期](/guide/context-lifecycle)、[Adapter](/guide/adapter)、[容器与内容未拆分](/guide/no-container)。更全的探索示例见导航栏 **Demos**。

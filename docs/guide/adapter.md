@@ -6,9 +6,9 @@ import DialogSource from '../examples/legacy/UserDialog.vue?raw'
 import FormSource from '../examples/legacy/UserForm.vue?raw'
 </script>
 
-# 用 adapter 统一改配置
+# Adapter
 
-> 多数业务页作者可以跳过本章。一般是维护 `composables/dialog.ts` 这类文件时才需要。
+用 adapter 在配置合并完成后统一改结果。多数业务页作者可以跳过本章——一般是维护 `composables/dialog.ts` 这类文件时才需要。
 
 前面写过：配置会从 `createLayer`、`defineLayer`、`open` 等处叠在一起，[越靠后的优先级越高](/guide/examples#配置逻辑与优先级)。
 

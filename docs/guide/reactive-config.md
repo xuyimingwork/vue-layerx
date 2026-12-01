@@ -1,5 +1,7 @@
 # 响应式配置
 
+> 响应式写法见 [用法示例 · 基本用法](/guide/examples#基本用法)；本页保留细节说明。
+
 有时默认标题要跟语言包走，或倒计时要反映在标题上。  
 `createLayer`、`defineLayer`、`useDialog`（以及后面的 `clone`）的配置，除了传普通对象，还可以传 `ref`、`computed` 或返回配置的函数——配置会保持「活的」。
 
@@ -42,4 +44,4 @@ dialog.open({ props: { id: row.id } }) // 正确
 
 ## 下一步
 
-要从弹层拿回数据再继续，见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。`clone`、模块单例等见 [实例的更多能力](/guide/instance)。
+要从弹层拿回数据再继续，见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。`clone`、模块单例等见 [API：LayerInstance](/guide/api#layerinstance)。

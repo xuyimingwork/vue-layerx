@@ -5,7 +5,7 @@ import AppSource from '@docs/examples/nested-self/App.vue?raw'
 import DetailSource from '@docs/examples/nested-self/UserDetail.vue?raw'
 </script>
 
-# 详情里再开同款详情
+# 嵌套同款详情
 
 好友详情、关联单据、组织树点进下一级——**同一份** `UserDetail`：页内嵌入、弹层打开、再叠一层同款。每层独立 instance，互不影响。
 

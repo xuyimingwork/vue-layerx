@@ -8,7 +8,7 @@ import NestedAppSource from '@docs/examples/action-dual-host/NestedApp.vue?raw'
 import ReviewSource from '@docs/examples/action-dual-host/ReviewPanel.vue?raw'
 </script>
 
-# 页内与弹层共用操作区
+# 操作区双宿主
 
 同一内容常会既嵌在页面里，又用弹层打开。操作按钮在弹层里多半要投到壳的 `footer` / `action`，在页内却还要留在正文旁边。
 
@@ -40,7 +40,7 @@ import ReviewSource from '@docs/examples/action-dual-host/ReviewPanel.vue?raw'
   ]"
 />
 
-下一篇 [综合案例](./form-workflow) 的审批页内复用，也是这一场景。
+下一篇 [表单与审批](./form-workflow) 的审批页内复用，也是这一场景。
 
 ## 场景二：页内 / 弹层外壳不同
 
@@ -74,4 +74,4 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
 
 ## 下一步
 
-综合业务串场见 [综合案例：用户域 CRUD + 审批](./form-workflow)。`LayerTemplate` 基础用法见 [向弹层投递插槽](/guide/examples#插槽投递)。
+综合业务串场见 [表单与审批](./form-workflow)。`LayerTemplate` 基础用法见 [向弹层投递插槽](/guide/examples#插槽投递)。
