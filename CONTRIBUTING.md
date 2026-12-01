@@ -18,9 +18,11 @@
 - 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。分端实现只放在 `src/compat/vue2` 与 `src/compat/vue3`。
 - 不引入运行时依赖。
 - 改动公开 API 或行为时，同步更新：
-  - `README.md` 与 `README.en.md`
-  - `docs/`
+  - `docs/shared/**`（用法三章与徽章的唯一源；改完跑 `pnpm docs:sync`）
+  - 不要手改 `README` 三章区或生成的 `docs/guide/{examples,comparison,api}.md`
+  - 文内交互示例改 `docs/examples/**`
   - `CHANGELOG.md` 的 `Unreleased` 小节
+- README 徽章区只改 `docs/shared/readme-badges.md`。
 - 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/)（`feat` / `fix` / `docs` / `refactor` / `test` / `chore` …）。破坏性变更用 `!` 并写 `BREAKING CHANGE:`。`release:` 前缀保留给发版。
 
 ## 开发环境
@@ -46,10 +48,12 @@ pnpm test:integration:all    # 先 build，再并行 vue3 + vue2
 pnpm test:ci                 # 与 CI 同门禁：typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus 示例（短名 demos）
 pnpm demos:vue2              # Vue 2.7 + Element UI 示例
-pnpm docs:dev                # 文档站
+pnpm docs:dev                # 文档站（会先 docs:sync）
+pnpm docs:sync               # 从 docs/shared 生成 README 与用法页
+pnpm docs:sync:check         # CI：shared 与生成物是否一致
 ```
 
-提 PR 前请确保 `pnpm test:ci` 与 `pnpm readme:toc --check` 通过。
+提 PR 前请确保 `pnpm test:ci` 与 `pnpm docs:sync:check` 通过。
 
 ## 项目结构
 
@@ -59,7 +63,7 @@ tests-vue3/     Vue 3 集成测试
 tests-vue2/     Vue 2.7 集成测试
 demos-vue3/     Vue 3 示例
 demos-vue2/     Vue 2.7 示例
-docs/           文档站与 ADR
+docs/           文档站与 ADR（用法三章源在 docs/shared）
 ```
 
 ## 测试

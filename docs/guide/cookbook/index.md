@@ -8,7 +8,7 @@
 
 不要用「内容如何控制弹窗」思考，而要用「弹窗如何基于内容的**事件**作出反应」。反应不对时，优先查是否缺事件或事件数据不够，而不是给内容注入 `close()`。
 
-详见 [用事件关闭弹层](/guide/close-on)、[设计决策](/guide/design)。
+详见 [用事件关闭弹层](/guide/examples#关闭弹窗)、[设计决策](/guide/design)。
 
 ## 确定归内容，取消归壳
 
@@ -38,14 +38,14 @@
 
 ## 默认跟内容走
 
-标题、宽度、`closeOn`、`beforeClose` 等默认契约用 `defineLayer` 与内容 co-locate；调用方用 `useDialog` / `open` 覆盖当次行为。详见 [在内容组件里配置弹层](/guide/define-layer)、[配置如何合并](/guide/config-merge)。
+标题、宽度、`closeOn`、`beforeClose` 等默认契约用 `defineLayer` 与内容 co-locate；调用方用 `useDialog` / `open` 覆盖当次行为。详见 [在内容组件里配置弹层](/guide/examples#内容组件配置)、[配置如何合并](/guide/examples#配置逻辑与优先级)。
 
 ## 排错：关不了或不该关
 
 1. 内容是否 `emit` 了约定事件？载荷是否够 `when` 判断？  
 2. `closeOn` 是否被 `use` / `open` 盖掉？  
 3. 壳取消是否绕过了 `beforeClose`？  
-4. 插槽名是否与容器一致？（见 [LayerTemplate](/guide/layer-template)）
+4. 插槽名是否与容器一致？（见 [LayerTemplate](/guide/examples#插槽投递)）
 
 ## 完整案例
 
@@ -55,4 +55,4 @@
 | 新建 / 编辑 / 详情 / 审批，壳取消与 `beforeClose`，页内复用 | [综合案例：用户域 CRUD + 审批](./form-workflow) |
 | 同一详情组件叠多层、自引用 `useDialog` | [详情里再开同款详情](./nested-self) |
 
-相关进阶：[等待弹层结果](/guide/confirm)、[上下文与生命周期](/guide/context-lifecycle)、[用 adapter 统一改配置](/guide/adapter)、[容器与内容未拆分](/guide/no-container)。更全的探索示例见导航栏 **Demos**。
+相关进阶：[等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)、[上下文与生命周期](/guide/context-lifecycle)、[用 adapter 统一改配置](/guide/adapter)、[容器与内容未拆分](/guide/no-container)。更全的探索示例见导航栏 **Demos**。

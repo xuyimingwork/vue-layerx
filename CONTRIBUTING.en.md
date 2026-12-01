@@ -18,9 +18,11 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 - The same `dist` runs on both Vue 2.7 and Vue 3, so make sure behavior is consistent across both. Version-specific code belongs only in `src/compat/vue2` and `src/compat/vue3`.
 - Do not add runtime dependencies.
 - When changing public API or behavior, update:
-  - `README.md` and `README.en.md`
-  - `docs/`
+  - `docs/shared/**` (single source for the three usage chapters and badges; then run `pnpm docs:sync`)
+  - Do not hand-edit the README injected chapters or generated `docs/guide/{examples,comparison,api}.md`
+  - Interactive examples live under `docs/examples/**`
   - the `Unreleased` section of `CHANGELOG.md`
+- Edit README badge chrome only in `docs/shared/readme-badges.md`.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat` / `fix` / `docs` / `refactor` / `test` / `chore` …). Mark breaking changes with `!` and a `BREAKING CHANGE:` footer. The `release:` prefix is reserved for releases.
 
 ## Development Setup
@@ -46,10 +48,12 @@ pnpm test:integration:all    # build, then vue3 + vue2 in parallel
 pnpm test:ci                 # same gate as CI: typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus demos (short: demos)
 pnpm demos:vue2              # Vue 2.7 + Element UI demos
-pnpm docs:dev                # docs site
+pnpm docs:dev                # docs site (runs docs:sync first)
+pnpm docs:sync               # generate README + usage pages from docs/shared
+pnpm docs:sync:check         # CI: shared sources match generated outputs
 ```
 
-Before opening a PR, make sure `pnpm test:ci` and `pnpm readme:toc --check` pass.
+Before opening a PR, make sure `pnpm test:ci` and `pnpm docs:sync:check` pass.
 
 ## Project Structure
 
@@ -59,7 +63,7 @@ tests-vue3/     Vue 3 integration tests
 tests-vue2/     Vue 2.7 integration tests
 demos-vue3/     Vue 3 demos
 demos-vue2/     Vue 2.7 demos
-docs/           docs site and ADRs
+docs/           docs site and ADRs (usage chapters live in docs/shared)
 ```
 
 ## Tests

@@ -122,4 +122,4 @@ messageBox.bindHost()
 
 ## 下一步
 
-`clone`、`content` / `container` 引用见 [实例的更多能力](/guide/instance)。API 表见 [LayerInstance](/api/layer-instance)。
+`clone`、`content` / `container` 引用见 [实例的更多能力](/guide/instance)。API 表见 [LayerInstance](/guide/api#layerinstance)。

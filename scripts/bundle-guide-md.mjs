@@ -22,29 +22,24 @@ const SECTIONS = [
   {
     title: '开始',
     pages: [
-      { title: '简介', link: '/guide/introduction' },
-      { title: '快速上手', link: '/guide/quick-start' },
+      { title: '上手', link: '/guide/getting-started' },
       { title: 'Vue 2.7 兼容', link: '/guide/vue2' },
       { title: '测试与覆盖率', link: '/guide/testing' },
     ],
   },
   {
-    title: '基础',
+    title: '用法',
     pages: [
-      { title: '创建弹层组合式函数', link: '/guide/create-layer' },
-      { title: '打开与关闭', link: '/guide/open-close' },
-      { title: '在内容组件里配置弹层', link: '/guide/define-layer' },
-      { title: '用事件关闭弹层', link: '/guide/close-on' },
-      { title: '向弹层投递插槽', link: '/guide/layer-template' },
+      { title: '示例', link: '/guide/examples' },
+      { title: '对比', link: '/guide/comparison' },
+      { title: 'API', link: '/guide/api' },
     ],
   },
   {
-    title: '进阶',
+    title: '深入',
     pages: [
       { title: '设计决策', link: '/guide/design' },
-      { title: '配置如何合并', link: '/guide/config-merge' },
       { title: '响应式配置', link: '/guide/reactive-config' },
-      { title: '等待弹层结果', link: '/guide/confirm' },
       { title: '动态指定内容组件', link: '/guide/dynamic-content' },
       { title: '上下文与生命周期', link: '/guide/context-lifecycle' },
       { title: '实例的更多能力', link: '/guide/instance' },

@@ -10,7 +10,7 @@ import FormSource from '../examples/legacy/UserForm.vue?raw'
 
 > 多数业务页作者可以跳过本章。一般是维护 `composables/dialog.ts` 这类文件时才需要。
 
-前面写过：配置会从 `createLayer`、`defineLayer`、`open` 等处叠在一起，[越靠后的优先级越高](/guide/config-merge)。
+前面写过：配置会从 `createLayer`、`defineLayer`、`open` 等处叠在一起，[越靠后的优先级越高](/guide/examples#配置逻辑与优先级)。
 
 所以如果只在 `createLayer` 里写 `props: { closeOnClickModal: false }`，那只是默认值——后面某次 `open` 写成 `true`，仍然会变成 `true`。
 

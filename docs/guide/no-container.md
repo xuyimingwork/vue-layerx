@@ -50,7 +50,7 @@ const userDialog = useDialog(UserDialog)
 userDialog.open({ props: { id: 1 } })
 ```
 
-配置合并里 [defineLayer 高于 createLayer](/guide/config-merge)，内容里的 `component: LayerNoContainer` 会盖过工厂默认容器。
+配置合并里 [defineLayer 高于 createLayer](/guide/examples#配置逻辑与优先级)，内容里的 `component: LayerNoContainer` 会盖过工厂默认容器。
 
 > 因时序：内容挂载后 `defineLayer` 才生效，打开时会先渲染外界已定的容器（`create` / `use` / `open`），再换成 `LayerNoContainer`（同构可 park，内容通常不必二次 setup）。多数情况下观感无差。
 
@@ -104,14 +104,14 @@ defineLayer({
 })
 ```
 
-也可在 `createLayer` / `use` 上改 `model`，规则见 [创建弹层组合式函数](/guide/create-layer#显隐字段不叫-modelvalue-时)。
+也可在 `createLayer` / `use` 上改 `model`，规则见 [创建弹层组合式函数](/guide/examples#基本用法)。
 
 ## 不要当成「仅容器、不传内容 / 把单体当容器」
 
 | 情况 | 正确理解 | 怎么写 |
 |------|----------|--------|
 | **容器与内容还粘在一起**（本页） | 单体始终是 **内容组件** | 内容里 `defineLayer({ component: LayerNoContainer })`，或上文的工厂 / `use` 写法 |
-| **只要容器、暂时没有业务体** | 仍是「有容器」；内容可以不绑 | `useDialog()` 不传 Content，容器配置走 `container:`（见 [打开与关闭](/guide/open-close#可以不传内容组件)） |
+| **只要容器、暂时没有业务体** | 仍是「有容器」；内容可以不绑 | `useDialog()` 不传 Content，容器配置走 `container:`（见 [打开与关闭](/guide/examples#基本用法)） |
 
 不要用 `createLayer(UserDialog)` 或把单体放在容器侧：以后拆分时角色必须是「`UserForm` = 内容组件」，一开始当容器迁移方向反了，也不会按「无外层 Dialog + 单体做内容」去投影 props。
 

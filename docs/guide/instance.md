@@ -1,8 +1,8 @@
 # 实例的更多能力
 
-[打开与关闭](/guide/open-close) 里已经用过 `open` / `close` / `visible`。这里补充克隆、拿组件引用、`unmount`。
+[打开与关闭](/guide/examples#基本用法) 里已经用过 `open` / `close` / `visible`。这里补充克隆、拿组件引用、`unmount`。
 
-要从弹层拿回数据，见 [等待弹层结果](/guide/confirm)。provide / `bindHost` / 卸 Host，见 [上下文与生命周期](/guide/context-lifecycle)。成员表见 [API：LayerInstance](/api/layer-instance)。
+要从弹层拿回数据，见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。provide / `bindHost` / 卸 Host，见 [上下文与生命周期](/guide/context-lifecycle)。成员表见 [API：LayerInstance](/guide/api#layerinstance)。
 
 ## 克隆一份独立实例
 
@@ -23,7 +23,7 @@ await nextTick()
 dialog.content?.validate?.()
 ```
 
-配置里写 `props.ref` 也能挂到组件上，但命令式场景更推荐上面的 `content` / `container`（合并与 `clone` 不继承等细节见 [API：LayerInstance](/api/layer-instance#propsref)）。
+配置里写 `props.ref` 也能挂到组件上，但命令式场景更推荐上面的 `content` / `container`（合并与 `clone` 不继承等细节见 [API：LayerInstance](/guide/api#layerinstance)）。
 
 ## 卸掉挂载点：unmount
 

@@ -69,7 +69,7 @@ async function openHeavy() {
 | 运行时才定、或同实例换不同内容 | `useDialog()` + `open({ component })` |
 | 同一内容既弹层又嵌页 | 见实践 [综合案例](/guide/cookbook/form-workflow) |
 
-未绑内容且本次 `open` 也未传 `component` 时，层没有业务体（空壳）；改标题、宽度请走 `container:`，见 [打开与关闭](/guide/open-close#可以不传内容组件)。
+未绑内容且本次 `open` 也未传 `component` 时，层没有业务体（空壳）；改标题、宽度请走 `container:`，见 [打开与关闭](/guide/examples#基本用法)。
 
 ## 也可以换容器组件
 
@@ -86,4 +86,4 @@ dialog.open({
 
 ## 下一步
 
-`confirm` 等结果见 [等待弹层结果](/guide/confirm)。`bindHost` / Host 见 [上下文与生命周期](/guide/context-lifecycle)；`clone` 等见 [实例的更多能力](/guide/instance)。
+`confirm` 等结果见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)。`bindHost` / Host 见 [上下文与生命周期](/guide/context-lifecycle)；`clone` 等见 [实例的更多能力](/guide/instance)。

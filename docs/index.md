@@ -7,11 +7,11 @@ hero:
   tagline: 像路由导航一样调度弹窗<br />像普通组件一样复用弹窗内容<br />适配已有 Dialog / Drawer / Popup 组件
   actions:
     - theme: brand
-      text: 快速上手
-      link: /guide/quick-start
+      text: 上手
+      link: /guide/getting-started
     - theme: alt
-      text: 简介
-      link: /guide/introduction
+      text: 示例
+      link: /guide/examples
 
 features:
   - icon: 🚀
