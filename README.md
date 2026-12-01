@@ -10,6 +10,7 @@
   像普通组件一样复用弹窗内容
 </p>
 
+<!-- shared:badges -->
 <p align="center">
   <a href="https://www.npmjs.com/package/vue-layerx"><img src="https://img.shields.io/npm/v/vue-layerx.svg" alt="npm version" /></a>
   <a href="https://bundlejs.com/?q=vue-layerx&config=%7B%22esbuild%22%3A%7B%22external%22%3A%5B%22vue%22%5D%7D%7D"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdeno.bundlejs.com%2F%3Fq%3Dvue-layerx%26config%3D%257B%2522esbuild%2522%253A%257B%2522external%2522%253A%255B%2522vue%2522%255D%257D%257D&query=%24.size.compressedSize&label=minzip" alt="minzip" /></a>
@@ -31,6 +32,8 @@
   <a href="https://zread.ai/xuyimingwork/vue-layerx"><img src="https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff" alt="zread" /></a>
   <a href="https://deepwiki.com/xuyimingwork/vue-layerx"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
+<!-- /shared:badges -->
+
 
 三行代码上手：
 
@@ -104,6 +107,7 @@ npm install vue-layerx
 
 <!-- tocstop -->
 
+<!-- shared:examples -->
 ## 示例
 
 ### 基本用法
@@ -481,11 +485,14 @@ defineLayer({
 不同分层的配置有不同侧重，但大体结构是一致的，如表格：
 
 <table>
+<thead>
 <tr>
 <th>优先级</th>
 <th>侧重容器</th>
 <th>侧重内容</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 从上到下<br />从低到高
@@ -548,6 +555,7 @@ defineLayer({
 <td></td>
 <td><code>open({ ... })</code><br /><code>confirm({ ... })</code></td>
 </tr>
+</tbody>
 </table>
 
 配置遵循就近原则：越接近具体弹窗实例或某次打开操作，优先级越高。
@@ -556,10 +564,13 @@ defineLayer({
 - 不同位置的配置间会相互合并
 
 <table>
+<thead>
 <tr>
 <th>同位置：覆盖</th>
 <th>不同位置：合并</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 
@@ -631,6 +642,7 @@ dialog.open({
 
 </td>
 </tr>
+</tbody>
 </table>
 
 > `createLayer` 还支持 `adapter` 用于转换最终配置，通常在 `AOP` 编程和全局强控配置时使用
@@ -686,7 +698,8 @@ dialog.open({ props: { id: 1 } })
 > - 同类单体较多时，也可以创建专属组合式函数 `createLayer(LayerNoContainer)`，或在实例上指定 `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
-
+<!-- /shared:examples -->
+<!-- shared:comparison -->
 ## 对比
 
 ### 与传统写法
@@ -700,10 +713,13 @@ dialog.open({ props: { id: 1 } })
 vue-layerx 将两者解耦，弹窗属性统一交给容器配置，内容组件只专注业务逻辑：
 
 <table>
+<thead>
 <tr>
 <th>传统写法</th>
 <th>vue-layerx</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 
@@ -786,6 +802,7 @@ function edit(id: number) {
 
 </td>
 </tr>
+</tbody>
 </table>
 
 ### 与其它命令式方案
@@ -800,7 +817,8 @@ function edit(id: number) {
 | 模板插槽 | ✅ | ❌ 通常只能写渲染函数 | ✅ 模板 / JSX 均可 |
 | 上下文继承 | ✅ | ⚠️ 丢失组件级 provide，常需重新注册插件 | ✅ 自动继承调用处的 provide、$router 等 |
 | 开发者工具 | ✅ | ⚠️ 支持程度不一 | ✅ 可在 Vue DevTools 中查看 |
-
+<!-- /shared:comparison -->
+<!-- shared:api -->
 ## API
 
 ### createLayer
@@ -1046,8 +1064,8 @@ function defineLayer(config?): LayerDefine
 | `message` | 错误消息 | `string` |
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
-更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/api/)。
-
+更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/api)。
+<!-- /shared:api -->
 ## 贡献
 
 欢迎提交 Issue 与 PR，开始之前请阅读 [贡献指南](./CONTRIBUTING.md)。

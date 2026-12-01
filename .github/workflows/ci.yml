@@ -25,7 +25,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm readme:toc --check
+      - run: pnpm docs:sync:check
       - run: pnpm test:ci
 
       - name: Upload coverage to Codecov

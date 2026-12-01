@@ -1,0 +1,102 @@
+{
+  "createlayer": {
+    "title": "createLayer",
+    "markdown": "用弹窗容器组件创建专属组合式函数（即 `useLayer`，如 `useDialog`）。\n\n```ts\nfunction createLayer(Container, config?): LayerHook\n```"
+  },
+  "createlayer-参数": {
+    "title": "createLayer 参数",
+    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Container` | 弹窗容器组件，需支持通过 `v-model` 控制显隐 | `Component` | — |\n| `config` | 容器的默认配置，支持 ref / getter / computed，见 [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
+  },
+  "createlayer-返回值": {
+    "title": "createLayer 返回值",
+    "markdown": "返回 `LayerHook`，即下文的 [useLayer](#uselayer)。可用 `LayerHook<PropsOf<typeof ElDialog>>` 显式标注导出类型。"
+  },
+  "uselayer": {
+    "title": "useLayer",
+    "markdown": "`createLayer` 的返回值（如 `useDialog`），用内容组件创建弹窗实例。\n- 在 `setup` 内调用时会自动继承调用处上下文，所在组件卸载时弹窗随之卸载；\n- 在 `setup` 外（如模块级单例）调用时，后续可以在某个组件的 `setup` 内调用 `instance.bindHost()` 绑定组件上下文。\n\n```ts\nfunction useLayer(Content?, config?): LayerInstance\n```"
+  },
+  "uselayer-参数": {
+    "title": "useLayer 参数",
+    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定 | `Component` | — |\n| `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |"
+  },
+  "uselayer-返回值": {
+    "title": "useLayer 返回值",
+    "markdown": "返回弹窗实例，见 [LayerInstance](#layerinstance)。"
+  },
+  "definelayer": {
+    "title": "defineLayer",
+    "markdown": "在内容组件 `setup` 中同步调用（否则抛错），配置该内容在弹窗中的行为。仅当内容组件被弹窗实例使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
+  },
+  "definelayer-参数": {
+    "title": "defineLayer 参数",
+    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `config` | 弹窗配置，支持 ref / getter / computed，见 [LayerConfigContainer](#layerconfigcontainer) | `MaybeRefOrGetter<LayerConfigContainer>` | `{}` |"
+  },
+  "definelayer-返回值": {
+    "title": "defineLayer 返回值",
+    "markdown": "返回 `LayerDefine`：\n\n| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `exists` | 当前组件的弹窗容器是否存在 | `boolean` |\n\n> 返回值用作 `LayerTemplate` 的 `:to`，不提供 `open` / `close`"
+  },
+  "layerinstance": {
+    "title": "LayerInstance",
+    "markdown": "`useLayer` / `clone` 返回的弹窗实例。"
+  },
+  "layerinstance-属性": {
+    "title": "LayerInstance 属性",
+    "markdown": "| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `visible` | 弹窗是否打开，只读 | `boolean` |\n| `content` | 打开时为内容组件实例，否则为 `null`，只读 | `ComponentPublicInstance \\| null` |\n| `container` | 打开时为容器组件实例，否则为 `null`，只读 | `ComponentPublicInstance \\| null` |\n\n> 以上属性均为响应式 getter（非 `Ref`），可直接用于模板、`computed`，或通过 getter 形式 `watch`：`watch(() => dialog.visible, (visible) => ...)`"
+  },
+  "layerinstance-方法": {
+    "title": "LayerInstance 方法",
+    "markdown": "| 方法名 | 说明 | 类型 |\n| --- | --- | --- |\n| `$open` | 打开弹窗并传递内容 props，`$open(props)` ≡ `open({ props })` | `(props?: LayerPropsInput) => void` |\n| `open` | 打开弹窗（配置为普通对象快照，非响应式）；已打开时再次调用会整体替换上次 open 的配置；`confirm` 未结束时调用被忽略。`config` 字段同 `useLayer` 的 config，另可传 `component` | `(config?: LayerConfigContent) => void` |\n| `$confirm` | Promise 式打开，`$confirm(props)` ≡ `confirm({ props })` | `(props?: LayerPropsInput) => Promise<LayerConfirmResult>` |\n| `confirm` | Promise 式打开；以 `confirmed: true` 关闭时 resolve，否则 reject `LayerConfirmError`；已打开或确认中时 reject `busy`。见 [LayerConfirmResult](#layerconfirmresult)、[LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |\n| `close` | 关闭弹窗；`confirmed` 决定 `confirm` 的结果，`args` 为携带的参数，见 [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |\n| `unmount` | 卸载弹窗 DOM；进行中的 `confirm` 会被 reject | `() => void` |\n| `clone` | 基于当前实例创建新实例：共享 `createLayer` 的配置，继承 `useLayer` 的配置（不含 `ref`）并合并 `config`；`config` 支持响应式 | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |\n| `bindHost` | 将实例绑定到当前 `setup` 所在组件，继承其 provide、`$router` 等上下文；用于模块级单例。`useLayer` / `clone` 在 `setup` 内调用时已自动绑定，重复绑定同一组件无副作用 | `() => void` |"
+  },
+  "layertemplate": {
+    "title": "LayerTemplate",
+    "markdown": "通过模板向弹窗容器或内容投递具名插槽。"
+  },
+  "layertemplate-属性": {
+    "title": "LayerTemplate 属性",
+    "markdown": "| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `to` | 投递目标（必填）：调用方传弹窗实例，内容组件内传 `defineLayer()` 返回值 | `LayerInstance \\| LayerDefine` | — |\n| `name` | 目标插槽名（必填） | `string` | — |\n| `container` | 仅 `to` 为弹窗实例时有效，投递给容器而非内容 | `boolean` | `false` |\n| `visible-outside` | 弹窗外显示：内容组件作为普通组件使用（不在弹窗内）时仍渲染内容 | `boolean` | `false` |"
+  },
+  "layertemplate-插槽": {
+    "title": "LayerTemplate 插槽",
+    "markdown": "| 插槽名 | 说明 | 作用域参数 |\n| --- | --- | --- |\n| `default` | 投递的内容 | 目标插槽的作用域参数 |"
+  },
+  "layertemplate-投递目标": {
+    "title": "LayerTemplate 投递目标",
+    "markdown": "| 写法 | 目标 |\n| --- | --- |\n| 调用方 `:to=\"dialog\"` | 内容组件的同名插槽 |\n| 调用方 `:to=\"dialog\" container` | 容器组件的同名插槽 |\n| 内容组件内 `:to=\"layer\"` | 容器组件的同名插槽 |"
+  },
+  "layernocontainer": {
+    "title": "LayerNoContainer",
+    "markdown": "透明容器：作为容器组件使用时不渲染任何外壳，只渲染内容组件。用于自带弹窗 UI 的内容组件（如 `UserDialog`），示例见 [渐进式迁移](#渐进式迁移)。\n\n| 指定位置 | 写法 | 适用 |\n| --- | --- | --- |\n| 容器组件全局 | `createLayer(LayerNoContainer)` | 同类组件较多，统一用专属组合式函数 |\n| 内容组件内 | `defineLayer({ component: LayerNoContainer })` | 调用方无感知，按普通内容组件使用 |\n| 具体弹窗实例 | `useDialog(C, { container: { component: LayerNoContainer } })` | 个例 |\n| 具体某次打开 | `open({ container: { component: LayerNoContainer } })` | 单次 |\n\n替换为 `LayerNoContainer` 后：\n\n- 容器 props（含显隐 `model` 及 `createLayer` 的默认 props）合并到内容组件 props 上，同名时内容 props 优先。内部弹窗的显隐字段需与 `model` 同名，否则通过 `model` 配置对齐，如 `defineLayer({ component: LayerNoContainer, model: 'visible' })`；\n- 没有外层容器可承载，容器插槽（`slots` 及投给容器的 `LayerTemplate`）不会渲染；调用方投给内容组件的插槽不受影响；"
+  },
+  "类型": {
+    "title": "类型",
+    "markdown": ""
+  },
+  "layerconfigcreate": {
+    "title": "LayerConfigCreate",
+    "markdown": "`createLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给容器组件的 props，类型由 `Container` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | Vue 3：`'modelValue'`；Vue 2.7：`'value'` |\n| `content` | 内容侧默认配置，可含 `component` / `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` 顶层不含 `component`（由 `Container` 指定）"
+  },
+  "layerconfiguse": {
+    "title": "LayerConfigUse",
+    "markdown": "`useLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给内容组件的 props，类型由 `Content` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给内容组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | 内容组件触发哪些事件时关闭弹窗，见 [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | 容器侧配置，可含 `component` / `props` / `slots` / `model`；`props` 类型由 `Container` 推导 | `object` | — |\n\n> `LayerConfigUse` 顶层不含 `component`（由 `Content` 指定）"
+  },
+  "layerconfigcontainer": {
+    "title": "LayerConfigContainer",
+    "markdown": "`defineLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `component` | 替换容器组件，如 `LayerNoContainer` | `Component` | — |\n| `props` | 传给容器组件的 props | `object` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | — |\n| `content` | 内容侧配置，可含 `props` / `slots` / `closeOn` | `object` | — |"
+  },
+  "closeonraw": {
+    "title": "CloseOnRaw",
+    "markdown": "`closeOn` 由若干条规则组成，每条规则包含三个属性：\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `event` | 监听内容组件的哪个事件 | `string` | — |\n| `when` | 什么情况下关闭：`'always'` 总是关闭；`'none'` 不关闭（用于移除低优先级配置中的同名规则）；函数接收事件参数，返回 `true` 时关闭 | `'always' \\| 'none' \\| (...args) => boolean` | — |\n| `confirmed` | 关闭时是否视为确认：为 `true` 时 `confirm()` resolve，否则 reject；`when` 为 `'none'` 时始终为 `false` | `boolean` | `false` |\n\n各种写法等价的完整规则如下：\n\n| 写法 | 等价于 |\n| --- | --- |\n| `['ok']` | `{ event: 'ok', when: 'always', confirmed: false }` |\n| `[{ event: 'ok', when, confirmed }]` | 原样使用；`when` 必填 |\n| `{ ok: true }` / `{ ok: 'always' }` | `{ event: 'ok', when: 'always', confirmed: false }` |\n| `{ ok: false }` / `{ ok: 'none' }` | `{ event: 'ok', when: 'none', confirmed: false }` |\n| `{ ok: (...args) => boolean }` | `{ event: 'ok', when: fn, confirmed: false }` |\n| `{ ok: { when, confirmed } }` | `{ event: 'ok', when, confirmed }`；`when` 必填 |\n\n> 数组中的字符串都是事件名，`['none']` 表示监听名为 `none` 的事件"
+  },
+  "layercloseoptions": {
+    "title": "LayerCloseOptions",
+    "markdown": "`close` 的参数。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `confirmed` | 为 `true` 时使进行中的 `confirm` resolve，否则 reject | `boolean` | — |\n| `args` | 关闭时携带的参数，写入 `LayerConfirmResult.args` | `unknown[]` | `[]` |"
+  },
+  "layerconfirmresult": {
+    "title": "LayerConfirmResult",
+    "markdown": "`confirm` / `$confirm` resolve 的值，也是 `LayerConfirmError.result`。\n\n| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `source` | 关闭来源 | `'content' \\| 'container' \\| 'instance' \\| 'unmount'` |\n| `event` | 触发关闭的事件名；手动 `close` / `unmount` 时无 | `string` |\n| `args` | 关闭时携带的参数列表 | `unknown[]` |\n| `data` | 即 `args[0]` | `unknown` |"
+  },
+  "layerconfirmerror": {
+    "title": "LayerConfirmError",
+    "markdown": "`confirm` / `$confirm` reject 的错误，可从 `vue-layerx` 导入用于 `instanceof` 判断。\n\n| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `code` | `close`：未以 `confirmed: true` 关闭；`busy`：弹窗已打开或确认中 | `'close' \\| 'busy'` |\n| `message` | 错误消息 | `string` |\n| `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |\n\n更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/api)。"
+  }
+}

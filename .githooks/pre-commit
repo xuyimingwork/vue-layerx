@@ -1,6 +1,23 @@
 #!/bin/sh
-staged=$(git diff --cached --name-only --diff-filter=ACM -- README.md README.en.md)
-[ -z "$staged" ] && exit 0
+# Sync shared docs into README / guide pages when sources or READMEs change.
+staged_shared=$(git diff --cached --name-only --diff-filter=ACM -- \
+  docs/shared \
+  README.md \
+  README.en.md \
+  docs/guide/examples.md \
+  docs/guide/comparison.md \
+  docs/guide/api.md \
+  docs/en/guide/examples.md \
+  docs/en/guide/comparison.md \
+  docs/en/guide/api.md)
 
-node scripts/gen-readme-toc.mjs || exit 1
-git add $staged
+if [ -n "$staged_shared" ]; then
+  node scripts/sync-shared-docs.mjs || exit 1
+  git add README.md README.en.md \
+    docs/guide/examples.md docs/guide/comparison.md docs/guide/api.md \
+    docs/en/guide/examples.md docs/en/guide/comparison.md docs/en/guide/api.md \
+    docs/.vitepress/api-ref-data.zh.json docs/.vitepress/api-ref-data.en.json \
+    2>/dev/null || true
+fi
+
+exit 0

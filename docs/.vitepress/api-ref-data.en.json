@@ -1,0 +1,102 @@
+{
+  "createlayer": {
+    "title": "createLayer",
+    "markdown": "Creates a dedicated composable (i.e. `useLayer`, such as `useDialog`) from a layer container component.\n\n```ts\nfunction createLayer(Container, config?): LayerHook\n```"
+  },
+  "createlayer-parameters": {
+    "title": "createLayer parameters",
+    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Container` | Layer container component; must support toggling visibility via `v-model` | `Component` | — |\n| `config` | Default container config; supports ref / getter / computed. See [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
+  },
+  "createlayer-return-value": {
+    "title": "createLayer return value",
+    "markdown": "Returns a `LayerHook`, i.e. [useLayer](#uselayer) below. Use `LayerHook<PropsOf<typeof ElDialog>>` to annotate the exported type explicitly."
+  },
+  "uselayer": {
+    "title": "useLayer",
+    "markdown": "The return value of `createLayer` (such as `useDialog`); creates a layer instance from a content component.\n- When called inside `setup`, it automatically inherits the call-site context, and the layer is unmounted along with the host component;\n- When called outside `setup` (e.g. as a module-level singleton), you can later call `instance.bindHost()` inside some component's `setup` to bind that component's context.\n\n```ts\nfunction useLayer(Content?, config?): LayerInstance\n```"
+  },
+  "uselayer-parameters": {
+    "title": "useLayer parameters",
+    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Content` | Layer content component; may be omitted and specified later via `open({ component })` | `Component` | — |\n| `config` | Default instance config; supports ref / getter / computed. See [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |"
+  },
+  "uselayer-return-value": {
+    "title": "useLayer return value",
+    "markdown": "Returns a layer instance. See [LayerInstance](#layerinstance)."
+  },
+  "definelayer": {
+    "title": "defineLayer",
+    "markdown": "Called synchronously in the content component's `setup` (throws otherwise) to configure how the content behaves inside a layer. Only takes effect when the content component is used by a layer instance. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
+  },
+  "definelayer-parameters": {
+    "title": "defineLayer parameters",
+    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `config` | Layer config; supports ref / getter / computed. See [LayerConfigContainer](#layerconfigcontainer) | `MaybeRefOrGetter<LayerConfigContainer>` | `{}` |"
+  },
+  "definelayer-return-value": {
+    "title": "defineLayer return value",
+    "markdown": "Returns a `LayerDefine`:\n\n| Property | Description | Type |\n| --- | --- | --- |\n| `exists` | Whether a layer container exists for the current component | `boolean` |\n\n> The return value is used as `:to` for `LayerTemplate`; it does not provide `open` / `close`"
+  },
+  "layerinstance": {
+    "title": "LayerInstance",
+    "markdown": "The layer instance returned by `useLayer` / `clone`."
+  },
+  "layerinstance-properties": {
+    "title": "LayerInstance properties",
+    "markdown": "| Property | Description | Type |\n| --- | --- | --- |\n| `visible` | Whether the layer is open; read-only | `boolean` |\n| `content` | The content component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n| `container` | The container component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n\n> All properties above are reactive getters (not `Ref`s). Use them directly in templates or `computed`, or `watch` them via a getter: `watch(() => dialog.visible, (visible) => ...)`"
+  },
+  "layerinstance-methods": {
+    "title": "LayerInstance methods",
+    "markdown": "| Method | Description | Type |\n| --- | --- | --- |\n| `$open` | Opens the layer and passes content props; `$open(props)` ≡ `open({ props })` | `(props?: LayerPropsInput) => void` |\n| `open` | Opens the layer (config is a plain-object snapshot, not reactive); calling again while open fully replaces the previous open config; ignored while a `confirm` is pending. `config` fields match `useLayer`'s config, plus `component` | `(config?: LayerConfigContent) => void` |\n| `$confirm` | Promise-style open; `$confirm(props)` ≡ `confirm({ props })` | `(props?: LayerPropsInput) => Promise<LayerConfirmResult>` |\n| `confirm` | Promise-style open; resolves when closed with `confirmed: true`, otherwise rejects with `LayerConfirmError`; rejects with `busy` if already open or confirming. See [LayerConfirmResult](#layerconfirmresult), [LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |\n| `close` | Closes the layer; `confirmed` decides the `confirm` result and `args` are the carried arguments. See [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |\n| `unmount` | Unmounts the layer DOM; a pending `confirm` is rejected | `() => void` |\n| `clone` | Creates a new instance from the current one: shares the `createLayer` config, inherits the `useLayer` config (excluding `ref`) and merges `config`; `config` may be reactive | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |\n| `bindHost` | Binds the instance to the component whose `setup` is currently running, inheriting its provide, `$router`, and other context; intended for module-level singletons. `useLayer` / `clone` bind automatically when called inside `setup`; binding the same component again has no side effects | `() => void` |"
+  },
+  "layertemplate": {
+    "title": "LayerTemplate",
+    "markdown": "Delivers named slots to the layer container or content via templates."
+  },
+  "layertemplate-props": {
+    "title": "LayerTemplate props",
+    "markdown": "| Prop | Description | Type | Default |\n| --- | --- | --- | --- |\n| `to` | Delivery target (required): a layer instance at the call site, or the return value of `defineLayer()` inside a content component | `LayerInstance \\| LayerDefine` | — |\n| `name` | Target slot name (required) | `string` | — |\n| `container` | Only valid when `to` is a layer instance; delivers to the container instead of the content | `boolean` | `false` |\n| `visible-outside` | Render outside the layer: still renders when the content component is used as an ordinary component (not inside a layer) | `boolean` | `false` |"
+  },
+  "layertemplate-slots": {
+    "title": "LayerTemplate slots",
+    "markdown": "| Slot | Description | Scoped props |\n| --- | --- | --- |\n| `default` | The delivered content | The target slot's scoped props |"
+  },
+  "layertemplate-delivery-targets": {
+    "title": "LayerTemplate delivery targets",
+    "markdown": "| Usage | Target |\n| --- | --- |\n| Call site `:to=\"dialog\"` | Same-named slot of the content component |\n| Call site `:to=\"dialog\" container` | Same-named slot of the container component |\n| Inside content component `:to=\"layer\"` | Same-named slot of the container component |"
+  },
+  "layernocontainer": {
+    "title": "LayerNoContainer",
+    "markdown": "A transparent container: when used as the container component, it renders no wrapper and only renders the content component. Intended for content components that ship their own dialog UI (such as `UserDialog`); see [Progressive migration](#progressive-migration) for an example.\n\n| Where | Usage | Best for |\n| --- | --- | --- |\n| Container component, global | `createLayer(LayerNoContainer)` | Many components of this kind; use a dedicated composable for all of them |\n| Inside the content component | `defineLayer({ component: LayerNoContainer })` | Transparent to callers; used like an ordinary content component |\n| A specific layer instance | `useDialog(C, { container: { component: LayerNoContainer } })` | One-off cases |\n| A specific open call | `open({ container: { component: LayerNoContainer } })` | A single open |\n\nAfter switching to `LayerNoContainer`:\n\n- Container props (including the visibility `model` and the default props from `createLayer`) are merged into the content component's props, with content props taking precedence on conflicts. The inner dialog's visibility field must share the `model` name; otherwise align them via the `model` config, e.g. `defineLayer({ component: LayerNoContainer, model: 'visible' })`;\n- With no outer container to host them, container slots (`slots` and `LayerTemplate`s delivered to the container) are not rendered; slots the caller delivers to the content component are unaffected;"
+  },
+  "types": {
+    "title": "Types",
+    "markdown": ""
+  },
+  "layerconfigcreate": {
+    "title": "LayerConfigCreate",
+    "markdown": "Config for `createLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the container component, typed from `Container`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | Vue 3: `'modelValue'`; Vue 2.7: `'value'` |\n| `content` | Default content-side config; may include `component` / `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | Makes final changes to the config after merging and before rendering | `LayerAdapter`, i.e. `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` has no top-level `component` (it is given by `Container`)"
+  },
+  "layerconfiguse": {
+    "title": "LayerConfigUse",
+    "markdown": "Config for `useLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the content component, typed from `Content`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the content component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | Which content component events close the layer. See [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | Container-side config; may include `component` / `props` / `slots` / `model`; `props` is typed from `Container` | `object` | — |\n\n> `LayerConfigUse` has no top-level `component` (it is given by `Content`)"
+  },
+  "layerconfigcontainer": {
+    "title": "LayerConfigContainer",
+    "markdown": "Config for `defineLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `component` | Replaces the container component, e.g. `LayerNoContainer` | `Component` | — |\n| `props` | Props passed to the container component | `object` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | — |\n| `content` | Content-side config; may include `props` / `slots` / `closeOn` | `object` | — |"
+  },
+  "closeonraw": {
+    "title": "CloseOnRaw",
+    "markdown": "`closeOn` consists of rules, each with three properties:\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `event` | Which content component event to listen to | `string` | — |\n| `when` | When to close: `'always'` always closes; `'none'` never closes (used to remove a same-named rule from lower-priority config); a function receives the event arguments and closes when it returns `true` | `'always' \\| 'none' \\| (...args) => boolean` | — |\n| `confirmed` | Whether closing counts as confirmation: when `true`, `confirm()` resolves, otherwise it rejects; always `false` when `when` is `'none'` | `boolean` | `false` |\n\nThe full rule each shorthand is equivalent to:\n\n| Shorthand | Equivalent to |\n| --- | --- |\n| `['ok']` | `{ event: 'ok', when: 'always', confirmed: false }` |\n| `[{ event: 'ok', when, confirmed }]` | Used as-is; `when` is required |\n| `{ ok: true }` / `{ ok: 'always' }` | `{ event: 'ok', when: 'always', confirmed: false }` |\n| `{ ok: false }` / `{ ok: 'none' }` | `{ event: 'ok', when: 'none', confirmed: false }` |\n| `{ ok: (...args) => boolean }` | `{ event: 'ok', when: fn, confirmed: false }` |\n| `{ ok: { when, confirmed } }` | `{ event: 'ok', when, confirmed }`; `when` is required |\n\n> Strings in an array are always event names; `['none']` listens to an event named `none`"
+  },
+  "layercloseoptions": {
+    "title": "LayerCloseOptions",
+    "markdown": "Options for `close`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `confirmed` | When `true`, a pending `confirm` resolves; otherwise it rejects | `boolean` | — |\n| `args` | Arguments carried on close, written to `LayerConfirmResult.args` | `unknown[]` | `[]` |"
+  },
+  "layerconfirmresult": {
+    "title": "LayerConfirmResult",
+    "markdown": "The value `confirm` / `$confirm` resolves with; also `LayerConfirmError.result`.\n\n| Property | Description | Type |\n| --- | --- | --- |\n| `source` | Where the close came from | `'content' \\| 'container' \\| 'instance' \\| 'unmount'` |\n| `event` | The event name that triggered the close; absent for manual `close` / `unmount` | `string` |\n| `args` | The list of arguments carried on close | `unknown[]` |\n| `data` | Same as `args[0]` | `unknown` |"
+  },
+  "layerconfirmerror": {
+    "title": "LayerConfirmError",
+    "markdown": "The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `instanceof` checks.\n\n| Property | Description | Type |\n| --- | --- | --- |\n| `code` | `close`: not closed with `confirmed: true`; `busy`: the layer is already open or confirming | `'close' \\| 'busy'` |\n| `message` | Error message | `string` |\n| `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |\n\nSee the [docs](https://xuyimingwork.github.io/vue-layerx/guide/api) for more details."
+  }
+}

@@ -10,6 +10,7 @@
   Reuse content like ordinary components
 </p>
 
+<!-- shared:badges -->
 <p align="center">
   <a href="https://www.npmjs.com/package/vue-layerx"><img src="https://img.shields.io/npm/v/vue-layerx.svg" alt="npm version" /></a>
   <a href="https://bundlejs.com/?q=vue-layerx&config=%7B%22esbuild%22%3A%7B%22external%22%3A%5B%22vue%22%5D%7D%7D"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdeno.bundlejs.com%2F%3Fq%3Dvue-layerx%26config%3D%257B%2522esbuild%2522%253A%257B%2522external%2522%253A%255B%2522vue%2522%255D%257D%257D&query=%24.size.compressedSize&label=minzip" alt="minzip" /></a>
@@ -31,6 +32,8 @@
   <a href="https://zread.ai/xuyimingwork/vue-layerx"><img src="https://img.shields.io/badge/Ask_Zread-_.svg?style=flat&color=00b0aa&labelColor=000000&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQuOTYxNTYgMS42MDAxSDIuMjQxNTZDMS44ODgxIDEuNjAwMSAxLjYwMTU2IDEuODg2NjQgMS42MDE1NiAyLjI0MDFWNC45NjAxQzEuNjAxNTYgNS4zMTM1NiAxLjg4ODEgNS42MDAxIDIuMjQxNTYgNS42MDAxSDQuOTYxNTZDNS4zMTUwMiA1LjYwMDEgNS42MDE1NiA1LjMxMzU2IDUuNjAxNTYgNC45NjAxVjIuMjQwMUM1LjYwMTU2IDEuODg2NjQgNS4zMTUwMiAxLjYwMDEgNC45NjE1NiAxLjYwMDFaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00Ljk2MTU2IDEwLjM5OTlIMi4yNDE1NkMxLjg4ODEgMTAuMzk5OSAxLjYwMTU2IDEwLjY4NjQgMS42MDE1NiAxMS4wMzk5VjEzLjc1OTlDMS42MDE1NiAxNC4xMTM0IDEuODg4MSAxNC4zOTk5IDIuMjQxNTYgMTQuMzk5OUg0Ljk2MTU2QzUuMzE1MDIgMTQuMzk5OSA1LjYwMTU2IDE0LjExMzQgNS42MDE1NiAxMy43NTk5VjExLjAzOTlDNS42MDE1NiAxMC42ODY0IDUuMzE1MDIgMTAuMzk5OSA0Ljk2MTU2IDEwLjM5OTlaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik0xMy43NTg0IDEuNjAwMUgxMS4wMzg0QzEwLjY4NSAxLjYwMDEgMTAuMzk4NCAxLjg4NjY0IDEwLjM5ODQgMi4yNDAxVjQuOTYwMUMxMC4zOTg0IDUuMzEzNTYgMTAuNjg1IDUuNjAwMSAxMS4wMzg0IDUuNjAwMUgxMy43NTg0QzE0LjExMTkgNS42MDAxIDE0LjM5ODQgNS4zMTM1NiAxNC4zOTg0IDQuOTYwMVYyLjI0MDFDMTQuMzk4NCAxLjg4NjY0IDE0LjExMTkgMS42MDAxIDEzLjc1ODQgMS42MDAxWiIgZmlsbD0iI2ZmZiIvPgo8cGF0aCBkPSJNNCAxMkwxMiA0TDQgMTJaIiBmaWxsPSIjZmZmIi8%2BCjxwYXRoIGQ9Ik00IDEyTDEyIDQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K&logoColor=ffffff" alt="zread" /></a>
   <a href="https://deepwiki.com/xuyimingwork/vue-layerx"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
+<!-- /shared:badges -->
+
 
 Get started in three lines:
 
@@ -104,6 +107,7 @@ npm install vue-layerx
 
 <!-- tocstop -->
 
+<!-- shared:examples -->
 ## Examples
 
 ### Basic usage
@@ -481,11 +485,14 @@ Recap from [Basic usage](#basic-usage): vue-layerx splits a layer into a **layer
 Each stage of config has a different focus, but the overall structure is the same, as shown below:
 
 <table>
+<thead>
 <tr>
 <th>Priority</th>
 <th>Container-focused</th>
 <th>Content-focused</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 Top to bottom<br />low to high
@@ -548,6 +555,7 @@ Top to bottom<br />low to high
 <td></td>
 <td><code>open({ ... })</code><br /><code>confirm({ ... })</code></td>
 </tr>
+</tbody>
 </table>
 
 Config follows the proximity principle: the closer to a specific layer instance or a specific open call, the higher the priority.
@@ -556,10 +564,13 @@ Config follows the proximity principle: the closer to a specific layer instance 
 - Config from different places is merged together
 
 <table>
+<thead>
 <tr>
 <th>Same key: override</th>
 <th>Different keys: merge</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 
@@ -631,6 +642,7 @@ dialog.open({
 
 </td>
 </tr>
+</tbody>
 </table>
 
 > `createLayer` also supports an `adapter` to transform the final config, typically used for `AOP` programming and globally enforced config
@@ -686,7 +698,8 @@ When you later split it into a pure form, just remove `LayerNoContainer` and the
 > - If you have many such all-in-one components, you can also create a dedicated composable with `createLayer(LayerNoContainer)`, or specify it per instance with `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 Related API: [LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
-
+<!-- /shared:examples -->
+<!-- shared:comparison -->
 ## Comparison
 
 ### vs. the traditional approach
@@ -700,10 +713,13 @@ The traditional approach usually wraps the dialog and its content into a `UserDi
 vue-layerx decouples the two, dialog attributes are configured on the container, while the content component focuses purely on business logic:
 
 <table>
+<thead>
 <tr>
 <th>Traditional</th>
 <th>vue-layerx</th>
 </tr>
+</thead>
+<tbody>
 <tr>
 <td>
 
@@ -786,6 +802,7 @@ function edit(id: number) {
 
 </td>
 </tr>
+</tbody>
 </table>
 
 ### vs. other imperative solutions
@@ -800,7 +817,8 @@ Common imperative dialog solutions mostly mount components dynamically via `rend
 | Template slots | ✅ | ❌ Usually render functions only | ✅ Templates / JSX both work |
 | Context inheritance | ✅ | ⚠️ Component-level provide is lost; plugins often need re-registering | ✅ Automatically inherits provide, `$router`, etc. from the call site |
 | DevTools | ✅ | ⚠️ Support varies | ✅ Inspectable in Vue DevTools |
-
+<!-- /shared:comparison -->
+<!-- shared:api -->
 ## API
 
 ### createLayer
@@ -1046,8 +1064,8 @@ The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `
 | `message` | Error message | `string` |
 | `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |
 
-See the [docs](https://xuyimingwork.github.io/vue-layerx/api/) for more details.
-
+See the [docs](https://xuyimingwork.github.io/vue-layerx/guide/api) for more details.
+<!-- /shared:api -->
 ## Contributing
 
 Issues and PRs are welcome. Please read the [Contributing Guide](./CONTRIBUTING.en.md) before you start.
