@@ -232,7 +232,7 @@ useDialog(UserForm, {
 })
 ```
 
-监听函数（`onCancel`）报错不会影响弹窗关闭。若需要自行控制是否关闭，可不配置该事件的 `closeOn`，在监听函数内（`onCancel`）手动调用实例的 `close`。
+监听函数（`onCancel`）报错不会影响弹窗关闭。若需要自行控制是否关闭，可不配置该事件的 `closeOn`，在监听函数内（`onCancel`）手动调用实例的 `close`。内容组件内的 `closeOn` 见 [内容组件配置](#内容组件配置)。
 
 相关 API：[CloseOnRaw](#closeonraw)
 

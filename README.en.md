@@ -232,7 +232,7 @@ useDialog(UserForm, {
 })
 ```
 
-Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. If you need to control whether it closes, omit `closeOn` for that event and call the instance's `close` inside the listener (`onCancel`).
+Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. If you need to control whether it closes, omit `closeOn` for that event and call the instance's `close` inside the listener (`onCancel`). For `closeOn` inside the content component, see [Content component config](#content-component-config).
 
 Related API: [CloseOnRaw](#closeonraw)
 

@@ -2,6 +2,8 @@
 
 ## Basic usage
 
+<DemoTry id="basic" />
+
 vue-layerx splits a layer into two parts: the **layer container** (e.g. `ElDialog`) and the **layer content** (e.g. `UserForm`). The three steps below bind the container, bind the content, and open the layer; each step accepts its own config.
 
 ### 1. Create a dedicated composable from a layer component
@@ -82,11 +84,11 @@ dialog.close()
 
 > `createLayer` config focuses on the layer container, while `useDialog` / `open` config focuses on the layer content. See [Config stages and priority](#config-stages-and-priority) for the full rules.
 
-<SharedDemo id="basic" />
-
 Related API: <ApiRef label="createLayer" slug="createlayer" /> · <ApiRef label="useLayer" slug="uselayer" /> · <ApiRef label="LayerInstance" slug="layerinstance" />
 
 ## Closing the layer
+
+<DemoTry id="close-on" />
 
 There are three ways to close a layer:
 
@@ -124,13 +126,13 @@ useDialog(UserForm, {
 })
 ```
 
-Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. If you need to control whether it closes, omit `closeOn` for that event and call the instance's `close` inside the listener (`onCancel`).
-
-<SharedDemo id="close-on" />
+Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. If you need to control whether it closes, omit `closeOn` for that event and call the instance's `close` inside the listener (`onCancel`). For `closeOn` inside the content component, see [Content component config](#content-component-config).
 
 Related API: <ApiRef label="CloseOnRaw" slug="closeonraw" />
 
 ## Open with a Promise and await the result
+
+<DemoTry id="confirm" />
 
 `await dialog.$confirm({ mode: "create" })` is supported.
 
@@ -186,11 +188,11 @@ try {
 > - Calling `open` / `$open` on a layer opened via `confirm` / `$confirm` is ignored;
 > - `confirmed` only takes effect when the layer closes; the promise cannot resolve while the layer stays open. For example, if a `when` function returns `false`, the layer stays open and the promise remains `pending`;
 
-<SharedDemo id="confirm" />
-
 Related API: <ApiRef label="LayerConfirmResult" slug="layerconfirmresult" /> · <ApiRef label="LayerConfirmError" slug="layerconfirmerror" /> · <ApiRef label="LayerCloseOptions" slug="layercloseoptions" />
 
 ## Content component config
+
+<DemoTry id="define-layer" />
 
 Close behavior, the title, and similar logic belong to the content component, so they can be configured inside it:
 
@@ -251,11 +253,11 @@ dialog.$open({ mode: 'create' })
 > - `defineLayer` must be called synchronously inside `setup`;
 > - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as an ordinary component (e.g. nested inside another layer content component)
 
-<SharedDemo id="define-layer" />
-
 Related API: <ApiRef label="defineLayer" slug="definelayer" />
 
 ## Slot delivery
+
+<DemoTry id="layer-template" />
 
 vue-layerx supports delivering slots via both templates and JSX. By scenario:
 
@@ -376,11 +378,11 @@ defineLayer({
 
 > As in Vue, if the target component does not declare the slot, delivery still happens but nothing is rendered.
 
-<SharedDemo id="layer-template" />
-
 Related API: <ApiRef label="LayerTemplate" slug="layertemplate" /> · <ApiRef label="defineLayer" slug="definelayer" />
 
 ## Config stages and priority
+
+<DemoTry id="config-merge" />
 
 Recap from [Basic usage](#basic-usage): vue-layerx splits a layer into a **layer container** and **layer content**, and configures them in **stages** that follow the usage steps.
 
@@ -549,11 +551,11 @@ dialog.open({
 
 > `createLayer` also supports an `adapter` to transform the final config, typically used for `AOP` programming and globally enforced config
 
-<SharedDemo id="config-merge" />
-
 Related API: <ApiRef label="LayerConfigCreate" slug="layerconfigcreate" /> · <ApiRef label="LayerConfigUse" slug="layerconfiguse" /> · <ApiRef label="LayerConfigContainer" slug="layerconfigcontainer" />
 
 ## Progressive migration
+
+<DemoTry id="no-container" />
 
 Existing projects often have components like `UserDialog` that put `<el-dialog>` and a form in a single file; callers have to pre-mount the component and maintain a `visible` state.
 
@@ -600,7 +602,5 @@ When you later split it into a pure form, just remove `LayerNoContainer` and the
 
 > - The visibility prop (per `model`, default `modelValue`) is projected onto the content component; the inner dialog's visibility field must share the `model` name, otherwise align them with `defineLayer({ component: LayerNoContainer, model: 'visible' })`;
 > - If you have many such all-in-one components, you can also create a dedicated composable with `createLayer(LayerNoContainer)`, or specify it per instance with `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
-
-<SharedDemo id="no-container" />
 
 Related API: <ApiRef label="LayerNoContainer" slug="layernocontainer" /> · <ApiRef label="defineLayer" slug="definelayer" />

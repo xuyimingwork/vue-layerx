@@ -2,6 +2,8 @@
 
 ### 基本用法
 
+<!-- demo: basic -->
+
 vue-layerx 将弹窗拆成两部分：**弹窗容器**（如 `ElDialog`）和 **弹窗内容**（如 `UserForm`）。下面三步依次绑定容器、绑定内容、打开弹窗，每一步都可以传入配置。
 
 #### 1. 用弹窗组件创建专属组合式函数
@@ -82,11 +84,11 @@ dialog.close()
 
 > `createLayer` 的配置侧重弹窗容器，`useDialog` / `open` 的配置侧重弹窗内容，完整规则见 [配置逻辑与优先级](#配置逻辑与优先级)。
 
-<!-- demo: basic -->
-
 相关 API：[createLayer](#createlayer) · [useLayer](#uselayer) · [LayerInstance](#layerinstance)
 
 ### 关闭弹窗
+
+<!-- demo: close-on -->
 
 关闭弹窗有三种方式：
 
@@ -124,13 +126,13 @@ useDialog(UserForm, {
 })
 ```
 
-监听函数（`onCancel`）报错不会影响弹窗关闭。若需要自行控制是否关闭，可不配置该事件的 `closeOn`，在监听函数内（`onCancel`）手动调用实例的 `close`。
-
-<!-- demo: close-on -->
+监听函数（`onCancel`）报错不会影响弹窗关闭。若需要自行控制是否关闭，可不配置该事件的 `closeOn`，在监听函数内（`onCancel`）手动调用实例的 `close`。内容组件内的 `closeOn` 见 [内容组件配置](#内容组件配置)。
 
 相关 API：[CloseOnRaw](#closeonraw)
 
 ### Promise 式打开弹窗并等待结果
+
+<!-- demo: confirm -->
 
 支持 `await dialog.$confirm({ mode: "create" })`
 
@@ -186,11 +188,11 @@ try {
 > - 处于 `confirm` / `$confirm` 打开中的弹窗，调用 `open` / `$open` 会被忽略；
 > - `confirmed` 只在关闭弹窗时生效，无法在弹窗保持打开时 resolve；例如 `when` 函数返回 `false` 时弹窗不关闭，`promise` 也继续 `pending`；
 
-<!-- demo: confirm -->
-
 相关 API：[LayerConfirmResult](#layerconfirmresult) · [LayerConfirmError](#layerconfirmerror) · [LayerCloseOptions](#layercloseoptions)
 
 ### 内容组件配置
+
+<!-- demo: define-layer -->
 
 关闭行为、标题等逻辑上来自内容组件，可以在内容组件内配置：
 
@@ -251,11 +253,11 @@ dialog.$open({ mode: 'create' })
 > - `defineLayer` 必须在 `setup` 内同步调用；
 > - `defineLayer` 的配置只在 `UserForm` **直接作为** 弹窗内容时有效，`UserForm` 作普通组件使用时不受影响（可以作为正常组件嵌套在弹窗内容组件内）
 
-<!-- demo: define-layer -->
-
 相关 API：[defineLayer](#definelayer)
 
 ### 插槽投递
+
+<!-- demo: layer-template -->
 
 不论是通过模板投递还是通过 JSX 投递，vue-layerx 都支持。按使用场景划分如下：
 
@@ -376,11 +378,11 @@ defineLayer({
 
 > 与 Vue 一致，如果目标组件内没有声明插槽时，会正常投递但不会渲染内容。
 
-<!-- demo: layer-template -->
-
 相关 API：[LayerTemplate](#layertemplate) · [defineLayer](#definelayer)
 
 ### 配置逻辑与优先级
+
+<!-- demo: config-merge -->
 
 回顾 [基本用法](#基本用法)：vue-layerx 将弹窗拆成 **弹窗容器** 和 **弹窗内容**，并按使用步骤 **分层** 配置。
 
@@ -549,11 +551,11 @@ dialog.open({
 
 > `createLayer` 还支持 `adapter` 用于转换最终配置，通常在 `AOP` 编程和全局强控配置时使用
 
-<!-- demo: config-merge -->
-
 相关 API：[LayerConfigCreate](#layerconfigcreate) · [LayerConfigUse](#layerconfiguse) · [LayerConfigContainer](#layerconfigcontainer)
 
 ### 渐进式迁移
+
+<!-- demo: no-container -->
 
 存量项目里常见 `UserDialog` 这类「一个文件里 `<el-dialog>` + 表单」的组件，调用方需要预埋组件并维护 `visible` 状态。
 
@@ -600,7 +602,5 @@ dialog.open({ props: { id: 1 } })
 
 > - 显隐 props（按 `model`，默认 `modelValue`）会投影到内容组件上，内部弹窗的显隐字段需与 `model` 同名，否则用 `defineLayer({ component: LayerNoContainer, model: 'visible' })` 对齐；
 > - 同类单体较多时，也可以创建专属组合式函数 `createLayer(LayerNoContainer)`，或在实例上指定 `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
-
-<!-- demo: no-container -->
 
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
