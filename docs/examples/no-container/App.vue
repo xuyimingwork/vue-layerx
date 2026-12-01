@@ -48,7 +48,8 @@ function openFactory() {
 <template>
   <div class="no-container-demo">
     <p class="no-container-demo__hint">
-      A：调用方与普通 content 一样；B：专属无容器工厂，打开前就定好。下方「内容 setup 次数」在每次内容挂载时 +1。
+      不必预埋 visible。A：内容里 defineLayer(LayerNoContainer)；B：createLayer(LayerNoContainer)。下方 setup
+      次数在每次内容挂载时 +1。
     </p>
     <div class="no-container-demo__actions">
       <ElButton type="primary" @click="openDefine">

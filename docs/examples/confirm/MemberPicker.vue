@@ -29,10 +29,15 @@ const layer = defineLayer({
     width: '420px',
   },
   content: {
-    closeOn: {
-      confirm: { when: 'always', confirmed: true },
-      cancel: { when: 'always', confirmed: false },
-    },
+    // 与文档数组形 closeOn + confirmed 对齐（对象形亦支持，语义等价）
+    closeOn: [
+      'cancel',
+      {
+        event: 'confirm',
+        when: 'always',
+        confirmed: true,
+      },
+    ],
   },
 })
 

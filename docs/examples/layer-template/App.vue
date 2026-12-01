@@ -7,5 +7,19 @@ const dialog = useDialog(HelloContent)
 </script>
 
 <template>
-  <ElButton type="primary" @click="dialog.open()">打开弹层</ElButton>
+  <div class="slot-demo">
+    <p class="slot-demo__hint">
+      打开后看 Dialog 底部 footer：确定按钮在容器插槽里，不在内容正文根节点。
+    </p>
+    <ElButton type="primary" @click="dialog.open()">打开弹层</ElButton>
+  </div>
 </template>
+
+<style scoped>
+.slot-demo__hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--el-text-color-secondary);
+}
+</style>
