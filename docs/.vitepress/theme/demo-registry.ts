@@ -6,6 +6,9 @@ export interface SharedDemoEntry {
     demo: Component
     files: DemoFile[]
     title?: string
+    hint?: string
+    hintEn?: string
+    width?: number
   }>
 }
 
@@ -72,6 +75,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '基本用法',
+        hint: '$open 传入的 id 会进内容；先改 mode 再打开，才看得到实例级默认值（open 是快照）。',
+        hintEn:
+          '$open props reach content; change mode before open to see instance defaults (open is a snapshot).',
         files: filesFrom(introRaw, ['App.vue', 'HelloWorld.vue', 'layers.ts']),
       }
     },
@@ -82,6 +88,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'closeOn 关闭',
+        hint: '调用方 closeOn：cancel 即关；ok 仅在 when(valid===true) 时关。看下方「最近事件」。',
+        hintEn:
+          'Caller closeOn: cancel always closes; ok closes only when when(valid===true). Watch “Last event”.',
         files: filesFrom(closeOnRaw, ['App.vue', 'UserForm.vue']),
       }
     },
@@ -92,6 +101,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'confirm / $confirm',
+        hint: 'await confirm()：确定 resolve 并带回成员；取消 / 关闭走 reject。',
+        hintEn: 'await confirm(): OK resolves with members; cancel/close rejects.',
+        width: 640,
         files: filesFrom(confirmRaw, ['App.vue', 'MemberPicker.vue', 'members.ts']),
       }
     },
@@ -102,6 +114,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'defineLayer',
+        hint: '弹层内 title / closeOn 来自 defineLayer；下方 inline 同一组件不受影响。',
+        hintEn:
+          'In-layer title/closeOn come from defineLayer; the inline copy below is unaffected.',
         files: filesFrom(defineLayerRaw, ['App.vue', 'Panel.vue', 'layers.ts']),
       }
     },
@@ -112,6 +127,8 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'LayerTemplate',
+        hint: '确定按钮经 LayerTemplate 投到容器 #footer，不在内容根节点。',
+        hintEn: 'OK is delivered to the container #footer via LayerTemplate, not the content root.',
         files: filesFrom(layerTemplateRaw, ['App.vue', 'HelloContent.vue']),
       }
     },
@@ -122,6 +139,10 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '配置合并优先级',
+        hint: '对比「默认打开」与「open 覆盖」：同字段高优先级覆盖，不同字段合并。',
+        hintEn:
+          'Compare default open vs open override: same keys override by priority; different keys merge.',
+        width: 640,
         files: filesFrom(configMergeRaw, ['App.vue', 'Panel.vue']),
       }
     },
@@ -132,7 +153,14 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'LayerNoContainer 渐进迁移',
-        files: filesFrom(noContainerRaw, ['App.vue', 'MonolithDefine.vue', 'MonolithFactory.vue']),
+        hint: '单体 Dialog 声明 LayerNoContainer 后即可命令式打开，不必预埋 visible。',
+        hintEn:
+          'An all-in-one Dialog with LayerNoContainer can open imperatively—no pre-mounted visible.',
+        files: filesFrom(noContainerRaw, [
+          'App.vue',
+          'MonolithDefine.vue',
+          'MonolithFactory.vue',
+        ]),
       }
     },
   },
