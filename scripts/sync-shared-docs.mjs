@@ -86,7 +86,7 @@ function stripDemoMarkers(md) {
 }
 
 function expandDemos(md) {
-  return md.replace(DEMO_RE, (_m, id) => `<SharedDemo id="${id}" />\n\n`)
+  return md.replace(DEMO_RE, (_m, id) => `<DemoTry id="${id}" />\n\n`)
 }
 
 /** Demote all ATX headings by 1 (##→#, ###→##, …) after stripping chapter H2. */
