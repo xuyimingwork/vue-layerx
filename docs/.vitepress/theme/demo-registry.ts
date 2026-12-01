@@ -12,6 +12,11 @@ export interface SharedDemoEntry {
   }>
 }
 
+const gettingStartedRaw = import.meta.glob('../../examples/getting-started/*.{vue,ts}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
 const introRaw = import.meta.glob('../../examples/intro/*.{vue,ts}', {
   query: '?raw',
   import: 'default',
@@ -94,6 +99,16 @@ function introFiles(preferApp: string) {
 }
 
 export const demoRegistry: Record<string, SharedDemoEntry> = {
+  'getting-started': {
+    async load() {
+      const demo = (await import('../../examples/getting-started/App.vue')).default
+      return {
+        demo,
+        title: '快速开始',
+        files: filesFrom(gettingStartedRaw, ['App.vue', 'HelloWorld.vue']),
+      }
+    },
+  },
   basic: {
     async load() {
       const demo = (await import('../../examples/intro/App.vue')).default

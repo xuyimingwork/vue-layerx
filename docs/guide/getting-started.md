@@ -1,8 +1,3 @@
-<script setup>
-import DemoBlock from '../.vitepress/theme/components/DemoBlock.vue'
-import Demo from '../examples/intro/App.vue'
-</script>
-
 # 快速开始
 
 用命令式打开弹层：容器继续用项目里的 Dialog / Drawer，内容写成普通组件。和传统写法的差别见 [对比](/guide/comparison)。
@@ -36,7 +31,7 @@ dialog.$open()
 
 通常把第 1 步抽到 `composables/dialog.ts`，各页面只做 2、3 步。
 
-<DemoBlock :demo="Demo" preview-only />
+<DemoTry id="getting-started" />
 
 ## 容器与内容
 
