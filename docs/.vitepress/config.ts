@@ -17,7 +17,8 @@ export default defineConfig({
   lang: 'zh-CN',
   base,
   cleanUrls: true,
-  ignoreDeadLinks: [/DESIGN$/, /TESTING$/, /README$/],
+  // /demos/* 由 site:build 在 docs 构建后拷入，VitePress 源树里不存在对应页面
+  ignoreDeadLinks: [/DESIGN$/, /TESTING$/, /README$/, /^\/demos\//],
   themeConfig: {
     nav: [
       { text: '文档', link: '/guide/getting-started' },
