@@ -10,7 +10,7 @@ export type DemoDrawerMeta = {
   width: number
 }
 
-const WIDE_IDS = new Set(['confirm', 'config-merge'])
+const WIDE_IDS = new Set(['confirm', 'config-merge', 'basic-reopen'])
 
 export const drawerOpen = ref(false)
 export const drawerId = ref<string | null>(null)

@@ -20,24 +20,36 @@ const dialog = useDialog(HelloWorld, () => ({
   props: { mode: mode.value },
 }))
 
-const lastOpen = ref('尚未 $open')
+const lastOpen = ref('尚未打开')
+
+function openDollar() {
+  dialog.$open({ id: 1 })
+  lastOpen.value = '$open({ id: 1 })'
+}
+
+function openProps() {
+  dialog.open({ props: { id: 1 } })
+  lastOpen.value = 'open({ props: { id: 1 } })'
+}
+
+function close() {
+  dialog.close()
+  lastOpen.value = 'close()'
+}
 </script>
 
 <template>
   <div class="basic">
-    <p class="basic__label">实例默认 mode（改完再打开才生效）</p>
+    <p class="basic__label">实例默认 mode（改完再打开才生效；open 是快照）</p>
     <ElSelect v-model="mode" style="width: 140px; margin-bottom: 12px">
       <ElOption label="edit" value="edit" />
       <ElOption label="create" value="create" />
     </ElSelect>
 
     <ElSpace wrap>
-      <ElButton type="primary" @click="dialog.$open({ id: 1 }); lastOpen = '$open({ id: 1 })'">
-        $open({ id: 1 })
-      </ElButton>
-      <ElButton type="primary" @click="dialog.$open({ id: 2 }); lastOpen = '$open({ id: 2 })'">
-        $open({ id: 2 })
-      </ElButton>
+      <ElButton type="primary" @click="openDollar">$open({ id: 1 })</ElButton>
+      <ElButton @click="openProps">open({ props: { id: 1 } })</ElButton>
+      <ElButton @click="close">close()</ElButton>
     </ElSpace>
 
     <p class="basic__last">

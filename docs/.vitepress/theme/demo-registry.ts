@@ -37,6 +37,22 @@ const layerTemplateRaw = import.meta.glob('../../examples/layer-template/*.{vue,
   import: 'default',
   eager: true,
 }) as Record<string, string>
+const layerTemplateContainerRaw = import.meta.glob(
+  '../../examples/layer-template-container/*.{vue,ts}',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>
+const layerTemplateContentRaw = import.meta.glob(
+  '../../examples/layer-template-content/*.{vue,ts}',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>
 const configMergeRaw = import.meta.glob('../../examples/config-merge/*.{vue,ts}', {
   query: '?raw',
   import: 'default',
@@ -68,6 +84,15 @@ function filesFrom(modules: Record<string, string>, prefer: string[] = []): Demo
   return entries
 }
 
+/** For intro: basic uses App.vue; basic-reopen uses ReopenApp.vue — filter source tabs. */
+function introFiles(preferApp: string) {
+  return filesFrom(introRaw, [preferApp, 'HelloWorld.vue']).filter((f) => {
+    if (f.name === 'layers.ts') return false
+    if (preferApp === 'App.vue') return f.name !== 'ReopenApp.vue'
+    return f.name !== 'App.vue'
+  })
+}
+
 export const demoRegistry: Record<string, SharedDemoEntry> = {
   basic: {
     async load() {
@@ -75,10 +100,25 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '基本用法',
-        hint: '$open 传入的 id 会进内容；先改 mode 再打开，才看得到实例级默认值（open 是快照）。',
+        hint: '先改 mode 再打开才看得到实例默认值；$open 与 open({ props }) 等价，可用 close() 关掉。',
         hintEn:
-          '$open props reach content; change mode before open to see instance defaults (open is a snapshot).',
-        files: filesFrom(introRaw, ['App.vue', 'HelloWorld.vue', 'layers.ts']),
+          'Change mode before open for instance defaults; $open ≡ open({ props }); use close() to dismiss.',
+        files: introFiles('App.vue'),
+      }
+    },
+  },
+  'basic-reopen': {
+    async load() {
+      const demo = (await import('../../examples/intro/ReopenApp.vue')).default
+      return {
+        demo,
+        title: '打开中再次 $open',
+        hint: '先 $open({ id: 1 })，再 $open({ mode: \'create\' })——看内容里 id 被整份替换掉。',
+        hintEn:
+          'First $open({ id: 1 }), then $open({ mode: \'create\' })—watch id drop from a full replace.',
+        files: introFiles('ReopenApp.vue').map((f) =>
+          f.name === 'ReopenApp.vue' ? { ...f, name: 'App.vue' } : f,
+        ),
       }
     },
   },
@@ -88,9 +128,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'closeOn 关闭',
-        hint: '调用方 closeOn：cancel 即关；ok 仅在 when(valid===true) 时关。看下方「最近事件」。',
+        hint: 'cancel 即关；ok 仅 when(valid===true) 时关；也可用外部 close()。看「最近事件」。',
         hintEn:
-          'Caller closeOn: cancel always closes; ok closes only when when(valid===true). Watch “Last event”.',
+          'cancel always closes; ok only when when(valid===true); external close() works too. Watch “Last event”.',
         files: filesFrom(closeOnRaw, ['App.vue', 'UserForm.vue']),
       }
     },
@@ -101,8 +141,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'confirm / $confirm',
-        hint: 'await confirm()：确定 resolve 并带回成员；取消 / 关闭走 reject。',
-        hintEn: 'await confirm(): OK resolves with members; cancel/close rejects.',
+        hint: 'await $confirm：确定 resolve；取消 reject。弹层开着时可试 busy / $open 忽略。',
+        hintEn:
+          'await $confirm: OK resolves; cancel rejects. While open, try busy / ignored $open.',
         width: 640,
         files: filesFrom(confirmRaw, ['App.vue', 'MemberPicker.vue', 'members.ts']),
       }
@@ -121,14 +162,38 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       }
     },
   },
+  'layer-template-container': {
+    async load() {
+      const demo = (await import('../../examples/layer-template-container/App.vue')).default
+      return {
+        demo,
+        title: '调用方 → 容器',
+        hint: 'LayerTemplate 加 container，把关闭按钮投到 Dialog #footer。',
+        hintEn: 'LayerTemplate with container delivers Close into Dialog #footer.',
+        files: filesFrom(layerTemplateContainerRaw, ['App.vue', 'BodyContent.vue']),
+      }
+    },
+  },
+  'layer-template-content': {
+    async load() {
+      const demo = (await import('../../examples/layer-template-content/App.vue')).default
+      return {
+        demo,
+        title: '调用方 → 内容',
+        hint: '不加 container 时投递给内容 #extra；打开后正文下方可见附带说明。',
+        hintEn: 'Without container, slots go to content #extra—see the note under the body.',
+        files: filesFrom(layerTemplateContentRaw, ['App.vue', 'FormContent.vue']),
+      }
+    },
+  },
   'layer-template': {
     async load() {
       const demo = (await import('../../examples/layer-template/App.vue')).default
       return {
         demo,
-        title: 'LayerTemplate',
-        hint: '确定按钮经 LayerTemplate 投到容器 #footer，不在内容根节点。',
-        hintEn: 'OK is delivered to the container #footer via LayerTemplate, not the content root.',
+        title: '内容 → 容器',
+        hint: '内容内 :to="defineLayer()"，确定按钮投到容器 #footer。',
+        hintEn: 'Inside content, :to="defineLayer()" delivers OK to container #footer.',
         files: filesFrom(layerTemplateRaw, ['App.vue', 'HelloContent.vue']),
       }
     },
@@ -139,9 +204,9 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '配置合并优先级',
-        hint: '对比「默认打开」与「open 覆盖」：同字段高优先级覆盖，不同字段合并。',
+        hint: '默认 width 来自 define(420)；「覆盖」改写同字段，「合并」open 只加 id。',
         hintEn:
-          'Compare default open vs open override: same keys override by priority; different keys merge.',
+          'Default width is define’s 420; Override rewrites same keys; Merge open only adds id.',
         width: 640,
         files: filesFrom(configMergeRaw, ['App.vue', 'Panel.vue']),
       }

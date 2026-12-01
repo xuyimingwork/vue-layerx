@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ElButton, ElTag } from 'element-plus'
+import { ElButton, ElSpace, ElTag } from 'element-plus'
 import { useDialog } from '../shared/layers'
 import UserForm from './UserForm.vue'
 
@@ -30,11 +30,24 @@ const dialog = useDialog(UserForm, {
     },
   ],
 })
+
+function open() {
+  dialog.$open()
+  lastEvent.value = '已打开 · 可点「外部 close()」'
+}
+
+function manualClose() {
+  dialog.close()
+  lastEvent.value = '外部 close() → 已关闭'
+}
 </script>
 
 <template>
   <div class="close-on">
-    <ElButton type="primary" @click="dialog.$open()">打开弹层</ElButton>
+    <ElSpace wrap>
+      <ElButton type="primary" @click="open">打开弹层</ElButton>
+      <ElButton @click="manualClose">外部 close()</ElButton>
+    </ElSpace>
     <p class="close-on__last">
       最近事件：
       <ElTag size="small" type="info">{{ lastEvent }}</ElTag>

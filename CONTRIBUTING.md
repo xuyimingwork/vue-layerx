@@ -20,7 +20,7 @@
 - 改动公开 API 或行为时，同步更新：
   - `docs/shared/**`（用法三章与徽章的唯一源；改完跑 `pnpm docs:sync`）
   - 不要手改 `README` 三章区或生成的 `docs/guide/{examples,comparison,api}.md`
-  - 文内交互示例改 `docs/examples/**`；用法章用 `<!-- demo: id -->`（紧跟对应 `###`），站点会扩成标题旁「试一试」右侧抽屉。每个 demo 须证明相邻 H3 的主张（可感知差分），并在 `docs/.vitepress/theme/demo-registry.ts` 登记
+  - 文内交互示例改 `docs/examples/**`；用法章用 `<!-- demo: id -->`（可紧跟 `###` / `####` 或段落旁），站点会扩成最近标题旁「试一试」右侧抽屉。每个 demo 须证明相邻小节主张（可感知差分），并在 `docs/.vitepress/theme/demo-registry.ts` 登记；同一大节可拆多个入口
   - `CHANGELOG.md` 的 `Unreleased` 小节
 - README 徽章区只改 `docs/shared/readme-badges.md`。
 - 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/)（`feat` / `fix` / `docs` / `refactor` / `test` / `chore` …）。破坏性变更用 `!` 并写 `BREAKING CHANGE:`。`release:` 前缀保留给发版。

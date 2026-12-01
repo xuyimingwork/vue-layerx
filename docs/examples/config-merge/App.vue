@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ElButton, ElSpace } from 'element-plus'
+import { ElButton, ElSpace, ElTag } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import { ElDialog } from 'element-plus'
 import Panel from './Panel.vue'
@@ -14,36 +14,55 @@ const dialog = useDialog(Panel, {
   container: { props: { title: 'useLayer 标题' } },
 })
 
-const effective = ref({
+/** 预测合并结果：open > use > define > create；列表供对照，非运行时读回 */
+const predicted = ref({
   title: 'useLayer 标题',
-  width: '360px',
+  width: '420px',
   note: 'useLayer note',
+  source: '默认：create + define + use（无 open）',
 })
 
 const lines = computed(() => [
-  `title → ${effective.value.title}`,
-  `width → ${effective.value.width}`,
-  `note → ${effective.value.note}`,
+  `title → ${predicted.value.title}`,
+  `width → ${predicted.value.width}`,
+  `note → ${predicted.value.note}`,
 ])
 
 function openDefault() {
-  effective.value = {
+  // use 覆盖 create/define 的 title；width 未被 use 设置 → 取 define 的 420px
+  predicted.value = {
     title: 'useLayer 标题',
-    width: '360px',
+    width: '420px',
     note: 'useLayer note',
+    source: '默认：create + define + use（无 open）',
   }
   dialog.$open()
 }
 
 function openOverride() {
-  effective.value = {
+  // 同字段：open 覆盖 use/define/create
+  predicted.value = {
     title: 'open 标题',
     width: '520px',
     note: 'open note',
+    source: '同位置覆盖：open 改写 title / width / note',
   }
   dialog.open({
     props: { note: 'open note' },
     container: { props: { title: 'open 标题', width: '520px' } },
+  })
+}
+
+function openMerge() {
+  // 不同字段合并：open 只加 id，title/width/note 保留下层
+  predicted.value = {
+    title: 'useLayer 标题',
+    width: '420px',
+    note: 'useLayer note',
+    source: '不同位置合并：open 只加 id，其余保留',
+  }
+  dialog.open({
+    props: { id: 1 },
   })
 }
 </script>
@@ -51,9 +70,13 @@ function openOverride() {
 <template>
   <div class="merge">
     <ElSpace wrap>
-      <ElButton type="primary" @click="openDefault">默认打开（create → define → use）</ElButton>
+      <ElButton type="primary" @click="openDefault">默认打开</ElButton>
       <ElButton @click="openOverride">open 覆盖 title / width / note</ElButton>
+      <ElButton @click="openMerge">open 只加 id（合并）</ElButton>
     </ElSpace>
+    <p class="merge__source">
+      <ElTag size="small" type="info">{{ predicted.source }}</ElTag>
+    </p>
     <ul class="merge__keys">
       <li v-for="line in lines" :key="line">{{ line }}</li>
     </ul>
@@ -61,8 +84,12 @@ function openOverride() {
 </template>
 
 <style scoped>
-.merge__keys {
+.merge__source {
   margin: 12px 0 0;
+}
+
+.merge__keys {
+  margin: 8px 0 0;
   padding: 10px 12px 10px 28px;
   border-radius: 6px;
   background: var(--vp-c-bg-soft);

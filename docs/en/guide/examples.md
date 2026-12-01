@@ -80,6 +80,8 @@ dialog.close()
 
 > Calling `$open` / `open` again while the layer is open **fully replaces** the previous open config: after `$open({ id: 1 })`, calling `$open({ mode: 'create' })` drops the `id` prop.
 
+<DemoTry id="basic-reopen" />
+
 > `open({ ... })` accepts only a plain object (a per-open snapshot)—do not pass a function. Keep live defaults on `createLayer` / `defineLayer` / `useDialog` instead.
 
 > `createLayer` config focuses on the layer container, while `useDialog` / `open` config focuses on the layer content. See [Config stages and priority](#config-stages-and-priority) for the full rules.
@@ -257,11 +259,11 @@ Related API: <ApiRef label="defineLayer" slug="definelayer" />
 
 ## Slot delivery
 
-<DemoTry id="layer-template" />
-
 vue-layerx supports delivering slots via both templates and JSX. By scenario:
 
 ### From the caller to the layer container
+
+<DemoTry id="layer-template-container" />
 
 Template delivery uses the `LayerTemplate` component:
 
@@ -299,6 +301,8 @@ const dialog = useDialog(UserForm, {
 
 ### From the caller to the layer content
 
+<DemoTry id="layer-template-content" />
+
 Without `container`, slots are delivered to the layer content component:
 
 ```vue
@@ -329,6 +333,8 @@ const dialog = useDialog(UserForm, {
 ```
 
 ### From the layer content to the layer container
+
+<DemoTry id="layer-template" />
 
 When using `LayerTemplate` inside layer content, set `:to` to the return value of `defineLayer()`:
 
