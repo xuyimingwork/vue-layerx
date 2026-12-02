@@ -8,18 +8,50 @@ export type { PlatformRootHandle }
 const { createApp } = Vue
 
 type Vue3Host = {
-  appContext: object
+  appContext: {
+    app?: object
+    provides: Record<string | symbol, unknown>
+  }
   provides: Record<string | symbol, unknown>
+}
+
+function shadowDevTools(hostApp: object): object {
+  const isDevToolsKey = (key: PropertyKey) =>
+    typeof key === 'string' && key.startsWith('__VUE_DEVTOOLS')
+
+  return new Proxy(hostApp, {
+    get(target, key) {
+      if (isDevToolsKey(key)) return undefined
+      return Reflect.get(target, key, target)
+    },
+    has(target, key) {
+      if (isDevToolsKey(key)) return false
+      return Reflect.has(target, key)
+    },
+    set(target, key, value, receiver) {
+      if (isDevToolsKey(key)) {
+        return Reflect.defineProperty(receiver, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        })
+      }
+      return Reflect.set(target, key, value, receiver)
+    },
+  })
 }
 
 function bridgeHost(instance: Vue3Host, host: Vue3Host | null) {
   if (!host) return
 
-  const appContext = Object.create(host.appContext) as Vue3Host['appContext'] & {
-    app: unknown
-    provides: Record<string | symbol, unknown>
+  const app = instance.appContext.app
+  if (app && host.appContext.app && app !== host.appContext.app) {
+    Object.setPrototypeOf(app, shadowDevTools(host.appContext.app))
   }
-  appContext.app = (instance.appContext as { app?: unknown }).app
+
+  const appContext = Object.create(host.appContext) as Vue3Host['appContext']
+  appContext.app = app
   appContext.provides = Object.create(host.provides)
   instance.appContext = appContext
   instance.provides = Object.create(host.provides)

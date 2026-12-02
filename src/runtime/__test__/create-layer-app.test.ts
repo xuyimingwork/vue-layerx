@@ -182,6 +182,33 @@ describe('createLayerApp', () => {
     layerApp.unmount()
   })
 
+  it('should inherit host app plugin properties while shadowing devtools fields', async () => {
+    const wrapper = mount(defineComponent({ template: '<div />' }))
+    const hostApp = wrapper.vm.$.appContext.app as Record<PropertyKey, unknown>
+    const pluginSymbol = Symbol('plugin')
+    hostApp.__VUE_I18N_SYMBOL__ = pluginSymbol
+    hostApp.__VUE_DEVTOOLS_APP_RECORD_ID__ = 'host-app-id'
+
+    const { state, host, layerApp } = createTestApp()
+    host.value = wrapper.vm.$ as LayerHost
+    state.visible = true
+    await nextTick()
+
+    const root = document.body.querySelector('div') as any
+    const layerVueApp = root?.__vue_app__?._instance?.appContext?.app
+    expect(layerVueApp.__VUE_I18N_SYMBOL__).toBe(pluginSymbol)
+    expect('__VUE_I18N_SYMBOL__' in layerVueApp).toBe(true)
+    expect(layerVueApp.__VUE_DEVTOOLS_APP_RECORD_ID__).toBeUndefined()
+    expect('__VUE_DEVTOOLS_APP_RECORD_ID__' in layerVueApp).toBe(false)
+
+    // Writing devtools fields lands on LayerApp itself without mutating hostApp
+    layerVueApp.__VUE_DEVTOOLS_APP_RECORD_ID__ = 'layer-app-id'
+    expect(layerVueApp.__VUE_DEVTOOLS_APP_RECORD_ID__).toBe('layer-app-id')
+    expect(hostApp.__VUE_DEVTOOLS_APP_RECORD_ID__).toBe('host-app-id')
+
+    layerApp.unmount()
+  })
+
   it('should remount LayerApp on next open when host changes while visible', async () => {
     const first = mount(defineComponent({ template: '<div />' }))
     const second = mount(defineComponent({ template: '<div />' }))
