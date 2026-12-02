@@ -39,7 +39,7 @@ export const useDialog = createLayer(ElDialog, {
 
 也可以在这里根据合并结果做改名、删字段等（例如把 `width` 挪成另一个容器的 `size`；或按屏宽把 `container.component` 换成 Drawer）。
 
-当次 / 某实例只要换壳、不必走工厂约定时，也可直接 `open` / `use` 写 `container: { component }`，见 [动态指定内容组件 · 也可以换容器组件](/guide/dynamic-content#也可以换容器组件)。
+当次 / 某实例只要换壳、不必走工厂约定时，也可直接 `open` / `use` 写 `container: { component }`，见 [动态指定内容组件 · 按次换壳](/guide/cookbook/dynamic-content#按次换壳)。
 
 ## 和 open 里改配置怎么选
 

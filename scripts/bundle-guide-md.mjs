@@ -52,6 +52,7 @@ const SECTIONS = [
       { title: '页内与弹层共用操作区', link: '/guide/cookbook/action-dual-host' },
       { title: '综合案例：用户域 CRUD + 审批', link: '/guide/cookbook/form-workflow' },
       { title: '详情里再开同款详情', link: '/guide/cookbook/nested-self' },
+      { title: '动态指定内容组件', link: '/guide/cookbook/dynamic-content' },
     ],
   },
   {
@@ -61,8 +62,6 @@ const SECTIONS = [
       { title: '弹层配置体系', link: '/guide/extra/layer-config-system' },
       { title: '内容的事件契约', link: '/guide/extra/event-contract' },
       { title: '内容与壳的职责', link: '/guide/extra/responsibility' },
-      { title: '排错', link: '/guide/extra/troubleshooting' },
-      { title: '动态指定内容组件', link: '/guide/dynamic-content' },
     ],
   },
 ]

@@ -61,6 +61,7 @@ export default defineConfig({
             { text: '操作区双宿主', link: '/guide/cookbook/action-dual-host' },
             { text: '表单与审批', link: '/guide/cookbook/form-workflow' },
             { text: '嵌套同款详情', link: '/guide/cookbook/nested-self' },
+            { text: '动态内容', link: '/guide/cookbook/dynamic-content' },
           ],
         },
         {
@@ -76,8 +77,6 @@ export default defineConfig({
           items: [
             { text: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
             { text: '深入配置体系', link: '/guide/extra/layer-config-system' },
-            { text: '排错', link: '/guide/extra/troubleshooting' },
-            { text: '动态内容', link: '/guide/dynamic-content' },
           ],
         },
       ],

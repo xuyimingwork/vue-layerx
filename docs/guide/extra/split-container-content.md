@@ -12,7 +12,7 @@
 内容与展示方式的关系，有两个相互独立的变化轴：
 
 - **同一内容，不同容器**：同一份业务内容在不同空间或终端里需要不同的承载方式，例如桌面端用 Dialog，窄屏换成 Drawer / Popup。
-- **同一容器，不同内容**：容器固定，但呈现什么内容在运行时才决定，例如路由式调度或 AI 意图驱动的表单（见 [动态内容](/guide/dynamic-content)）。
+- **同一容器，不同内容**：容器固定，但呈现什么内容在运行时才决定，例如路由式调度或 AI 意图驱动的表单（见 [动态内容](/guide/cookbook/dynamic-content)）。
 
 因此，内容应当是一个普通组件，与展示方式解耦。也正因如此，框架不提供「直接打开一个 UserDialog」的 API——容器不属于内容，打开动作必须由「容器 × 内容」组合完成（例如 `useDialog(UserForm)`）。
 
@@ -65,4 +65,4 @@
 - **容器**：外部提供（`createLayer`），框架通过 `v-model` 同步它的 `visible`。
 - **框架**：用 `closeOn` / `when` 把内容事件翻译成关层决策，用 `defineLayer` 承载内容的外部默认配置。
 
-相关：[深入配置体系](/guide/extra/layer-config-system)、[动态内容](/guide/dynamic-content)、[表单与审批](/guide/cookbook/form-workflow)、[排错](/guide/extra/troubleshooting)
+相关：[深入配置体系](/guide/extra/layer-config-system)、[动态内容](/guide/cookbook/dynamic-content)、[表单与审批](/guide/cookbook/form-workflow)
