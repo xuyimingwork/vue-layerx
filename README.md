@@ -11,6 +11,7 @@
 </p>
 
 <!-- shared:badges -->
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/readme-badges.md 生成，请勿手动修改 -->
 <p align="center">
   <a href="https://www.npmjs.com/package/vue-layerx"><img src="https://img.shields.io/npm/v/vue-layerx.svg" alt="npm version" /></a>
   <a href="https://bundlejs.com/?q=vue-layerx&config=%7B%22esbuild%22%3A%7B%22external%22%3A%5B%22vue%22%5D%7D%7D"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdeno.bundlejs.com%2F%3Fq%3Dvue-layerx%26config%3D%257B%2522esbuild%2522%253A%257B%2522external%2522%253A%255B%2522vue%2522%255D%257D%257D&query=%24.size.compressedSize&label=minzip" alt="minzip" /></a>
@@ -83,7 +84,7 @@ npm install vue-layerx
 
 <!-- toc -->
 
-- [示例](#示例)
+- [用法](#用法)
   - [基本用法](#基本用法)
   - [关闭弹窗](#关闭弹窗)
   - [Promise 式打开弹窗并等待结果](#promise-式打开弹窗并等待结果)
@@ -108,7 +109,8 @@ npm install vue-layerx
 <!-- tocstop -->
 
 <!-- shared:examples -->
-## 示例
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/examples.md 生成，请勿手动修改 -->
+## 用法
 
 ### 基本用法
 
@@ -702,6 +704,7 @@ dialog.open({ props: { id: 1 } })
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
 <!-- /shared:examples -->
 <!-- shared:comparison -->
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/comparison.md 生成，请勿手动修改 -->
 ## 对比
 
 ### 与传统写法
@@ -821,6 +824,7 @@ function edit(id: number) {
 | 开发者工具 | ✅ | ⚠️ 支持程度不一 | ✅ 可在 Vue DevTools 中查看 |
 <!-- /shared:comparison -->
 <!-- shared:api -->
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/api.md 生成，请勿手动修改 -->
 ## API
 
 ### createLayer

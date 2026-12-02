@@ -46,4 +46,4 @@ createLayer(容器) → useDialog(内容) → dialog.$open()
 
 ## 接下来
 
-完整用法见 [用法示例](/guide/examples)。也可先看 [与传统写法对比](/guide/comparison)，或查 [API](/guide/api)。
+完整用法见 [用法](/guide/examples)。也可先看 [与传统写法对比](/guide/comparison)，或查 [API](/guide/api)。

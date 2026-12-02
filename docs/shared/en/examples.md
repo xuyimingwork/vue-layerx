@@ -1,4 +1,4 @@
-## Examples
+## Usage
 
 ### Basic usage
 

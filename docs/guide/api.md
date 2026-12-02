@@ -1,3 +1,4 @@
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/api.md 生成，请勿手动修改 -->
 # API
 
 ## createLayer

@@ -1,3 +1,4 @@
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/comparison.md 生成，请勿手动修改 -->
 # 对比
 
 ## 与传统写法

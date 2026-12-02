@@ -1,6 +1,6 @@
 # Vue 2.7 兼容说明
 
-`vue-layerx@1.1+` 同一包支持 Vue 2.7 与 Vue 3.3+，公开 API 一致。使用方式可直接参考 Vue 3 文档（[快速开始](/guide/getting-started)、[用法示例](/guide/examples)）；下面只列需要留意的差异。
+`vue-layerx@1.1+` 同一包支持 Vue 2.7 与 Vue 3.3+，公开 API 一致。使用方式可直接参考 Vue 3 文档（[快速开始](/guide/getting-started)、[用法](/guide/examples)）；下面只列需要留意的差异。
 
 ## 安装
 

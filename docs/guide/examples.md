@@ -1,4 +1,5 @@
-# 示例
+<!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/examples.md 生成，请勿手动修改 -->
+# 用法
 
 ## 基本用法
 

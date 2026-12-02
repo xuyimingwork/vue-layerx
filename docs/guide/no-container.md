@@ -8,7 +8,7 @@ import FactorySource from '../examples/no-container/MonolithFactory.vue?raw'
 
 # 容器与内容未拆分
 
-> 主路径见用法示例 [渐进式迁移](/guide/examples#渐进式迁移)；本页保留 Demo 与更多细节。
+> 主路径见用法 [渐进式迁移](/guide/examples#渐进式迁移)；本页保留 Demo 与更多细节。
 
 若项目里已经是「一个文件里 Dialog + 表单」：
 

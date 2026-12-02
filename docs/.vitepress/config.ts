@@ -50,7 +50,7 @@ export default defineConfig({
         {
           text: '指南',
           items: [
-            { text: '用法示例', link: '/guide/examples' },
+            { text: '用法', link: '/guide/examples' },
             { text: '设计思路', link: '/guide/design' },
             { text: '动态内容', link: '/guide/dynamic-content' },
             { text: '上下文与生命周期', link: '/guide/context-lifecycle' },
