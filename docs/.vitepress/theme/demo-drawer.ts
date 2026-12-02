@@ -1,4 +1,4 @@
-import { reactive, ref, shallowRef, type Component } from 'vue'
+import { markRaw, reactive, ref, shallowRef, type Component } from 'vue'
 import { ElDrawer } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import type { DemoFile } from './components/DemoBlock.vue'
@@ -74,7 +74,8 @@ export function drawerWidthFor(id: string) {
 function resetPanel(partial: Partial<PanelState> & { demo?: Component | null }) {
   const { demo, ...rest } = partial
   Object.assign(panelState, rest)
-  if ('demo' in partial) drawerDemo.value = demo ?? null
+  // markRaw: 组件对象会经过 vue-layerx 的 reactive store 读出，未 markRaw 会被包成 proxy 并告警
+  if ('demo' in partial) drawerDemo.value = demo ? markRaw(demo) : null
 }
 
 export async function openDemoDrawer(id: string) {
