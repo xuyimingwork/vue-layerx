@@ -44,22 +44,51 @@ export default defineConfig({
       description: 'Summon dialogs imperatively, like routing',
       themeConfig: {
         nav: [
-          { text: 'Docs', link: '/en/guide/basics/usage' },
+          { text: 'Docs', link: '/en/guide/start/getting-started' },
           ...baseNav.slice(1),
         ],
         sidebar: {
           '/en/guide/': [
             {
-              text: 'Guide',
-              items: [{ text: 'Usage', link: '/en/guide/basics/usage' }],
+              text: 'Start',
+              items: [
+                { text: 'Getting Started', link: '/en/guide/start/getting-started' },
+                { text: 'Comparison', link: '/en/guide/start/comparison' },
+                { text: 'Vue 2.7', link: '/en/guide/start/vue2' },
+              ],
             },
             {
-              text: 'Start',
-              items: [{ text: 'Comparison', link: '/en/guide/start/comparison' }],
+              text: 'Guide',
+              items: [
+                { text: 'Usage', link: '/en/guide/basics/usage' },
+                { text: 'Context & Lifecycle', link: '/en/guide/basics/context-lifecycle' },
+                { text: 'Adapter', link: '/en/guide/basics/adapter' },
+              ],
+            },
+            {
+              text: 'Cookbook',
+              items: [
+                { text: 'Dual-Host Action Area', link: '/en/guide/cookbook/action-dual-host' },
+                { text: 'Form & Approval Workflow', link: '/en/guide/cookbook/form-workflow' },
+                { text: 'Nested Self-Referencing Detail', link: '/en/guide/cookbook/nested-self' },
+                { text: 'Dynamic Content', link: '/en/guide/cookbook/dynamic-content' },
+              ],
             },
             {
               text: 'Reference',
-              items: [{ text: 'API', link: '/en/guide/reference/api' }],
+              items: [
+                { text: 'API', link: '/en/guide/reference/api' },
+                { text: 'SSR & Limitations', link: '/en/guide/reference/ssr' },
+                { text: 'Testing & Coverage', link: '/en/guide/reference/testing' },
+              ],
+            },
+            {
+              text: 'More',
+              items: [
+                { text: 'Why Imperative Dialogs', link: '/en/guide/extra/why-imperative' },
+                { text: 'Container & Content Design Philosophy', link: '/en/guide/extra/split-container-content' },
+                { text: 'Deep Dive: Layer Config System', link: '/en/guide/extra/layer-config-system' },
+              ],
             },
           ],
         },

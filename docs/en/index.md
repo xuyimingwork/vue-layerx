@@ -7,8 +7,8 @@ hero:
   tagline: Dispatch dialogs like route navigation<br />Reuse dialog content like regular components<br />Adapt your existing Dialog / Drawer / Popup components
   actions:
     - theme: brand
-      text: Usage
-      link: /en/guide/basics/usage
+      text: Get Started
+      link: /en/guide/start/getting-started
     - theme: alt
       text: Comparison
       link: /en/guide/start/comparison
