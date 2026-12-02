@@ -13,11 +13,23 @@ import {
 import { WarningFilled } from '@element-plus/icons-vue'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import {
+  ApiError,
   createUserApi,
   getUserApi,
   updateUserApi,
 } from './api'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
+
+function formatApiError(e: unknown, fallback: string) {
+  if (e instanceof ApiError && e.code === 'userNotFound') {
+    return `${t('errUserNotFoundPrefix')}${e.meta.id}${t('errUserNotFoundSuffix')}`
+  }
+  return e instanceof Error ? e.message : fallback
+}
 
 const props = defineProps<{
   mode?: 'create' | 'edit' | 'view'
@@ -42,7 +54,7 @@ const { user, queryUserLoading } = useAsyncData(
   () => {
     if (props.userId == null) return
     return getUserApi(props.userId).catch((e) => {
-      ElMessage.error(e instanceof Error ? e.message : '加载失败')
+      ElMessage.error(formatApiError(e, t('loadFailed')))
       return Promise.reject(e)
     })
   },
@@ -70,19 +82,19 @@ const layer = defineLayer(() => ({
   props: {
     title:
       mode.value === 'view'
-        ? '用户详情'
+        ? t('userDetailTitle')
         : mode.value === 'edit'
-          ? '编辑用户'
-          : '新增用户',
+          ? t('editUserTitle')
+          : t('addUser'),
     beforeClose: (done: (cancel?: boolean) => void) => {
       if (!dirty.value) {
         done()
         return
       }
-      ElMessageBox.confirm('内容未保存，确定关闭？', '提示', {
+      ElMessageBox.confirm(t('unsavedConfirm'), t('confirmTitle'), {
         type: 'warning',
-        confirmButtonText: '放弃修改',
-        cancelButtonText: '继续编辑',
+        confirmButtonText: t('discardChanges'),
+        cancelButtonText: t('continueEditing'),
       })
         .then(() => done())
         .catch(() => done(true))
@@ -98,11 +110,11 @@ const { createUser, createUserLoading } = useAsync('createUser', () => {
   if (!validate()) return
   return createUserApi({ name: name.value, title: title.value })
     .then((row) => {
-      ElMessage.success('已创建')
+      ElMessage.success(t('created'))
       emit('createDone', row.id)
     })
     .catch((e) => {
-      ElMessage.error(e instanceof Error ? e.message : '创建失败')
+      ElMessage.error(formatApiError(e, t('createFailed')))
     })
 })
 
@@ -114,18 +126,18 @@ const { updateUser, updateUserLoading } = useAsync('updateUser', () => {
     title: title.value,
   })
     .then((row) => {
-      ElMessage.success('已保存')
+      ElMessage.success(t('saved'))
       emit('updateDone', row.id)
     })
     .catch((e) => {
-      ElMessage.error(e instanceof Error ? e.message : '保存失败')
+      ElMessage.error(formatApiError(e, t('saveFailed')))
     })
 })
 
 // 保存校验
 function validate() {
   if (!name.value.trim()) {
-    ElMessage.warning('请填写姓名')
+    ElMessage.warning(t('nameRequired'))
     return false
   }
   return true
@@ -141,11 +153,11 @@ function validate() {
     <ElFormItem v-if="userId != null" label="ID">
       <span>{{ userId }}</span>
     </ElFormItem>
-    <ElFormItem label="姓名">
-      <ElInput v-model="name" placeholder="请输入姓名" />
+    <ElFormItem :label="t('colName')">
+      <ElInput v-model="name" :placeholder="t('namePlaceholder')" />
     </ElFormItem>
-    <ElFormItem label="职位">
-      <ElInput v-model="title" placeholder="请输入职位" />
+    <ElFormItem :label="t('colTitle')">
+      <ElInput v-model="title" :placeholder="t('titlePlaceholder')" />
     </ElFormItem>
   </ElForm>
 
@@ -159,7 +171,7 @@ function validate() {
       :loading="createUserLoading"
       @click="createUser"
     >
-      新增
+      {{ t('create') }}
     </ElButton>
     <ElButton
       v-else-if="mode === 'edit'"
@@ -167,9 +179,9 @@ function validate() {
       :loading="updateUserLoading"
       @click="updateUser"
     >
-      保存
+      {{ t('save') }}
     </ElButton>
-    <ElTooltip content="由内容 UserForm 的 LayerTemplate 投递">
+    <ElTooltip :content="t('actionHint')">
       <ElIcon class="action-hint" tabindex="0">
         <WarningFilled />
       </ElIcon>

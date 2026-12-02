@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { LayerTemplate } from 'vue-layerx'
 import { useDialog } from '../shared/layers'
 import FormContent from './FormContent.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(FormContent, {
-  container: { props: { title: '调用方 → 内容插槽' } },
+  container: { props: { title: t('title') } },
   closeOn: ['ok'],
 })
 </script>
@@ -13,13 +17,12 @@ const dialog = useDialog(FormContent, {
 <template>
   <div class="slot-demo">
     <p class="slot-demo__hint">
-      不加 <code>container</code> 时，<code>LayerTemplate</code> 投递给内容组件的
-      <code>#extra</code> 插槽。
+      {{ t('hint1') }}<code>container</code>{{ t('hint2') }}<code>LayerTemplate</code>{{ t('hint3') }}<code>#extra</code>{{ t('hint4') }}
     </p>
-    <ElButton type="primary" @click="dialog.$open()">打开弹层</ElButton>
+    <ElButton type="primary" @click="dialog.$open()">{{ t('openLayer') }}</ElButton>
 
     <LayerTemplate :to="dialog" name="extra">
-      <span class="note">仅这次附带的说明</span>
+      <span class="note">{{ t('extraNote') }}</span>
     </LayerTemplate>
   </div>
 </template>

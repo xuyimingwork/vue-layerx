@@ -1,26 +1,30 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElSpace, ElTag } from 'element-plus'
 import { useDialog } from '../shared/layers'
 import UserForm from './UserForm.vue'
+import messages from './messages'
 
-const lastEvent = ref('尚未操作')
+const { t } = useDemoI18n(messages)
+
+const lastEvent = ref(t('noAction'))
 
 const dialog = useDialog(UserForm, {
   props: {
     onOk: (valid: boolean) => {
       if (valid === true) {
-        lastEvent.value = 'ok(true) → 已关闭'
+        lastEvent.value = t('okTrueClosed')
       } else {
-        lastEvent.value = 'ok(false) → 未关闭'
+        lastEvent.value = t('okFalseNotClosed')
       }
     },
     onCancel: () => {
-      lastEvent.value = 'cancel → 已关闭'
+      lastEvent.value = t('cancelClosed')
     },
   },
   container: {
-    props: { title: '调用方 closeOn' },
+    props: { title: t('dialogTitle') },
   },
   closeOn: [
     'cancel',
@@ -33,23 +37,23 @@ const dialog = useDialog(UserForm, {
 
 function open() {
   dialog.$open()
-  lastEvent.value = '已打开 · 可点「外部 close()」'
+  lastEvent.value = t('openedHint')
 }
 
 function manualClose() {
   dialog.close()
-  lastEvent.value = '外部 close() → 已关闭'
+  lastEvent.value = t('manualClosed')
 }
 </script>
 
 <template>
   <div class="close-on">
     <ElSpace wrap>
-      <ElButton type="primary" @click="open">打开弹层</ElButton>
-      <ElButton @click="manualClose">外部 close()</ElButton>
+      <ElButton type="primary" @click="open">{{ t('openLayer') }}</ElButton>
+      <ElButton @click="manualClose">{{ t('externalClose') }}</ElButton>
     </ElSpace>
     <p class="close-on__last">
-      最近事件：
+      {{ t('lastEvent') }}
       <ElTag size="small" type="info">{{ lastEvent }}</ElTag>
     </p>
   </div>

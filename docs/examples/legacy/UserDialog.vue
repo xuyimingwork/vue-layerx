@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ElButton, ElDialog, ElForm, ElFormItem, ElInput } from 'element-plus'
 import { ref, watch } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const props = defineProps<{
   modelValue?: boolean
@@ -37,20 +41,20 @@ function submit() {
 <template>
   <ElDialog
     :model-value="modelValue"
-    :title="title ?? (mode === 'edit' ? '编辑用户' : '新建用户')"
+    :title="title ?? (mode === 'edit' ? t('editUser') : t('createUser'))"
     :width="width ?? '480px'"
     destroy-on-close
     append-to-body
     @update:model-value="emit('update:modelValue', $event)"
   >
     <ElForm label-width="72px" @submit.prevent="submit">
-      <ElFormItem label="姓名">
-        <ElInput v-model="name" placeholder="请输入姓名" autofocus />
+      <ElFormItem :label="t('nameLabel')">
+        <ElInput v-model="name" :placeholder="t('namePlaceholder')" autofocus />
       </ElFormItem>
     </ElForm>
     <template #footer>
-      <ElButton @click="close">取消</ElButton>
-      <ElButton type="primary" @click="submit">保存</ElButton>
+      <ElButton @click="close">{{ t('cancel') }}</ElButton>
+      <ElButton type="primary" @click="submit">{{ t('save') }}</ElButton>
     </template>
   </ElDialog>
 </template>

@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElSpace, ElTag } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import { ElDialog } from 'element-plus'
 import Panel from './Panel.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const useDialog = createLayer(ElDialog, {
-  props: { width: '360px', appendToBody: true, title: 'createLayer 标题' },
+  props: { width: '360px', appendToBody: true, title: t('createTitle') },
 })
 
 const dialog = useDialog(Panel, {
   props: { note: 'useLayer note' },
-  container: { props: { title: 'useLayer 标题' } },
+  container: { props: { title: t('useTitle') } },
 })
 
 /** 预测合并结果：open > use > define > create；列表供对照，非运行时读回 */
 const predicted = ref({
-  title: 'useLayer 标题',
+  title: t('useTitle'),
   width: '420px',
   note: 'useLayer note',
-  source: '默认：create + define + use（无 open）',
+  source: t('sourceDefault'),
 })
 
 const lines = computed(() => [
@@ -31,10 +35,10 @@ const lines = computed(() => [
 function openDefault() {
   // use 覆盖 create/define 的 title；width 未被 use 设置 → 取 define 的 420px
   predicted.value = {
-    title: 'useLayer 标题',
+    title: t('useTitle'),
     width: '420px',
     note: 'useLayer note',
-    source: '默认：create + define + use（无 open）',
+    source: t('sourceDefault'),
   }
   dialog.$open()
 }
@@ -42,24 +46,24 @@ function openDefault() {
 function openOverride() {
   // 同字段：open 覆盖 use/define/create
   predicted.value = {
-    title: 'open 标题',
+    title: t('openTitle'),
     width: '520px',
     note: 'open note',
-    source: '同位置覆盖：open 改写 title / width / note',
+    source: t('sourceOverride'),
   }
   dialog.open({
     props: { note: 'open note' },
-    container: { props: { title: 'open 标题', width: '520px' } },
+    container: { props: { title: t('openTitle'), width: '520px' } },
   })
 }
 
 function openMerge() {
   // 不同字段合并：open 只加 id，title/width/note 保留下层
   predicted.value = {
-    title: 'useLayer 标题',
+    title: t('useTitle'),
     width: '420px',
     note: 'useLayer note',
-    source: '不同位置合并：open 只加 id，其余保留',
+    source: t('sourceMerge'),
   }
   dialog.open({
     props: { id: 1 },
@@ -70,9 +74,9 @@ function openMerge() {
 <template>
   <div class="merge">
     <ElSpace wrap>
-      <ElButton type="primary" @click="openDefault">默认打开</ElButton>
-      <ElButton @click="openOverride">open 覆盖 title / width / note</ElButton>
-      <ElButton @click="openMerge">open 只加 id（合并）</ElButton>
+      <ElButton type="primary" @click="openDefault">{{ t('btnDefault') }}</ElButton>
+      <ElButton @click="openOverride">{{ t('btnOverride') }}</ElButton>
+      <ElButton @click="openMerge">{{ t('btnMerge') }}</ElButton>
     </ElSpace>
     <p class="merge__source">
       <ElTag size="small" type="info">{{ predicted.source }}</ElTag>

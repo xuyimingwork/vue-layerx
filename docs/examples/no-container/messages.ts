@@ -1,0 +1,28 @@
+export default {
+  zh: {
+    defineTitle: 'defineLayer 自报',
+    hint: '不必预埋 visible。A：内容里 defineLayer(LayerNoContainer)；B：createLayer(LayerNoContainer)。下方 setup 次数在每次内容挂载时 +1。',
+    btnDefine: 'A · 通过 defineLayer 配置',
+    setupA: 'A setup：',
+    setupB: 'B setup：',
+    editUser: '编辑用户',
+    createUser: '新建用户',
+    nameLabel: '姓名',
+    namePlaceholder: '请输入姓名',
+    cancel: '取消',
+    save: '保存',
+  },
+  en: {
+    defineTitle: 'defineLayer self-declared',
+    hint: 'No need to pre-wire visible. A: defineLayer(LayerNoContainer) in content; B: createLayer(LayerNoContainer). Setup counts below increment on each content mount.',
+    btnDefine: 'A · Configure via defineLayer',
+    setupA: 'A setup: ',
+    setupB: 'B setup: ',
+    editUser: 'Edit user',
+    createUser: 'Create user',
+    nameLabel: 'Name',
+    namePlaceholder: 'Enter name',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+}

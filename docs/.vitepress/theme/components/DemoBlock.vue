@@ -3,6 +3,7 @@ import { computed, ref, watch, watchEffect } from 'vue'
 import type { Component } from 'vue'
 import { codeToHtml } from 'shiki'
 import ClientOnly from './ClientOnly.vue'
+import { useIsEn } from '../locale'
 
 export interface DemoFile {
   name: string
@@ -26,9 +27,17 @@ const props = withDefaults(
   },
 )
 
+const isEn = useIsEn()
 const visible = ref(props.expand)
 const activeIndex = ref(0)
 const highlightedHtml = ref('')
+
+const toggleLabel = computed(() => {
+  if (isEn.value) return visible.value ? 'Hide source' : 'Show source'
+  return visible.value ? '隐藏源码' : '展开源码'
+})
+
+const loadingText = computed(() => (isEn.value ? 'Loading demo…' : '加载示例中…'))
 
 const displayFiles = computed<DemoFile[]>(() => {
   if (props.files.length) return props.files
@@ -87,14 +96,14 @@ function escapeHtml(text: string) {
       <ClientOnly>
         <component :is="demo" />
         <template #fallback>
-          <div class="demo-block__loading">加载示例中…</div>
+          <div class="demo-block__loading">{{ loadingText }}</div>
         </template>
       </ClientOnly>
     </div>
 
     <div v-if="!previewOnly && displayFiles.length" class="demo-block__actions">
       <button type="button" class="demo-block__btn" @click="visible = !visible">
-        {{ visible ? '隐藏源码' : '展开源码' }}
+        {{ toggleLabel }}
       </button>
     </div>
 

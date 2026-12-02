@@ -1,5 +1,12 @@
+<script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
+</script>
+
 <template>
-  <p class="body">正文在默认插槽；底部 footer 来自调用方的 <code>LayerTemplate container</code>。</p>
+  <p class="body">{{ t('body1') }}<code>LayerTemplate container</code>{{ t('body2') }}</p>
 </template>
 
 <style scoped>

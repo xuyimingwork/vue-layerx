@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElDialog, ElTag } from 'element-plus'
 import { createLayer, LayerNoContainer } from 'vue-layerx'
 import MonolithDefine from './MonolithDefine.vue'
 import MonolithFactory from './MonolithFactory.vue'
 import { definePathSetupCount, factoryPathSetupCount } from './stats'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 /** A：工厂仍是 ElDialog，内容里 defineLayer 换成 LayerNoContainer */
 const useDialog = createLayer(ElDialog, {
@@ -29,7 +33,7 @@ function openDefine() {
     props: {
       mode: 'edit',
       initialName: 'Ada',
-      title: 'defineLayer 自报',
+      title: t('defineTitle'),
     },
   })
 }
@@ -48,20 +52,19 @@ function openFactory() {
 <template>
   <div class="no-container-demo">
     <p class="no-container-demo__hint">
-      不必预埋 visible。A：内容里 defineLayer(LayerNoContainer)；B：createLayer(LayerNoContainer)。下方 setup
-      次数在每次内容挂载时 +1。
+      {{ t('hint') }}
     </p>
     <div class="no-container-demo__actions">
       <ElButton type="primary" @click="openDefine">
-        A · 通过 defineLayer 配置
+        {{ t('btnDefine') }}
       </ElButton>
       <ElButton @click="openFactory">
         B · createLayer(LayerNoContainer)
       </ElButton>
     </div>
     <div class="no-container-demo__stats">
-      <ElTag effect="plain">A setup：{{ definePathSetupCount }}</ElTag>
-      <ElTag effect="plain" type="info">B setup：{{ factoryPathSetupCount }}</ElTag>
+      <ElTag effect="plain">{{ t('setupA') }}{{ definePathSetupCount }}</ElTag>
+      <ElTag effect="plain" type="info">{{ t('setupB') }}{{ factoryPathSetupCount }}</ElTag>
     </div>
   </div>
 </template>

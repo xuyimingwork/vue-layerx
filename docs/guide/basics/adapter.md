@@ -4,6 +4,7 @@ import Demo from '../../examples/legacy/App.vue'
 import AppSource from '../../examples/legacy/App.vue?raw'
 import DialogSource from '../../examples/legacy/UserDialog.vue?raw'
 import FormSource from '../../examples/legacy/UserForm.vue?raw'
+import MessagesSource from '../../examples/legacy/messages.ts?raw'
 </script>
 
 # Adapter
@@ -70,6 +71,7 @@ useLayer(UserForm)   // 普通 ElDialog + 内容
     { name: 'App.vue', code: AppSource },
     { name: 'UserDialog.vue（单体）', code: DialogSource },
     { name: 'UserForm.vue（已拆分）', code: FormSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

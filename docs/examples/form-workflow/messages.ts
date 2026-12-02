@@ -1,0 +1,116 @@
+export default {
+  zh: {
+    // Common & table
+    addUser: '新增用户',
+    colName: '姓名',
+    colTitle: '职位',
+    colStatus: '状态',
+    colAction: '操作',
+    statusActive: '已通过',
+    statusRejected: '已驳回',
+    statusDraft: '待审核',
+    detail: '详情',
+    edit: '编辑',
+    audit: '审核',
+    inlineAuditTitle: '页内平铺审核',
+    finishClicked: '点击完成',
+
+    // BaseDialog
+    cancel: '取消',
+
+    // UserForm
+    userDetailTitle: '用户详情',
+    editUserTitle: '编辑用户',
+    unsavedConfirm: '内容未保存，确定关闭？',
+    confirmTitle: '提示',
+    discardChanges: '放弃修改',
+    continueEditing: '继续编辑',
+    loadFailed: '加载失败',
+    created: '已创建',
+    createFailed: '创建失败',
+    saved: '已保存',
+    saveFailed: '保存失败',
+    nameRequired: '请填写姓名',
+    namePlaceholder: '请输入姓名',
+    titlePlaceholder: '请输入职位',
+    create: '新增',
+    save: '保存',
+    actionHint: '由内容 UserForm 的 LayerTemplate 投递',
+
+    // UserAudit
+    auditUserTitle: '审核用户',
+    rejectConfirm: '确认驳回该用户？',
+    approveConfirm: '确认通过该用户？',
+    doubleConfirm: '二次确认',
+    reject: '驳回',
+    approve: '通过',
+    back: '返回',
+    auditFailed: '审核失败',
+    auditApproved: '审核通过',
+    finish: '完成',
+
+    // API errors
+    errUserNotFoundPrefix: '用户 #',
+    errUserNotFoundSuffix: ' 不存在',
+    errCannotAuditPrefix: '用户 #',
+    errCannotAuditMid: ' 当前状态为「',
+    errCannotAuditSuffix: '」，无法审核',
+  },
+  en: {
+    // Common & table
+    addUser: 'New User',
+    colName: 'Name',
+    colTitle: 'Title',
+    colStatus: 'Status',
+    colAction: 'Actions',
+    statusActive: 'Approved',
+    statusRejected: 'Rejected',
+    statusDraft: 'Pending',
+    detail: 'View',
+    edit: 'Edit',
+    audit: 'Audit',
+    inlineAuditTitle: 'Inline Audit Cards',
+    finishClicked: 'Finish clicked',
+
+    // BaseDialog
+    cancel: 'Cancel',
+
+    // UserForm
+    userDetailTitle: 'User Details',
+    editUserTitle: 'Edit User',
+    unsavedConfirm: 'You have unsaved changes. Close anyway?',
+    confirmTitle: 'Notice',
+    discardChanges: 'Discard',
+    continueEditing: 'Keep Editing',
+    loadFailed: 'Failed to load',
+    created: 'Created',
+    createFailed: 'Failed to create',
+    saved: 'Saved',
+    saveFailed: 'Failed to save',
+    nameRequired: 'Please enter a name',
+    namePlaceholder: 'Enter name',
+    titlePlaceholder: 'Enter title',
+    create: 'Create',
+    save: 'Save',
+    actionHint: 'Injected via LayerTemplate from UserForm',
+
+    // UserAudit
+    auditUserTitle: 'Audit User',
+    rejectConfirm: 'Reject this user?',
+    approveConfirm: 'Approve this user?',
+    doubleConfirm: 'Confirm',
+    reject: 'Reject',
+    approve: 'Approve',
+    back: 'Back',
+    auditFailed: 'Audit failed',
+    auditApproved: 'Approved',
+    finish: 'Finish',
+
+    // API errors
+    errUserNotFoundPrefix: 'User #',
+    errUserNotFoundSuffix: ' not found',
+    errCannotAuditPrefix: 'User #',
+    errCannotAuditMid: ' is currently "',
+    errCannotAuditSuffix: '" and cannot be audited',
+  },
+}

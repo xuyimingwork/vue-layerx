@@ -2,6 +2,10 @@
 import { createReusableTemplate } from '@vueuse/core'
 import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElTag } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const props = defineProps<{
   name?: string
@@ -14,7 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const layer = defineLayer(() => ({
-  props: { title: `审核 · ${props.name ?? '草稿'}`, width: '480px' },
+  props: { title: `${t('reviewTitlePrefix')}${props.name ?? t('draft')}`, width: '480px' },
   content: { closeOn: ['approve', 'reject', 'defer'] },
 }))
 
@@ -27,22 +31,22 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
 
 <template>
   <p class="body">
-    申请人：<ElTag size="small">{{ name ?? '未命名' }}</ElTag>
-    · 状态待审
+    {{ t('applicantLabel') }}<ElTag size="small">{{ name ?? t('unnamed') }}</ElTag>
+    {{ t('statusPending') }}
   </p>
 
   <DefineActions>
-    <ElButton @click="emit('reject')">驳回</ElButton>
+    <ElButton @click="emit('reject')">{{ t('reject') }}</ElButton>
     <ElDropdown trigger="click" @command="() => emit('defer')">
-      <ElButton>更多</ElButton>
+      <ElButton>{{ t('more') }}</ElButton>
       <template #dropdown>
         <ElDropdownMenu>
-          <ElDropdownItem command="defer">暂缓处理</ElDropdownItem>
+          <ElDropdownItem command="defer">{{ t('defer') }}</ElDropdownItem>
         </ElDropdownMenu>
       </template>
     </ElDropdown>
 
-    <ElButton type="primary" @click="emit('approve')">通过</ElButton>
+    <ElButton type="primary" @click="emit('approve')">{{ t('approve') }}</ElButton>
   </DefineActions>
 
   <!-- 弹层：平铺进 footer -->
@@ -54,7 +58,7 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
 
   <!-- 页内：侧栏式工具条，外壳不同、内层按钮组复用 -->
   <aside v-else class="side-panel">
-    <p class="side-panel__title">审核操作</p>
+    <p class="side-panel__title">{{ t('reviewActions') }}</p>
     <div class="side-panel__stack">
       <ReuseActions />
     </div>

@@ -1,24 +1,27 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { LayerTemplate } from 'vue-layerx'
 import { useDialog } from '../shared/layers'
 import BodyContent from './BodyContent.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(BodyContent, {
-  container: { props: { title: '调用方 → 容器 footer' } },
+  container: { props: { title: t('title') } },
 })
 </script>
 
 <template>
   <div class="slot-demo">
     <p class="slot-demo__hint">
-      调用方用 <code>LayerTemplate</code> 加 <code>container</code>，把关闭按钮投到 Dialog
-      <code>#footer</code>。
+      {{ t('hint1') }}<code>LayerTemplate</code>{{ t('hint2') }}<code>container</code>{{ t('hint3') }}<code>#footer</code>{{ t('hint4') }}
     </p>
-    <ElButton type="primary" @click="dialog.$open()">打开弹层</ElButton>
+    <ElButton type="primary" @click="dialog.$open()">{{ t('openLayer') }}</ElButton>
 
     <LayerTemplate :to="dialog" container name="footer">
-      <ElButton @click="dialog.close()">关闭</ElButton>
+      <ElButton @click="dialog.close()">{{ t('close') }}</ElButton>
     </LayerTemplate>
   </div>
 </template>

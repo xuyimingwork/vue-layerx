@@ -5,6 +5,7 @@ import AppSource from '../../examples/context-lifecycle/App.vue?raw'
 import HostPanelSource from '../../examples/context-lifecycle/HostPanel.vue?raw'
 import ContentSource from '../../examples/context-lifecycle/ScopeContent.vue?raw'
 import ModuleSource from '../../examples/context-lifecycle/module-dialog.ts?raw'
+import MessagesSource from '../../examples/context-lifecycle/messages.ts?raw'
 </script>
 
 # 上下文与生命周期
@@ -101,6 +102,7 @@ messageBox.bindHost()
     { name: 'HostPanel.vue', code: HostPanelSource },
     { name: 'ScopeContent.vue', code: ContentSource },
     { name: 'module-dialog.ts', code: ModuleSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

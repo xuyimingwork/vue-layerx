@@ -1,0 +1,26 @@
+export default {
+  zh: {
+    title: '调用方 → 内容插槽',
+    hint1: '不加 ',
+    hint2: ' 时，',
+    hint3: ' 投递给内容组件的 ',
+    hint4: ' 插槽。',
+    openLayer: '打开弹层',
+    extraNote: '仅这次附带的说明',
+    body1: '内容组件声明了 ',
+    body2: ' 插槽：',
+    confirm: '确定',
+  },
+  en: {
+    title: 'Caller → Content Slot',
+    hint1: 'Without ',
+    hint2: ', ',
+    hint3: ' teleports into the content component\'s ',
+    hint4: ' slot.',
+    openLayer: 'Open Layer',
+    extraNote: 'Note attached for this call only',
+    body1: 'The content component declares an ',
+    body2: ' slot:',
+    confirm: 'Confirm',
+  },
+}

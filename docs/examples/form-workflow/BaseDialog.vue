@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ElButton, ElDialog } from 'element-plus'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 withDefaults(
   defineProps<{
@@ -49,7 +53,7 @@ function close() {
     -->
     <template #footer>
       <div class="base-dialog__action">
-        <ElButton @click="close">取消</ElButton>
+        <ElButton @click="close">{{ t('cancel') }}</ElButton>
         <slot name="action" />
       </div>
     </template>

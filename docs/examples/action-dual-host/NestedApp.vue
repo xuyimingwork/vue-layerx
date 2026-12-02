@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { ElButton, ElMessage } from 'element-plus'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { useDialog } from '../shared/layers'
+import messages from './messages'
 import ReviewPanel from './ReviewPanel.vue'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(ReviewPanel)
 
 function onApprove() {
-  ElMessage.success('已通过')
+  ElMessage.success(t('approved'))
 }
 
 function onReject() {
-  ElMessage.warning('已驳回')
+  ElMessage.warning(t('rejected'))
 }
 
 function onDefer() {
-  ElMessage.info('已暂缓')
+  ElMessage.info(t('deferred'))
 }
 
 function openLayer() {
@@ -31,7 +35,7 @@ function openLayer() {
 
 <template>
   <section class="block">
-    <p class="label">同一 ReviewPanel · 页内（侧栏式操作区）</p>
+    <p class="label">{{ t('sameReviewInline') }}</p>
     <ReviewPanel
       name="张三"
       @approve="onApprove"
@@ -40,7 +44,7 @@ function openLayer() {
     />
   </section>
 
-  <ElButton type="primary" @click="openLayer">弹层打开（footer 横排）</ElButton>
+  <ElButton type="primary" @click="openLayer">{{ t('openInLayerFooter') }}</ElButton>
 </template>
 
 <style scoped>

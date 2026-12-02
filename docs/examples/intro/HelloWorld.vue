@@ -1,17 +1,22 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import messages from './messages'
+
 defineProps<{
   id?: number
   mode?: string
 }>()
+
+const { t } = useDemoI18n(messages)
 </script>
 
 <template>
   <div class="hello">
     <p class="hello__id">
-      id：<strong>{{ id ?? '（未传）' }}</strong>
+      {{ t('idLabel') }}<strong>{{ id ?? t('notPassed') }}</strong>
     </p>
     <p class="hello__mode">
-      mode：<code>{{ mode ?? '（无默认）' }}</code>
+      {{ t('modeName') }}<code>{{ mode ?? t('noDefault') }}</code>
     </p>
   </div>
 </template>

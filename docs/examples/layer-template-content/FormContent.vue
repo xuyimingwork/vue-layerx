@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const emit = defineEmits<{
   ok: []
@@ -8,10 +12,10 @@ const emit = defineEmits<{
 
 <template>
   <div class="form">
-    <p class="form__body">内容组件声明了 <code>extra</code> 插槽：</p>
+    <p class="form__body">{{ t('body1') }}<code>extra</code>{{ t('body2') }}</p>
     <slot name="extra" />
     <div class="form__actions">
-      <ElButton type="primary" @click="emit('ok')">确定</ElButton>
+      <ElButton type="primary" @click="emit('ok')">{{ t('confirm') }}</ElButton>
     </div>
   </div>
 </template>

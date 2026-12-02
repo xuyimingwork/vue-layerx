@@ -1,4 +1,4 @@
-import { reactive, shallowRef, type Component } from 'vue'
+import { reactive, ref, shallowRef, type Component } from 'vue'
 import { ElDrawer } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import type { DemoFile } from './components/DemoBlock.vue'
@@ -7,13 +7,16 @@ import { demoRegistry } from './demo-registry'
 
 const WIDE_IDS = new Set(['confirm', 'config-merge', 'basic-reopen'])
 
+type Localized = { zh: string; en: string }
+
 type PanelState = {
   loading: boolean
-  error: string | null
+  error: Localized | null
   files: DemoFile[]
   hint?: string
   hintEn?: string
   title: string
+  titleEn?: string
   size: string
 }
 
@@ -24,8 +27,16 @@ const panelState = reactive<PanelState>({
   hint: undefined,
   hintEn: undefined,
   title: '',
+  titleEn: undefined,
   size: 'min(560px, 92vw)',
 })
+
+/** 当前站点语言，由 DemoDrawerHost 同步（抽屉模块不在 setup 中，无法直接用 useData） */
+const drawerIsEn = ref(false)
+
+export function setDrawerLocale(isEn: boolean) {
+  drawerIsEn.value = isEn
+}
 
 const drawerDemo = shallowRef<Component | null>(null)
 
@@ -42,7 +53,7 @@ export const useDemoDrawer = createLayer(ElDrawer, {
 export const demoDrawer = useDemoDrawer(DemoDrawerPanel, () => ({
   props: {
     loading: panelState.loading,
-    error: panelState.error,
+    error: panelState.error ? (drawerIsEn.value ? panelState.error.en : panelState.error.zh) : null,
     demo: drawerDemo.value,
     files: panelState.files,
     hint: panelState.hint,
@@ -50,7 +61,7 @@ export const demoDrawer = useDemoDrawer(DemoDrawerPanel, () => ({
   },
   container: {
     props: {
-      title: panelState.title,
+      title: drawerIsEn.value && panelState.titleEn ? panelState.titleEn : panelState.title,
       size: panelState.size,
     },
   },
@@ -74,11 +85,12 @@ export async function openDemoDrawer(id: string) {
   if (!entry) {
     resetPanel({
       loading: false,
-      error: `未知示例：${id}`,
+      error: { zh: `未知示例：${id}`, en: `Unknown demo: ${id}` },
       files: [],
       hint: undefined,
       hintEn: undefined,
       title: id,
+      titleEn: undefined,
       size,
       demo: null,
     })
@@ -93,6 +105,7 @@ export async function openDemoDrawer(id: string) {
     hint: undefined,
     hintEn: undefined,
     title: id,
+    titleEn: undefined,
     size,
     demo: null,
   })
@@ -107,17 +120,20 @@ export async function openDemoDrawer(id: string) {
       hint: loaded.hint,
       hintEn: loaded.hintEn,
       title: loaded.title ?? id,
+      titleEn: loaded.titleEn,
       size: `min(${loaded.width ?? width}px, 92vw)`,
       demo: loaded.demo,
     })
   } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
     resetPanel({
       loading: false,
-      error: e instanceof Error ? e.message : String(e),
+      error: { zh: message, en: message },
       files: [],
       hint: undefined,
       hintEn: undefined,
       title: id,
+      titleEn: undefined,
       size,
       demo: null,
     })

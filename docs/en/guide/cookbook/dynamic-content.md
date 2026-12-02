@@ -7,6 +7,7 @@ import NoteSource from '@docs/examples/dynamic-content/NoteForm.vue?raw'
 import AsyncDemo from '@docs/examples/dynamic-content/AsyncApp.vue'
 import AsyncAppSource from '@docs/examples/dynamic-content/AsyncApp.vue?raw'
 import HeavySource from '@docs/examples/dynamic-content/HeavyForm.vue?raw'
+import MessagesSource from '@docs/examples/dynamic-content/messages.ts?raw'
 </script>
 
 # Dynamic Content Component
@@ -30,6 +31,7 @@ layer.open({ component: NoteForm })
     { name: 'App.vue', code: AppSource },
     { name: 'ProfileForm.vue', code: ProfileSource },
     { name: 'NoteForm.vue', code: NoteSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 
@@ -79,6 +81,7 @@ async function openHeavy() {
   :files="[
     { name: 'AsyncApp.vue', code: AsyncAppSource },
     { name: 'HeavyForm.vue', code: HeavySource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

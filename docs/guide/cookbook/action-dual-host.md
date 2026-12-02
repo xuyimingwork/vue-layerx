@@ -6,6 +6,7 @@ import PanelSource from '@docs/examples/action-dual-host/NotePanel.vue?raw'
 import NestedDemo from '@docs/examples/action-dual-host/NestedApp.vue'
 import NestedAppSource from '@docs/examples/action-dual-host/NestedApp.vue?raw'
 import ReviewSource from '@docs/examples/action-dual-host/ReviewPanel.vue?raw'
+import MessagesSource from '@docs/examples/action-dual-host/messages.ts?raw'
 </script>
 
 # 操作区双宿主
@@ -37,6 +38,7 @@ import ReviewSource from '@docs/examples/action-dual-host/ReviewPanel.vue?raw'
   :files="[
     { name: 'App.vue', code: AppSource },
     { name: 'NotePanel.vue', code: PanelSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 
@@ -69,6 +71,7 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
   :files="[
     { name: 'NestedApp.vue', code: NestedAppSource },
     { name: 'ReviewPanel.vue', code: ReviewSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

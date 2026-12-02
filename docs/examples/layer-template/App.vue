@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { useDialog } from '../shared/layers'
 import HelloContent from './HelloContent.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(HelloContent)
 </script>
@@ -9,10 +13,9 @@ const dialog = useDialog(HelloContent)
 <template>
   <div class="slot-demo">
     <p class="slot-demo__hint">
-      内容里 <code>:to="defineLayer()"</code>，把确定按钮投到容器
-      <code>#footer</code>，不在内容根节点。
+      {{ t('hint1') }}<code>:to="defineLayer()"</code>{{ t('hint2') }}<code>#footer</code>{{ t('hint3') }}
     </p>
-    <ElButton type="primary" @click="dialog.$open()">打开弹层</ElButton>
+    <ElButton type="primary" @click="dialog.$open()">{{ t('openLayer') }}</ElButton>
   </div>
 </template>
 

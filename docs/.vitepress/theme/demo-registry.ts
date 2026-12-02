@@ -6,6 +6,7 @@ export interface SharedDemoEntry {
     demo: Component
     files: DemoFile[]
     title?: string
+    titleEn?: string
     hint?: string
     hintEn?: string
     width?: number
@@ -105,6 +106,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '快速开始',
+        titleEn: 'Getting Started',
         files: filesFrom(gettingStartedRaw, ['App.vue', 'HelloWorld.vue']),
       }
     },
@@ -115,6 +117,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '基本用法',
+        titleEn: 'Basic Usage',
         hint: '先改 mode 再打开才看得到实例默认值；$open 与 open({ props }) 等价，可用 close() 关掉。',
         hintEn:
           'Change mode before open for instance defaults; $open ≡ open({ props }); use close() to dismiss.',
@@ -128,6 +131,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '打开中再次 $open',
+        titleEn: 'Calling $open Again While Open',
         hint: '先 $open({ id: 1 })，再 $open({ mode: \'create\' })——看内容里 id 被整份替换掉。',
         hintEn:
           'First $open({ id: 1 }), then $open({ mode: \'create\' })—watch id drop from a full replace.',
@@ -143,6 +147,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'closeOn 关闭',
+        titleEn: 'closeOn',
         hint: 'cancel 即关；ok 仅 when(valid===true) 时关；也可用外部 close()。看「最近事件」。',
         hintEn:
           'cancel always closes; ok only when when(valid===true); external close() works too. Watch “Last event”.',
@@ -156,6 +161,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'confirm / $confirm',
+        titleEn: 'confirm / $confirm',
         hint: 'await $confirm：确定 resolve；取消 reject。弹层开着时可试 busy / $open 忽略。',
         hintEn:
           'await $confirm: OK resolves; cancel rejects. While open, try busy / ignored $open.',
@@ -170,6 +176,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'defineLayer',
+        titleEn: 'defineLayer',
         hint: '弹层内 title / closeOn 来自 defineLayer；下方 inline 同一组件不受影响。',
         hintEn:
           'In-layer title/closeOn come from defineLayer; the inline copy below is unaffected.',
@@ -183,6 +190,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '调用方 → 容器',
+        titleEn: 'Caller → Container',
         hint: 'LayerTemplate 加 container，把关闭按钮投到 Dialog #footer。',
         hintEn: 'LayerTemplate with container delivers Close into Dialog #footer.',
         files: filesFrom(layerTemplateContainerRaw, ['App.vue', 'BodyContent.vue']),
@@ -195,6 +203,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '调用方 → 内容',
+        titleEn: 'Caller → Content',
         hint: '不加 container 时投递给内容 #extra；打开后正文下方可见附带说明。',
         hintEn: 'Without container, slots go to content #extra—see the note under the body.',
         files: filesFrom(layerTemplateContentRaw, ['App.vue', 'FormContent.vue']),
@@ -207,6 +216,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '内容 → 容器',
+        titleEn: 'Content → Container',
         hint: '内容内 :to="defineLayer()"，确定按钮投到容器 #footer。',
         hintEn: 'Inside content, :to="defineLayer()" delivers OK to container #footer.',
         files: filesFrom(layerTemplateRaw, ['App.vue', 'HelloContent.vue']),
@@ -219,6 +229,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: '配置合并优先级',
+        titleEn: 'Config Merge Priority',
         hint: '默认 width 来自 define(420)；「覆盖」改写同字段，「合并」open 只加 id。',
         hintEn:
           'Default width is define’s 420; Override rewrites same keys; Merge open only adds id.',
@@ -233,6 +244,7 @@ export const demoRegistry: Record<string, SharedDemoEntry> = {
       return {
         demo,
         title: 'LayerNoContainer 渐进迁移',
+        titleEn: 'LayerNoContainer Incremental Migration',
         hint: '单体 Dialog 声明 LayerNoContainer 后即可命令式打开，不必预埋 visible。',
         hintEn:
           'An all-in-one Dialog with LayerNoContainer can open imperatively—no pre-mounted visible.',

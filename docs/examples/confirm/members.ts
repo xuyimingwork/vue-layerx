@@ -5,8 +5,8 @@ export interface Member {
 }
 
 export const members: Member[] = [
-  { id: '1', name: 'Alice', role: '产品' },
-  { id: '2', name: 'Bob', role: '工程' },
-  { id: '3', name: 'Carol', role: '设计' },
-  { id: '4', name: 'Dave', role: '工程' },
+  { id: '1', name: 'Alice', role: 'roleProduct' },
+  { id: '2', name: 'Bob', role: 'roleEngineering' },
+  { id: '3', name: 'Carol', role: 'roleDesign' },
+  { id: '4', name: 'Dave', role: 'roleEngineering' },
 ]

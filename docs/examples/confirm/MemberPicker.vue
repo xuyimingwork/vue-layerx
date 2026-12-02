@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElCheckbox, ElCheckboxGroup } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
 import { members, type Member } from './members'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const props = defineProps<{
   modelValue?: string[]
@@ -25,7 +29,7 @@ watch(
 
 const layer = defineLayer({
   props: {
-    title: '选择成员',
+    title: t('pickerTitle'),
     width: '420px',
   },
   content: {
@@ -62,22 +66,22 @@ function cancel() {
 
 <template>
   <p class="hint">
-    {{ layer.exists ? '弹层内勾选，确定后带回结果' : '页内列表，勾选即更新' }}
+    {{ layer.exists ? t('hintInLayer') : t('hintInline') }}
   </p>
 
   <ElCheckboxGroup :model-value="selected" @update:model-value="onSelect">
     <div v-for="m in members" :key="m.id" class="row">
       <ElCheckbox :value="m.id">
         {{ m.name }}
-        <span class="role">· {{ m.role }}</span>
+        <span class="role">· {{ t(m.role) }}</span>
       </ElCheckbox>
     </div>
   </ElCheckboxGroup>
 
   <LayerTemplate v-if="layer.exists" :to="layer" name="footer">
-    <ElButton @click="cancel">取消</ElButton>
+    <ElButton @click="cancel">{{ t('cancel') }}</ElButton>
     <ElButton type="primary" :disabled="!selected.length" @click="confirm">
-      确定（{{ selected.length }}）
+      {{ t('confirmPrefix') }}{{ selected.length }}{{ t('confirmSuffix') }}
     </ElButton>
   </LayerTemplate>
 </template>

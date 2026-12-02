@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElMessage, ElSpace, ElTag } from 'element-plus'
 import { LayerConfirmError } from 'vue-layerx'
 import { useDialog } from '../shared/layers'
 import MemberPicker from './MemberPicker.vue'
 import { members, type Member } from './members'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const selectedIds = ref<string[]>(['1'])
-const lastResult = ref('尚未调用 $confirm()')
+const lastResult = ref(t('notCalled'))
 const awaiting = ref(false)
 
 const picker = useDialog(MemberPicker)
@@ -25,17 +29,17 @@ async function pickInDialog() {
     const picked = (result.data ?? []) as Member[]
     selectedMembers.value = picked
     selectedIds.value = picked.map((m) => m.id)
-    lastResult.value = `resolve · ${picked.map((m) => m.name).join('、')}`
-    ElMessage.success('已获取弹层结果')
+    lastResult.value = `${t('resolvePrefix')}${picked.map((m) => m.name).join(t('listSep'))}`
+    ElMessage.success(t('gotResult'))
   } catch (e) {
     if (!(e instanceof LayerConfirmError)) throw e
     if (e.code === 'busy') {
       lastResult.value = 'reject · busy'
-      ElMessage.warning('busy：选择器已打开')
+      ElMessage.warning(t('busyMsg'))
       return
     }
     lastResult.value = `reject · ${e.code}`
-    ElMessage.info('未选择')
+    ElMessage.info(t('notSelected'))
   } finally {
     awaiting.value = false
   }
@@ -48,40 +52,40 @@ async function tryConfirmWhileOpen() {
     if (!(e instanceof LayerConfirmError)) throw e
     if (e.code === 'busy') {
       lastResult.value = 'reject · busy'
-      ElMessage.warning('busy：选择器已打开')
+      ElMessage.warning(t('busyMsg'))
     }
   }
 }
 
 function tryOpenWhileConfirming() {
   picker.$open({ modelValue: ['2'] })
-  lastResult.value = 'confirm 中 $open 已被忽略'
-  ElMessage.info('$open 已忽略')
+  lastResult.value = t('openIgnoredResult')
+  ElMessage.info(t('openIgnoredMsg'))
 }
 </script>
 
 <template>
   <div class="confirm">
     <div class="result">
-      <span>当前成员：</span>
+      <span>{{ t('currentMembers') }}</span>
       <ElTag v-for="m in selectedMembers" :key="m.id" size="small">{{ m.name }}</ElTag>
-      <span v-if="!selectedMembers.length" class="empty">（无）</span>
+      <span v-if="!selectedMembers.length" class="empty">{{ t('empty') }}</span>
     </div>
 
     <ElSpace wrap>
       <ElButton type="primary" :loading="awaiting" :disabled="open" @click="pickInDialog">
-        {{ awaiting ? '等待 settled…' : 'await $confirm()' }}
+        {{ awaiting ? t('waitingSettled') : 'await $confirm()' }}
       </ElButton>
       <ElButton :disabled="!open" @click="tryConfirmWhileOpen">
-        打开中再 $confirm → busy
+        {{ t('confirmWhileOpen') }}
       </ElButton>
       <ElButton :disabled="!open" @click="tryOpenWhileConfirming">
-        confirm 中 $open → 忽略
+        {{ t('openWhileConfirming') }}
       </ElButton>
     </ElSpace>
 
     <p class="last">
-      最近结果：
+      {{ t('lastResult') }}
       <ElTag size="small" type="info">{{ lastResult }}</ElTag>
     </p>
   </div>

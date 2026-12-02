@@ -5,6 +5,15 @@ export interface User {
   status: 'draft' | 'active' | 'rejected'
 }
 
+export class ApiError extends Error {
+  constructor(
+    public code: 'userNotFound' | 'cannotAudit',
+    public meta: { id: number; status?: User['status'] },
+  ) {
+    super(code)
+  }
+}
+
 let seq = 3
 
 const db: User[] = [
@@ -24,7 +33,7 @@ export async function getUserListApi(): Promise<User[]> {
 export async function getUserApi(id: number): Promise<User> {
   await delay()
   const row = db.find((u) => u.id === id)
-  if (!row) throw new Error(`用户 #${id} 不存在`)
+  if (!row) throw new ApiError('userNotFound', { id })
   return { ...row }
 }
 
@@ -49,7 +58,7 @@ export async function updateUserApi(
 ): Promise<User> {
   await delay()
   const row = db.find((u) => u.id === id)
-  if (!row) throw new Error(`用户 #${id} 不存在`)
+  if (!row) throw new ApiError('userNotFound', { id })
   row.name = input.name.trim()
   row.title = input.title.trim()
   return { ...row }
@@ -61,9 +70,9 @@ export async function auditUserApi(
 ): Promise<User> {
   await delay(320)
   const row = db.find((u) => u.id === id)
-  if (!row) throw new Error(`用户 #${id} 不存在`)
+  if (!row) throw new ApiError('userNotFound', { id })
   if (row.status !== 'draft') {
-    throw new Error(`用户 #${id} 当前状态为「${row.status}」，无法审核`)
+    throw new ApiError('cannotAudit', { id, status: row.status })
   }
   row.status = decision === 'approve' ? 'active' : 'rejected'
   return { ...row }

@@ -1,21 +1,25 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const emit = defineEmits<{
   done: []
 }>()
 
 const layer = defineLayer({
-  props: { title: '重型表单', width: '420px' },
+  props: { title: t('heavyTitle'), width: '420px' },
   content: { closeOn: ['done'] },
 })
 </script>
 
 <template>
-  <p class="body">异步加载完成后再挂载的内容组件。</p>
+  <p class="body">{{ t('heavyBody') }}</p>
   <LayerTemplate :to="layer" name="footer">
-    <ElButton type="primary" @click="emit('done')">完成</ElButton>
+    <ElButton type="primary" @click="emit('done')">{{ t('done') }}</ElButton>
   </LayerTemplate>
 </template>
 

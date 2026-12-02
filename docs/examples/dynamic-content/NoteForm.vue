@@ -1,21 +1,25 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const emit = defineEmits<{
   done: []
 }>()
 
 const layer = defineLayer({
-  props: { title: '写备忘', width: '420px' },
+  props: { title: t('noteTitle'), width: '420px' },
   content: { closeOn: ['done'] },
 })
 </script>
 
 <template>
-  <p class="body">备忘表单（示例内容组件 B）</p>
+  <p class="body">{{ t('noteBody') }}</p>
   <LayerTemplate :to="layer" name="footer">
-    <ElButton type="primary" @click="emit('done')">完成</ElButton>
+    <ElButton type="primary" @click="emit('done')">{{ t('done') }}</ElButton>
   </LayerTemplate>
 </template>
 

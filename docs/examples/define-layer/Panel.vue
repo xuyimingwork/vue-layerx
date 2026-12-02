@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElSpace } from 'element-plus'
 import { defineLayer } from 'vue-layerx'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const props = defineProps<{
   mode?: 'create' | 'edit'
@@ -13,7 +17,7 @@ const emit = defineEmits<{
 
 const layer = defineLayer(() => ({
   props: {
-    title: props.mode === 'edit' ? '编辑用户' : '新建用户',
+    title: props.mode === 'edit' ? t('editUser') : t('createUser'),
     width: '420px',
   },
   content: {
@@ -24,15 +28,15 @@ const layer = defineLayer(() => ({
 
 <template>
   <div class="panel">
-    <p>内容组件：普通的 Vue 组件</p>
+    <p>{{ t('contentDesc') }}</p>
     <p class="mode">
-      mode：<code>{{ mode ?? '（无）' }}</code>
+      {{ t('modeLabel') }}<code>{{ mode ?? t('none') }}</code>
       ·
-      {{ layer.exists ? '弹层中（defineLayer 生效）' : '普通使用（defineLayer 不生效）' }}
+      {{ layer.exists ? t('inLayer') : t('standalone') }}
     </p>
     <ElSpace v-if="layer.exists" style="margin-top: 12px">
-      <ElButton @click="emit('cancel')">取消</ElButton>
-      <ElButton type="primary" @click="emit('ok')">确定</ElButton>
+      <ElButton @click="emit('cancel')">{{ t('cancel') }}</ElButton>
+      <ElButton type="primary" @click="emit('ok')">{{ t('confirm') }}</ElButton>
     </ElSpace>
   </div>
 </template>

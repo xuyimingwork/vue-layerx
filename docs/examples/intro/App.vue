@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElOption, ElSelect, ElSpace, ElTag } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import { ElDialog } from 'element-plus'
 import HelloWorld from './HelloWorld.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const mode = ref<'create' | 'edit'>('edit')
 
@@ -12,7 +16,7 @@ const useDialog = createLayer(ElDialog, {
     width: '420px',
     appendToBody: true,
     destroyOnClose: true,
-    title: '基本用法',
+    title: t('title'),
   },
 })
 
@@ -20,7 +24,7 @@ const dialog = useDialog(HelloWorld, () => ({
   props: { mode: mode.value },
 }))
 
-const lastOpen = ref('尚未打开')
+const lastOpen = ref(t('notOpened'))
 
 function openDollar() {
   dialog.$open({ id: 1 })
@@ -40,7 +44,7 @@ function close() {
 
 <template>
   <div class="basic">
-    <p class="basic__label">实例默认 mode（改完再打开才生效；open 是快照）</p>
+    <p class="basic__label">{{ t('modeLabel') }}</p>
     <ElSelect v-model="mode" style="width: 140px; margin-bottom: 12px">
       <ElOption label="edit" value="edit" />
       <ElOption label="create" value="create" />
@@ -53,7 +57,7 @@ function close() {
     </ElSpace>
 
     <p class="basic__last">
-      最近调用：
+      {{ t('lastCall') }}
       <ElTag size="small" type="info">{{ lastOpen }}</ElTag>
     </p>
   </div>

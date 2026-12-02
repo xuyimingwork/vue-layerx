@@ -18,7 +18,11 @@ import {
   useGlobalConfig,
 } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { DEMO_SCOPE_KEY } from './context'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const emit = defineEmits<{
   close: []
@@ -45,7 +49,7 @@ onMounted(measureButton)
 watch(epSize, measureButton, { flush: 'post' })
 
 const layer = defineLayer({
-  props: { title: '上下文继承', width: '440px' },
+  props: { title: t('dialogTitle'), width: '440px' },
   content: { closeOn: ['close'] },
 })
 </script>
@@ -54,29 +58,29 @@ const layer = defineLayer({
   <ElAlert :type="scope ? 'success' : 'warning'" :closable="false" show-icon>
     {{
       scope
-        ? `自定义 inject：${scope.label}`
-        : '自定义 inject 未命中（host 未绑定或绑定位置不对）'
+        ? `${t('customInjectPrefix')}${scope.label}`
+        : t('customInjectMissed')
     }}
   </ElAlert>
 
   <ElDescriptions :column="1" border size="small" class="meta">
-    <ElDescriptionsItem label="自定义 provide">
+    <ElDescriptionsItem :label="t('customProvide')">
       <ElTag v-if="scope" :type="scope.tagType" effect="dark">{{ scope.label }}</ElTag>
-      <span v-else>未命中</span>
+      <span v-else>{{ t('missed') }}</span>
     </ElDescriptionsItem>
     <ElDescriptionsItem label="useGlobalConfig('size')">
       {{ epSize || 'default' }}
     </ElDescriptionsItem>
-    <ElDescriptionsItem label="按钮实测宽×高">
+    <ElDescriptionsItem :label="t('buttonSizeLabel')">
       {{ buttonBox || '…' }}
     </ElDescriptionsItem>
   </ElDescriptions>
 
-  <p class="hint">下方按钮未设 size，应跟随 ConfigProvider；改外层 size 后重开，宽高数字会变</p>
-  <ElButton ref="buttonRef" type="primary">继承 size 的按钮</ElButton>
+  <p class="hint">{{ t('sizeHint') }}</p>
+  <ElButton ref="buttonRef" type="primary">{{ t('inheritedSizeBtn') }}</ElButton>
 
   <LayerTemplate :to="layer" name="footer">
-    <ElButton @click="emit('close')">关闭</ElButton>
+    <ElButton @click="emit('close')">{{ t('close') }}</ElButton>
   </LayerTemplate>
 </template>
 

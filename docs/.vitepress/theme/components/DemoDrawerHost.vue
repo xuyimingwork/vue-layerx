@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { demoDrawer } from '../demo-drawer'
+import { watch } from 'vue'
+import { demoDrawer, setDrawerLocale } from '../demo-drawer'
+import { useIsEn } from '../locale'
 
 /** 挂在 layout-bottom：给模块级 demoDrawer 绑定 VitePress / Element Plus 上下文 */
 demoDrawer.bindHost()
+
+// 同步站点语言到抽屉（标题、报错）
+const isEn = useIsEn()
+watch(isEn, (v) => setDrawerLocale(v), { immediate: true })
 </script>
 
 <template>

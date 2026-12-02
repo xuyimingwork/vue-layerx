@@ -3,6 +3,7 @@ import DemoBlock from '@docs/.vitepress/theme/components/DemoBlock.vue'
 import Demo from '@docs/examples/nested-self/App.vue'
 import AppSource from '@docs/examples/nested-self/App.vue?raw'
 import DetailSource from '@docs/examples/nested-self/UserDetail.vue?raw'
+import MessagesSource from '@docs/examples/nested-self/messages.ts?raw'
 </script>
 
 # 嵌套同款详情
@@ -14,6 +15,7 @@ import DetailSource from '@docs/examples/nested-self/UserDetail.vue?raw'
   :files="[
     { name: 'App.vue', code: AppSource },
     { name: 'UserDetail.vue', code: DetailSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

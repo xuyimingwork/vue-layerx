@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
-import { useData } from 'vitepress'
 import type { DemoFile } from './DemoBlock.vue'
 import DemoBlock from './DemoBlock.vue'
+import { useIsEn } from '../locale'
 
 const props = defineProps<{
   loading?: boolean
@@ -13,8 +13,7 @@ const props = defineProps<{
   hintEn?: string
 }>()
 
-const { lang } = useData()
-const isEn = computed(() => lang.value?.startsWith('en'))
+const isEn = useIsEn()
 
 const hint = computed(() =>
   isEn.value ? (props.hintEn ?? props.hint ?? '') : (props.hint ?? ''),

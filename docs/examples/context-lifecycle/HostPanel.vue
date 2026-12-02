@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
 import { ElButton, ElRadioButton, ElRadioGroup } from 'element-plus'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { useDialog } from '../shared/layers'
 import { DEMO_SCOPE_KEY, type DemoScope } from './context'
+import messages from './messages'
 import { moduleDialog } from './module-dialog'
 import ScopeContent from './ScopeContent.vue'
+
+const { t } = useDemoI18n(messages)
 
 type EpSize = 'large' | 'default' | 'small'
 type ScopeSource = 'order' | 'dept'
@@ -14,8 +18,8 @@ const scopeSource = ref<ScopeSource>('order')
 
 const scope = computed<DemoScope>(() =>
   scopeSource.value === 'order'
-    ? { label: '订单页', tagType: 'primary' }
-    : { label: '部门页', tagType: 'success' },
+    ? { label: t('orderPage'), tagType: 'primary' }
+    : { label: t('deptPage'), tagType: 'success' },
 )
 
 provide(DEMO_SCOPE_KEY, scope)
@@ -32,9 +36,9 @@ moduleDialog.bindHost()
 <template>
   <div class="host-demo">
     <p class="hint">
-      弹层挂在 portal，默认拿不到页面的 provide。
-      <code>ElConfigProvider</code> 须包在 Host 外；本面板在 Provider 子树内
-      <code>useDialog</code> / <code>bindHost</code>。
+      {{ t('hint1') }}
+      <code>ElConfigProvider</code>{{ t('hint2') }}
+      <code>useDialog</code> / <code>bindHost</code>{{ t('hint3') }}
     </p>
 
     <div class="row">
@@ -47,19 +51,19 @@ moduleDialog.bindHost()
     </div>
 
     <div class="row">
-      <span class="label">自定义 provide</span>
+      <span class="label">{{ t('customProvide') }}</span>
       <ElRadioGroup v-model="scopeSource" size="small">
-        <ElRadioButton value="order">订单页</ElRadioButton>
-        <ElRadioButton value="dept">部门页</ElRadioButton>
+        <ElRadioButton value="order">{{ t('orderPage') }}</ElRadioButton>
+        <ElRadioButton value="dept">{{ t('deptPage') }}</ElRadioButton>
       </ElRadioGroup>
     </div>
 
     <div class="actions">
       <ElButton type="primary" @click="pageDialog.open()">
-        页面实例（自动 bindHost）
+        {{ t('pageInstance') }}
       </ElButton>
       <ElButton @click="moduleDialog.open()">
-        模块单例（已 bindHost）
+        {{ t('moduleSingleton') }}
       </ElButton>
     </div>
   </div>

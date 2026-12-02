@@ -1,23 +1,27 @@
 <script setup lang="ts">
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElSpace } from 'element-plus'
 import { useDialog } from './layers'
 import Panel from './Panel.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(Panel)
 </script>
 
 <template>
   <div class="demo">
-    <p class="label">同一 Panel · 页内（defineLayer 不生效，无弹层标题/closeOn）</p>
+    <p class="label">{{ t('inlineLabel') }}</p>
     <Panel mode="edit" />
 
-    <p class="label">作为弹层打开（title 随 mode；关闭走内容内 closeOn）</p>
+    <p class="label">{{ t('layerLabel') }}</p>
     <ElSpace wrap>
       <ElButton type="primary" @click="dialog.$open({ mode: 'create' })">
-        新建 · $open({ mode: 'create' })
+        {{ t('createPrefix') }}$open({ mode: 'create' })
       </ElButton>
       <ElButton type="primary" @click="dialog.$open({ mode: 'edit' })">
-        编辑 · $open({ mode: 'edit' })
+        {{ t('editPrefix') }}$open({ mode: 'edit' })
       </ElButton>
     </ElSpace>
   </div>

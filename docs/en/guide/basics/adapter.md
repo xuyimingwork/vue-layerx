@@ -4,6 +4,7 @@ import Demo from '../../../examples/legacy/App.vue'
 import AppSource from '../../../examples/legacy/App.vue?raw'
 import DialogSource from '../../../examples/legacy/UserDialog.vue?raw'
 import FormSource from '../../../examples/legacy/UserForm.vue?raw'
+import MessagesSource from '../../../examples/legacy/messages.ts?raw'
 </script>
 
 # Adapter
@@ -70,6 +71,7 @@ useLayer(UserForm)   // Regular ElDialog + content
     { name: 'App.vue', code: AppSource },
     { name: 'UserDialog.vue (monolith)', code: DialogSource },
     { name: 'UserForm.vue (split)', code: FormSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

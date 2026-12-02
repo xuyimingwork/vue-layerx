@@ -8,8 +8,24 @@ import {
 } from 'element-plus'
 import { useAsync } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { auditUserApi, type User } from './api'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { ApiError, auditUserApi, type User } from './api'
 import UserForm from './UserForm.vue'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
+
+function formatApiError(e: unknown) {
+  if (e instanceof ApiError) {
+    if (e.code === 'userNotFound') {
+      return `${t('errUserNotFoundPrefix')}${e.meta.id}${t('errUserNotFoundSuffix')}`
+    }
+    if (e.code === 'cannotAudit') {
+      return `${t('errCannotAuditPrefix')}${e.meta.id}${t('errCannotAuditMid')}${e.meta.status}${t('errCannotAuditSuffix')}`
+    }
+  }
+  return e instanceof Error ? e.message : t('auditFailed')
+}
 
 const props = defineProps<{
   userId: number
@@ -22,7 +38,7 @@ const emit = defineEmits<{
 
 const layer = defineLayer({
   props: {
-    title: '审核用户',
+    title: t('auditUserTitle'),
   },
   content: {
     // 接口成功 emit auditDone（列表刷新）；点「完成」emit finish 关层
@@ -47,30 +63,30 @@ function auditUser(type: 'approve' | 'reject') {
 }
 
 const { rejectUser, rejectUserLoading } = useAsync('rejectUser', () =>
-  ElMessageBox.confirm('确认驳回该用户？', '二次确认', {
+  ElMessageBox.confirm(t('rejectConfirm'), t('doubleConfirm'), {
     type: 'warning',
-    confirmButtonText: '驳回',
-    cancelButtonText: '返回',
+    confirmButtonText: t('reject'),
+    cancelButtonText: t('back'),
   })
     .then(() => auditUser('reject'))
-    .then(() => ElMessage.success('已驳回'))
+    .then(() => ElMessage.success(t('statusRejected')))
     .catch((e) => {
       if (isConfirmCancel(e)) return
-      ElMessage.error(e instanceof Error ? e.message : '审核失败')
+      ElMessage.error(formatApiError(e))
     }),
 )
 
 const { approveUser, approveUserLoading } = useAsync('approveUser', () =>
-  ElMessageBox.confirm('确认通过该用户？', '二次确认', {
+  ElMessageBox.confirm(t('approveConfirm'), t('doubleConfirm'), {
     type: 'success',
-    confirmButtonText: '通过',
-    cancelButtonText: '返回',
+    confirmButtonText: t('approve'),
+    cancelButtonText: t('back'),
   })
     .then(() => auditUser('approve'))
-    .then(() => ElMessage.success('已通过'))
+    .then(() => ElMessage.success(t('statusActive')))
     .catch((e) => {
       if (isConfirmCancel(e)) return
-      ElMessage.error(e instanceof Error ? e.message : '审核失败')
+      ElMessage.error(formatApiError(e))
     }),
 )
 </script>
@@ -84,7 +100,7 @@ const { approveUser, approveUserLoading } = useAsync('approveUser', () =>
   <ElResult
     v-else
     :icon="result?.status === 'active' ? 'success' : 'warning'"
-    :title="result?.status === 'active' ? '审核通过' : '已驳回'"
+    :title="result?.status === 'active' ? t('auditApproved') : t('statusRejected')"
     :sub-title="`${result?.name} · ${result?.title}`"
   />
 
@@ -97,17 +113,17 @@ const { approveUser, approveUserLoading } = useAsync('approveUser', () =>
           :loading="rejectUserLoading"
           @click="rejectUser"
         >
-          驳回
+          {{ t('reject') }}
         </ElButton>
         <ElButton
           type="primary"
           :loading="approveUserLoading"
           @click="approveUser"
         >
-          通过
+          {{ t('approve') }}
         </ElButton>
       </template>
-      <ElButton v-else type="primary" @click="emit('finish')">完成</ElButton>
+      <ElButton v-else type="primary" @click="emit('finish')">{{ t('finish') }}</ElButton>
     </div>
   </LayerTemplate>
 </template>

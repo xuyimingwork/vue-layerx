@@ -2,8 +2,12 @@
 import { computed, getCurrentInstance, type Component } from 'vue'
 import { ElButton, ElTag } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { useDialog } from '../shared/layers'
+import messages from './messages'
 import { getUser, type UserId } from './users'
+
+const { t } = useDemoI18n(messages)
 
 const props = withDefaults(
   defineProps<{
@@ -15,8 +19,10 @@ const props = withDefaults(
 )
 
 const user = computed(() => getUser(props.userId))
+const userRole = computed(() => t(`role_${props.userId}`))
+const userBio = computed(() => t(`bio_${props.userId}`))
 const contextLabel = computed(() =>
-  props.depth === 0 ? '页内内容' : `弹层 depth=${props.depth}`,
+  props.depth === 0 ? t('inlineContent') : `${t('layerDepthPrefix')}${props.depth}`,
 )
 
 const emit = defineEmits<{
@@ -25,7 +31,7 @@ const emit = defineEmits<{
 
 const layer = defineLayer(() => ({
   props: {
-    title: `${user.value.name} · 用户详情`,
+    title: `${user.value.name}${t('userDetailTitleSuffix')}`,
     width: '420px',
     draggable: true,
   },
@@ -50,15 +56,15 @@ function openFriend(friendId: UserId) {
   <div class="detail">
     <div class="detail__head">
       <strong>{{ user.name }}</strong>
-      <ElTag size="small" type="info">{{ user.role }}</ElTag>
+      <ElTag size="small" type="info">{{ userRole }}</ElTag>
       <ElTag size="small" :type="depth === 0 ? 'success' : 'warning'" effect="plain">
         {{ contextLabel }}
       </ElTag>
     </div>
 
-    <p class="detail__bio">{{ user.bio }}</p>
+    <p class="detail__bio">{{ userBio }}</p>
 
-    <p class="detail__label">好友</p>
+    <p class="detail__label">{{ t('friends') }}</p>
     <ul class="detail__friends">
       <li v-for="friendId in user.friends" :key="friendId">
         <ElButton link type="primary" @click="openFriend(friendId)">
@@ -69,7 +75,7 @@ function openFriend(friendId: UserId) {
   </div>
 
   <LayerTemplate v-if="layer.exists" :to="layer" name="footer">
-    <ElButton @click="emit('close')">关闭本层</ElButton>
+    <ElButton @click="emit('close')">{{ t('closeLayer') }}</ElButton>
   </LayerTemplate>
 </template>
 

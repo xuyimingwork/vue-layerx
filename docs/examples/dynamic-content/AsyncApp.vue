@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { ref, type Component } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton } from 'element-plus'
 import { useDialog } from '../shared/layers'
+import messages from './messages'
+
+const { t } = useDemoI18n(messages)
 
 const loading = ref(false)
 const layer = useDialog()
@@ -32,11 +36,10 @@ async function openHeavy() {
 <template>
   <div class="async-demo">
     <p class="hint">
-      点击后先加载异步内容（约 3 秒），按钮进入加载中；加载完成再
-      <code>open</code>。
+      {{ t('asyncHint1') }}<code>open</code>{{ t('asyncHint2') }}
     </p>
     <ElButton type="primary" :loading="loading" @click="openHeavy">
-      {{ loading ? '组件加载中…' : '打开异步内容' }}
+      {{ loading ? t('loading') : t('openAsync') }}
     </ElButton>
   </div>
 </template>

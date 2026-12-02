@@ -7,6 +7,7 @@ import AuditSource from '@docs/examples/form-workflow/UserAudit.vue?raw'
 import DialogSource from '@docs/examples/form-workflow/BaseDialog.vue?raw'
 import DrawerSource from '@docs/examples/form-workflow/BaseDrawer.vue?raw'
 import LayersSource from '@docs/examples/form-workflow/layers.ts?raw'
+import MessagesSource from '@docs/examples/form-workflow/messages.ts?raw'
 </script>
 
 # 表单与审批
@@ -34,6 +35,7 @@ import LayersSource from '@docs/examples/form-workflow/layers.ts?raw'
     { name: 'BaseDialog.vue', code: DialogSource },
     { name: 'BaseDrawer.vue', code: DrawerSource },
     { name: 'layers.ts', code: LayersSource },
+    { name: 'messages.ts', code: MessagesSource },
   ]"
 />
 

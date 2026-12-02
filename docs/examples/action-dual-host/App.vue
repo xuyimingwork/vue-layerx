@@ -1,22 +1,26 @@
 <script setup lang="ts">
 import { ElButton, ElMessage } from 'element-plus'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { useDialog } from '../shared/layers'
+import messages from './messages'
 import NotePanel from './NotePanel.vue'
+
+const { t } = useDemoI18n(messages)
 
 const dialog = useDialog(NotePanel)
 
 function onPreview(text: string) {
-  ElMessage.info(`预览：${text.slice(0, 24)}${text.length > 24 ? '…' : ''}`)
+  ElMessage.info(`${t('previewPrefix')}${text.slice(0, 24)}${text.length > 24 ? '…' : ''}`)
 }
 
 function onSave(text: string) {
-  ElMessage.success(`已保存：${text.slice(0, 24)}${text.length > 24 ? '…' : ''}`)
+  ElMessage.success(`${t('savedPrefix')}${text.slice(0, 24)}${text.length > 24 ? '…' : ''}`)
 }
 
 function openLayer() {
   dialog.open({
     props: {
-      title: '弹层编辑',
+      title: t('layerEditTitle'),
       onPreview,
       onSave,
     },
@@ -26,11 +30,11 @@ function openLayer() {
 
 <template>
   <section class="block">
-    <p class="label">同一 NotePanel · 页内嵌入</p>
-    <NotePanel title="页内编辑" @preview="onPreview" @save="onSave" />
+    <p class="label">{{ t('sameNoteInline') }}</p>
+    <NotePanel :title="t('inlineEditTitle')" @preview="onPreview" @save="onSave" />
   </section>
 
-  <ElButton type="primary" @click="openLayer">弹层打开同一内容</ElButton>
+  <ElButton type="primary" @click="openLayer">{{ t('openSameInLayer') }}</ElButton>
 </template>
 
 <style scoped>

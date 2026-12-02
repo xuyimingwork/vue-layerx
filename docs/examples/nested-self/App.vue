@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { ElButton, ElTag } from 'element-plus'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { useDialog } from '../shared/layers'
+import messages from './messages'
 import UserDetail from './UserDetail.vue'
+
+const { t } = useDemoI18n(messages)
 
 const pageDialog = useDialog(UserDetail)
 
@@ -15,20 +19,20 @@ function openAlice() {
 <template>
   <div class="nested">
     <ol class="nested__steps">
-      <li>下方是 Alice 的<strong>页内</strong>详情。</li>
-      <li>点好友 → 打开详情<strong>弹层</strong>。</li>
-      <li>弹层里再点好友 → 再叠一层。</li>
+      <li>{{ t('step1Prefix') }}<strong>{{ t('step1Strong') }}</strong>{{ t('step1Suffix') }}</li>
+      <li>{{ t('step2Prefix') }}<strong>{{ t('step2Strong') }}</strong>{{ t('step2Suffix') }}</li>
+      <li>{{ t('step3') }}</li>
     </ol>
 
     <div class="nested__page">
       <div class="nested__page-head">
-        <span>页内详情</span>
-        <ElTag size="small" type="success" effect="plain">非弹层</ElTag>
+        <span>{{ t('inlineDetail') }}</span>
+        <ElTag size="small" type="success" effect="plain">{{ t('notLayer') }}</ElTag>
       </div>
       <UserDetail user-id="alice" :depth="0" />
     </div>
 
-    <ElButton type="primary" plain @click="openAlice">或从页面直接打开 Alice 弹层</ElButton>
+    <ElButton type="primary" plain @click="openAlice">{{ t('openAliceLayer') }}</ElButton>
   </div>
 </template>
 

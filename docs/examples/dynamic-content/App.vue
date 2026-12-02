@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { ref, type Component } from 'vue'
+import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
 import { ElButton, ElRadioButton, ElRadioGroup } from 'element-plus'
 import { useDialog } from '../shared/layers'
 import ProfileForm from './ProfileForm.vue'
 import NoteForm from './NoteForm.vue'
+import messages from './messages'
 
-const options: { label: string; component: Component }[] = [
-  { label: '资料表单', component: ProfileForm },
-  { label: '备忘表单', component: NoteForm },
+const { t } = useDemoI18n(messages)
+
+const options: { id: string; labelKey: string; component: Component }[] = [
+  { id: 'profile', labelKey: 'profileForm', component: ProfileForm },
+  { id: 'note', labelKey: 'noteForm', component: NoteForm },
 ]
 
-const selected = ref(options[0]!.label)
+const selected = ref(options[0]!.id)
 const layer = useDialog()
 
 function openSelected() {
-  const hit = options.find((o) => o.label === selected.value)!
+  const hit = options.find((o) => o.id === selected.value)!
   layer.open({
     component: hit.component,
   })
@@ -24,14 +28,14 @@ function openSelected() {
 <template>
   <div class="dynamic-demo">
     <p class="hint">
-      实例创建时不绑内容；打开时再传入 <code>component</code>。选一个再点打开。
+      {{ t('hint1') }}<code>component</code>{{ t('hint2') }}
     </p>
     <ElRadioGroup v-model="selected" size="small">
-      <ElRadioButton v-for="o in options" :key="o.label" :value="o.label">
-        {{ o.label }}
+      <ElRadioButton v-for="o in options" :key="o.id" :value="o.id">
+        {{ t(o.labelKey) }}
       </ElRadioButton>
     </ElRadioGroup>
-    <ElButton type="primary" @click="openSelected">打开</ElButton>
+    <ElButton type="primary" @click="openSelected">{{ t('open') }}</ElButton>
   </div>
 </template>
 

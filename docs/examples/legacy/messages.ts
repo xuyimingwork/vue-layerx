@@ -1,0 +1,28 @@
+export default {
+  zh: {
+    monolithTitle: '单体 UserDialog',
+    openMonolith: '打开单体 UserDialog',
+    openForm: '打开拆分 UserForm',
+    editUser: '编辑用户',
+    createUser: '新建用户',
+    editUserSplit: '编辑用户（已拆分）',
+    createUserSplit: '新建用户（已拆分）',
+    nameLabel: '姓名',
+    namePlaceholder: '请输入姓名',
+    cancel: '取消',
+    save: '保存',
+  },
+  en: {
+    monolithTitle: 'Monolith UserDialog',
+    openMonolith: 'Open Monolith UserDialog',
+    openForm: 'Open Split UserForm',
+    editUser: 'Edit User',
+    createUser: 'Create User',
+    editUserSplit: 'Edit User (Split)',
+    createUserSplit: 'Create User (Split)',
+    nameLabel: 'Name',
+    namePlaceholder: 'Enter name',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+}
