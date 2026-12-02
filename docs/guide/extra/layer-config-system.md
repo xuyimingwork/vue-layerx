@@ -4,7 +4,7 @@
 
 本文从设计思路出发，梳理 vue-layerx 的配置结构、多层合并、响应式取舍以及配置如何最终流向弹层渲染。
 
-容器与内容为什么要拆开，见 [为何拆容器与内容](/guide/extra/split-container-content)。
+容器与内容为什么要拆开，见 [容器与内容的设计哲学](/guide/extra/split-container-content)。
 
 ## 把弹层看作一个整体
 

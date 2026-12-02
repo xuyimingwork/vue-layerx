@@ -74,10 +74,8 @@ export default defineConfig({
         {
           text: '其它',
           items: [
-            { text: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
+            { text: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
             { text: '深入配置体系', link: '/guide/extra/layer-config-system' },
-            { text: '内容的事件契约', link: '/guide/extra/event-contract' },
-            { text: '内容与壳的职责', link: '/guide/extra/responsibility' },
             { text: '排错', link: '/guide/extra/troubleshooting' },
             { text: '动态内容', link: '/guide/dynamic-content' },
           ],

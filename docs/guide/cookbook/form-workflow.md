@@ -11,7 +11,7 @@ import LayersSource from '@docs/examples/form-workflow/layers.ts?raw'
 
 # 表单与审批
 
-把前面几篇里分散的能力串进一个中后台场景：**新建 / 编辑 / 详情 / 审批**。约定见 [内容与壳的职责](/guide/extra/responsibility)、[内容的事件契约](/guide/extra/event-contract)；对照可看：内容与容器拆分、`LayerTemplate` 投递、`defineLayer` / `closeOn`、按场景拆实例；异步用 [vue-asyncx](https://vue-asyncx.js.org/)。
+把前面几篇里分散的能力串进一个中后台场景：**新建 / 编辑 / 详情 / 审批**。职责与事件契约约定见 [容器与内容的设计哲学](/guide/extra/split-container-content)；对照可看：内容与容器拆分、`LayerTemplate` 投递、`defineLayer` / `closeOn`、按场景拆实例；异步用 [vue-asyncx](https://vue-asyncx.js.org/)。
 
 本例要点：
 
