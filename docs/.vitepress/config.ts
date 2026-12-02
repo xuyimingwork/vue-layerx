@@ -74,7 +74,6 @@ export default defineConfig({
         {
           text: '其它',
           items: [
-            { text: '设计思路', link: '/guide/design' },
             { text: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
             { text: '深入配置体系', link: '/guide/extra/layer-config-system' },
             { text: '内容的事件契约', link: '/guide/extra/event-contract' },

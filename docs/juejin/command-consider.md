@@ -318,4 +318,4 @@ vue-layerx 核心狙击的是：**在项目中反复出现、有强烈的多宿�
 欢迎移步仓库和文档交流：
 
 * **GitHub**: [vue-layerx](https://github.com/xuyimingwork/vue-layerx)
-* **在线文档**: [设计决策与核心指南](https://xuyimingwork.github.io/vue-layerx/guide/design)
+* **在线文档**: [快速开始](https://xuyimingwork.github.io/vue-layerx/guide/getting-started)
