@@ -59,8 +59,7 @@ const SECTIONS = [
     pages: [
       { title: '设计思路', link: '/guide/design' },
       { title: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
-      { title: '为何内容可以配置容器', link: '/guide/extra/content-configures-container' },
-      { title: '为何使用方还能覆盖', link: '/guide/extra/override' },
+      { title: '弹层配置体系', link: '/guide/extra/layer-config-system' },
       { title: '内容的事件契约', link: '/guide/extra/event-contract' },
       { title: '内容与壳的职责', link: '/guide/extra/responsibility' },
       { title: '排错', link: '/guide/extra/troubleshooting' },

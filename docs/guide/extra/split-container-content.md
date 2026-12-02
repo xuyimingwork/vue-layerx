@@ -6,4 +6,4 @@
 
 容器只负责显隐、遮罩、标题栏等。vue-layerx 编排的是「容器 × 内容」，而不是再造一套 Modal。
 
-相关：[为何内容可以配置容器](/guide/extra/content-configures-container)、[设计思路](/guide/design)
+相关：[深入配置体系](/guide/extra/layer-config-system)、[设计思路](/guide/design)
