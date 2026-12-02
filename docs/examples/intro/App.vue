@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElOption, ElSelect, ElSpace, ElTag } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import { ElDialog } from 'element-plus'
 import HelloWorld from './HelloWorld.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const mode = ref<'create' | 'edit'>('edit')
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue'
 import { ElButton, ElRadioButton, ElRadioGroup } from 'element-plus'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { useDialog } from '../shared/layers'
 import { DEMO_SCOPE_KEY, type DemoScope } from './context'
 import messages from './messages'
 import { moduleDialog } from './module-dialog'
 import ScopeContent from './ScopeContent.vue'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 type EpSize = 'large' | 'default' | 'small'
 type ScopeSource = 'order' | 'dept'

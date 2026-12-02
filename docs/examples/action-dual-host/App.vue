@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ElButton, ElMessage } from 'element-plus'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { useDialog } from '../shared/layers'
 import messages from './messages'
 import NotePanel from './NotePanel.vue'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const dialog = useDialog(NotePanel)
 

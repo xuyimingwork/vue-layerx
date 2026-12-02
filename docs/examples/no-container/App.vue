@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElDialog, ElTag } from 'element-plus'
 import { createLayer, LayerNoContainer } from 'vue-layerx'
 import MonolithDefine from './MonolithDefine.vue'
@@ -7,7 +7,7 @@ import MonolithFactory from './MonolithFactory.vue'
 import { definePathSetupCount, factoryPathSetupCount } from './stats'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 /** A：工厂仍是 ElDialog，内容里 defineLayer 换成 LayerNoContainer */
 const useDialog = createLayer(ElDialog, {

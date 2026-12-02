@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, type Component } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElRadioButton, ElRadioGroup } from 'element-plus'
 import { useDialog } from '../shared/layers'
 import ProfileForm from './ProfileForm.vue'
 import NoteForm from './NoteForm.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const options: { id: string; labelKey: string; component: Component }[] = [
   { id: 'profile', labelKey: 'profileForm', component: ProfileForm },

@@ -18,11 +18,11 @@ import {
   useGlobalConfig,
 } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { DEMO_SCOPE_KEY } from './context'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const emit = defineEmits<{
   close: []

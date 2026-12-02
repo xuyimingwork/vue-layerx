@@ -2,10 +2,10 @@
 import { ElButton, ElInput } from 'element-plus'
 import { ref } from 'vue'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const props = defineProps<{
   title?: string

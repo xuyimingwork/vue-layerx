@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ElButton, ElCard, ElCol, ElRow, ElTable, ElTableColumn, ElTag, ElMessage } from 'element-plus'
 import { useAsyncData } from 'vue-asyncx'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { useDialog, useDrawer } from './layers'
 import { getUserListApi, type User } from './api'
 import UserForm from './UserForm.vue'
 import UserAudit from './UserAudit.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const { users, queryUsers, queryUsersLoading } = useAsyncData(
   'users',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import messages from './messages'
 
 defineProps<{
@@ -7,7 +7,7 @@ defineProps<{
   mode?: string
 }>()
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 </script>
 
 <template>

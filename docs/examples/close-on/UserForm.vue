@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElSpace } from 'element-plus'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const emit = defineEmits<{
   ok: [valid: boolean]

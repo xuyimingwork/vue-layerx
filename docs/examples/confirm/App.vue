@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElMessage, ElSpace, ElTag } from 'element-plus'
 import { LayerConfirmError } from 'vue-layerx'
 import { useDialog } from '../shared/layers'
@@ -8,7 +8,7 @@ import MemberPicker from './MemberPicker.vue'
 import { members, type Member } from './members'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const selectedIds = ref<string[]>(['1'])
 const lastResult = ref(t('notCalled'))

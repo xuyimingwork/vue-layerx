@@ -8,12 +8,12 @@ import {
 } from 'element-plus'
 import { useAsync } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ApiError, auditUserApi, type User } from './api'
 import UserForm from './UserForm.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 function formatApiError(e: unknown) {
   if (e instanceof ApiError) {

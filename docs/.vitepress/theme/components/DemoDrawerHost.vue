@@ -2,13 +2,21 @@
 import { watch } from 'vue'
 import { demoDrawer, setDrawerLocale } from '../demo-drawer'
 import { useIsEn } from '../locale'
+import { syncSiteLocale } from '../i18n'
 
 /** 挂在 layout-bottom：给模块级 demoDrawer 绑定 VitePress / Element Plus 上下文 */
 demoDrawer.bindHost()
 
-// 同步站点语言到抽屉（标题、报错）
+// 同步站点语言：vue-i18n 全局 locale（demo 文案）+ 抽屉标题、报错
 const isEn = useIsEn()
-watch(isEn, (v) => setDrawerLocale(v), { immediate: true })
+watch(
+  isEn,
+  (v) => {
+    syncSiteLocale(v)
+    setDrawerLocale(v)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

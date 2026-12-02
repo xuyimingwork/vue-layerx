@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElCheckbox, ElCheckboxGroup } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
 import { members, type Member } from './members'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const props = defineProps<{
   modelValue?: string[]

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton } from 'element-plus'
 import { LayerTemplate } from 'vue-layerx'
 import { useDialog } from '../shared/layers'
 import FormContent from './FormContent.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const dialog = useDialog(FormContent, {
   container: { props: { title: t('title') } },

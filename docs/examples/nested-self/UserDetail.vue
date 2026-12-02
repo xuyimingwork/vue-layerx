@@ -2,12 +2,12 @@
 import { computed, getCurrentInstance, type Component } from 'vue'
 import { ElButton, ElTag } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { useDialog } from '../shared/layers'
 import messages from './messages'
 import { getUser, type UserId } from './users'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const props = withDefaults(
   defineProps<{

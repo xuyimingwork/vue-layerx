@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ElButton, ElDialog, ElTag } from 'element-plus'
 import { ref, type Component } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { createLayer, LayerNoContainer } from 'vue-layerx'
 import UserDialog from './UserDialog.vue'
 import UserForm from './UserForm.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 function isMonolith(component?: Component) {
   return component === UserDialog

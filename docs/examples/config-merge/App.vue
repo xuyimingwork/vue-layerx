@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useDemoI18n } from '../../.vitepress/theme/demo-i18n'
+import { useI18n } from 'vue-i18n'
 import { ElButton, ElSpace, ElTag } from 'element-plus'
 import { createLayer } from 'vue-layerx'
 import { ElDialog } from 'element-plus'
 import Panel from './Panel.vue'
 import messages from './messages'
 
-const { t } = useDemoI18n(messages)
+const { t } = useI18n({ messages })
 
 const useDialog = createLayer(ElDialog, {
   props: { width: '360px', appendToBody: true, title: t('createTitle') },

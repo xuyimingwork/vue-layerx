@@ -8,6 +8,7 @@ import SharedDemo from './components/SharedDemo.vue'
 import DemoTry from './components/DemoTry.vue'
 import DemoDrawerHost from './components/DemoDrawerHost.vue'
 import ApiRef from './components/ApiRef.vue'
+import { siteI18n } from './i18n'
 import './custom.css'
 
 export default {
@@ -19,6 +20,7 @@ export default {
   },
   enhanceApp({ app }) {
     app.use(ElementPlus)
+    app.use(siteI18n)
     app.provide(ID_INJECTION_KEY, {
       prefix: 1024,
       current: 0,
