@@ -75,6 +75,7 @@ export default defineConfig({
         {
           text: '其它',
           items: [
+            { text: '为什么是命令式弹窗', link: '/guide/extra/why-imperative' },
             { text: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
             { text: '深入配置体系', link: '/guide/extra/layer-config-system' },
           ],

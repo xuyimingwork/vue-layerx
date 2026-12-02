@@ -58,6 +58,7 @@ const SECTIONS = [
   {
     title: '其它',
     pages: [
+      { title: '为什么是命令式弹窗', link: '/guide/extra/why-imperative' },
       { title: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
       { title: '弹层配置体系', link: '/guide/extra/layer-config-system' },
       { title: '内容的事件契约', link: '/guide/extra/event-contract' },
