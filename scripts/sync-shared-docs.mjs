@@ -30,7 +30,7 @@ const LOCALES = [
     id: 'en',
     readme: 'README.en.md',
     docsLabel: 'Docs',
-    guideDir: null,
+    guideDir: 'docs/en/guide',
     chapters: {
       examples: { title: 'Usage', file: 'basics/usage.md', route: 'basics/usage' },
       comparison: { title: 'Comparison', file: 'start/comparison.md', route: 'start/comparison' },
