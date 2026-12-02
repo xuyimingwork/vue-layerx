@@ -51,8 +51,6 @@ export default defineConfig({
           text: '指南',
           items: [
             { text: '用法', link: '/guide/examples' },
-            { text: '设计思路', link: '/guide/design' },
-            { text: '动态内容', link: '/guide/dynamic-content' },
             { text: '上下文与生命周期', link: '/guide/context-lifecycle' },
             { text: 'Adapter', link: '/guide/adapter' },
           ],
@@ -60,7 +58,6 @@ export default defineConfig({
         {
           text: '实践',
           items: [
-            { text: '约定清单', link: '/guide/cookbook/' },
             { text: '操作区双宿主', link: '/guide/cookbook/action-dual-host' },
             { text: '表单与审批', link: '/guide/cookbook/form-workflow' },
             { text: '嵌套同款详情', link: '/guide/cookbook/nested-self' },
@@ -72,6 +69,19 @@ export default defineConfig({
             { text: 'API', link: '/guide/api' },
             { text: 'SSR 与限制', link: '/guide/ssr' },
             { text: '测试与覆盖率', link: '/guide/testing' },
+          ],
+        },
+        {
+          text: '其它',
+          items: [
+            { text: '设计思路', link: '/guide/design' },
+            { text: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
+            { text: '为何内容可以配置容器', link: '/guide/extra/content-configures-container' },
+            { text: '为何使用方还能覆盖', link: '/guide/extra/override' },
+            { text: '内容的事件契约', link: '/guide/extra/event-contract' },
+            { text: '内容与壳的职责', link: '/guide/extra/responsibility' },
+            { text: '排错', link: '/guide/extra/troubleshooting' },
+            { text: '动态内容', link: '/guide/dynamic-content' },
           ],
         },
       ],

@@ -38,9 +38,7 @@ const SECTIONS = [
   {
     title: '深入',
     pages: [
-      { title: '设计决策', link: '/guide/design' },
       { title: '响应式配置', link: '/guide/reactive-config' },
-      { title: '动态指定内容组件', link: '/guide/dynamic-content' },
       { title: '上下文与生命周期', link: '/guide/context-lifecycle' },
       { title: '实例的更多能力', link: '/guide/instance' },
       { title: '用 adapter 统一改配置', link: '/guide/adapter' },
@@ -51,10 +49,22 @@ const SECTIONS = [
   {
     title: '实践',
     pages: [
-      { title: '最佳实践', link: '/guide/cookbook/' },
       { title: '页内与弹层共用操作区', link: '/guide/cookbook/action-dual-host' },
       { title: '综合案例：用户域 CRUD + 审批', link: '/guide/cookbook/form-workflow' },
       { title: '详情里再开同款详情', link: '/guide/cookbook/nested-self' },
+    ],
+  },
+  {
+    title: '其它',
+    pages: [
+      { title: '设计思路', link: '/guide/design' },
+      { title: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
+      { title: '为何内容可以配置容器', link: '/guide/extra/content-configures-container' },
+      { title: '为何使用方还能覆盖', link: '/guide/extra/override' },
+      { title: '内容的事件契约', link: '/guide/extra/event-contract' },
+      { title: '内容与壳的职责', link: '/guide/extra/responsibility' },
+      { title: '排错', link: '/guide/extra/troubleshooting' },
+      { title: '动态指定内容组件', link: '/guide/dynamic-content' },
     ],
   },
 ]
@@ -76,9 +86,6 @@ const FENCE_LANG = {
 
 function linkToPath(link) {
   let rel = link.replace(/^\/guide\/?/, '')
-  if (!rel || rel === 'cookbook' || rel === 'cookbook/') {
-    return join(docsGuide, 'cookbook/index.md')
-  }
   rel = rel.replace(/\/$/, '')
   return join(docsGuide, rel.endsWith('.md') ? rel : `${rel}.md`)
 }

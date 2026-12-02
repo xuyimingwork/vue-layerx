@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（刻意不做）
 - **日期**：2026-07-31
-- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（content 不调 `close`；关层经 emit + `closeOn`）；[DESIGN.md](../../DESIGN.md)「关闭行为」中 `beforeClose` 透传说明；实践 [最佳实践](../guide/cookbook/index.md)、[综合案例](../guide/cookbook/form-workflow.md)
+- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（content 不调 `close`；关层经 emit + `closeOn`）；[DESIGN.md](../../DESIGN.md)「关闭行为」中 `beforeClose` 透传说明；实践 [内容与壳的职责](../guide/extra/responsibility.md)、[综合案例](../guide/cookbook/form-workflow.md)
 
 ---
 
