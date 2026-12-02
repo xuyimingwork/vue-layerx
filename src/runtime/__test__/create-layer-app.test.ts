@@ -209,6 +209,25 @@ describe('createLayerApp', () => {
     layerApp.unmount()
   })
 
+  it('should delegate non-devtools writes on LayerApp without mutating hostApp', async () => {
+    const wrapper = mount(defineComponent({ template: '<div />' }))
+    const hostApp = wrapper.vm.$.appContext.app as Record<PropertyKey, unknown>
+
+    const { state, host, layerApp } = createTestApp()
+    host.value = wrapper.vm.$ as LayerHost
+    state.visible = true
+    await nextTick()
+
+    const root = document.body.querySelector('div') as any
+    const layerVueApp = root?.__vue_app__?._instance?.appContext?.app
+
+    layerVueApp.__CUSTOM_PLUGIN__ = 'layer-plugin'
+    expect(layerVueApp.__CUSTOM_PLUGIN__).toBe('layer-plugin')
+    expect(hostApp.__CUSTOM_PLUGIN__).toBeUndefined()
+
+    layerApp.unmount()
+  })
+
   it('should remount LayerApp on next open when host changes while visible', async () => {
     const first = mount(defineComponent({ template: '<div />' }))
     const second = mount(defineComponent({ template: '<div />' }))
