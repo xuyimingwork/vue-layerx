@@ -161,5 +161,5 @@ open > use > defineLayer(setup) > defineOptions 静态 > create
 ## 参考
 
 - [ADR 0001](./0001-legacy-monolith-progressive-adoption.md)
-- [指南：容器与内容未拆分](../guide/no-container.md)
+- [指南：渐进式迁移](../guide/basics/usage.md#渐进式迁移)
 - Playground：`10-layer-no-container`（adapter）；`15-define-no-container`（setup 内 `defineLayer` 换容器，对比时序）

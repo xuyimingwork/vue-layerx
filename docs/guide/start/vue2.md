@@ -1,6 +1,6 @@
 # Vue 2.7 兼容说明
 
-`vue-layerx@1.1+` 同一包支持 Vue 2.7 与 Vue 3.3+，公开 API 一致。使用方式可直接参考 Vue 3 文档（[快速开始](/guide/getting-started)、[用法](/guide/examples)）；下面只列需要留意的差异。
+`vue-layerx@1.1+` 同一包支持 Vue 2.7 与 Vue 3.3+，公开 API 一致。使用方式可直接参考 Vue 3 文档（[快速开始](/guide/start/getting-started)、[用法](/guide/basics/usage)）；下面只列需要留意的差异。
 
 ## 安装
 
@@ -43,4 +43,4 @@ const useDialog = createLayer(ElDialog, { model: 'visible' })
 
 Vue 2 已 EOL，但本库仍将 Vue 2.7 作为正式运行时目标，可放心使用；兼容问题会持续修复。
 
-关键路径有 Vue 2.7 集成测试覆盖，详见 [测试与覆盖率](/guide/testing)。工程决策背景见 [ADR 0008](https://github.com/xuyimingwork/vue-layerx/blob/main/docs/adr/0008-vue-2-7-adaptation.md)。
+关键路径有 Vue 2.7 集成测试覆盖，详见 [测试与覆盖率](/guide/reference/testing)。工程决策背景见 [ADR 0008](https://github.com/xuyimingwork/vue-layerx/blob/main/docs/adr/0008-vue-2-7-adaptation.md)。

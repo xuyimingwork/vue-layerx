@@ -7,11 +7,11 @@ hero:
   tagline: 像路由导航一样调度弹窗<br />像普通组件一样复用弹窗内容<br />适配已有 Dialog / Drawer / Popup 组件
   actions:
     - theme: brand
-      text: 上手
-      link: /guide/getting-started
+      text: 快速开始
+      link: /guide/start/getting-started
     - theme: alt
-      text: 示例
-      link: /guide/examples
+      text: 用法指南
+      link: /guide/basics/usage
 
 features:
   - icon: 🚀
@@ -29,7 +29,7 @@ features:
   - icon: 🔀
     title: Vue 3 与 Vue 2.7
     details: 同包、同名 API；Vue 2.7 可放心使用；差异见兼容说明。
-    link: /guide/vue2
+    link: /guide/start/vue2
   - icon: ✅
     title: 工程级保障
     details: 测试覆盖 100%，支持 SSR；TypeScript 完整类型推导。

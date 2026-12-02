@@ -121,7 +121,7 @@ function defineLayer(config?): LayerDefine
 
 ## LayerNoContainer
 
-透明容器：作为容器组件使用时不渲染任何外壳，只渲染内容组件。用于自带弹窗 UI 的内容组件（如 `UserDialog`），示例见 [渐进式迁移](/guide/examples#渐进式迁移)。
+透明容器：作为容器组件使用时不渲染任何外壳，只渲染内容组件。用于自带弹窗 UI 的内容组件（如 `UserDialog`），示例见 [渐进式迁移](/guide/basics/usage#渐进式迁移)。
 
 | 指定位置 | 写法 | 适用 |
 | --- | --- | --- |

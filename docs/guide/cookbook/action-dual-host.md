@@ -74,4 +74,4 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
 
 ## 下一步
 
-综合业务串场见 [表单与审批](./form-workflow)。`LayerTemplate` 基础用法见 [向弹层投递插槽](/guide/examples#插槽投递)。
+综合业务串场见 [表单与审批](./form-workflow)。`LayerTemplate` 基础用法见 [向弹层投递插槽](/guide/basics/usage#插槽投递)。

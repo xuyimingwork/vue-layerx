@@ -22,7 +22,7 @@ const md = new MarkdownIt({ html: true, linkify: true })
 
 const locale = computed(() => (lang.value?.startsWith('en') ? 'en' : 'zh'))
 const entry = computed(() => catalogs[locale.value]?.[props.slug])
-const href = computed(() => withBase(`/guide/api#${props.slug}`))
+const href = computed(() => withBase(`/guide/reference/api#${props.slug}`))
 const html = computed(() => (entry.value ? md.render(entry.value.markdown) : ''))
 const moreLabel = computed(() =>
   locale.value === 'en' ? 'View full API →' : '查看完整 API →',

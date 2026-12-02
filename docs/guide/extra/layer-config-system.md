@@ -1,6 +1,6 @@
 # 深入配置体系
 
-> 本文假定你已读完 [用法](/guide/examples)。
+> 本文假定你已读完 [用法](/guide/basics/usage)。
 
 本文从设计思路出发，梳理 vue-layerx 的配置结构、多层合并、响应式取舍以及配置如何最终流向弹层渲染。
 
@@ -45,7 +45,7 @@ create → define → use → open
 ```
 
 - `open` 最清楚这一次交互的上下文，可以覆盖前面所有默认；
-- 如果需要在所有层级合并完成后再做统一约束或最终调整，交给 [Adapter](/guide/adapter) 处理。
+- 如果需要在所有层级合并完成后再做统一约束或最终调整，交给 [Adapter](/guide/basics/adapter) 处理。
 
 ### 模板插槽（`<LayerTemplate>`）与 JS 配置的关系
 
@@ -82,5 +82,5 @@ create → define:template → define → use:template → use → open
 
 1. **各级配置**：收集 `create`、`define`、`use`、`open` 各层的配置（其中响应式层会自动建立依赖追踪），并统一归一化为 `{ container, content }` 结构。
 2. **合并配置**：按优先级与字段策略合并为一份配置。
-3. **adapter**：作为中立的最终裁决者，对合并后的完整配置做最后调整（见 [Adapter](/guide/adapter)）。
+3. **adapter**：作为中立的最终裁决者，对合并后的完整配置做最后调整（见 [Adapter](/guide/basics/adapter)）。
 4. **最终配置 → 弹层组件**：完成 ref 串联、容器可见性 `model` 绑定与 `closeOn` 事件接线后，交付给整个弹层组件进行渲染；当上游响应式状态变化时，整条链路自动重新计算并更新。

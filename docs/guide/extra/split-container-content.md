@@ -1,6 +1,6 @@
 # 容器与内容的设计哲学
 
-> 本文假定你已读完 [用法](/guide/examples)，熟悉基础 API。这里不讲怎么用，而是梳理设计上「为什么是这样」。配置体系本身见 [深入配置体系](/guide/extra/layer-config-system)。
+> 本文假定你已读完 [用法](/guide/basics/usage)，熟悉基础 API。这里不讲怎么用，而是梳理设计上「为什么是这样」。配置体系本身见 [深入配置体系](/guide/extra/layer-config-system)。
 
 ## 内容与展示解耦：业务组件不该绑定容器
 

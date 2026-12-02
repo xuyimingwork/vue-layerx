@@ -2,7 +2,7 @@
 
 - **状态**：Deferred（暂不实现；倾向 B；inherit 等反馈）
 - **日期**：2026-08-20
-- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（emit + `closeOn`）；[DESIGN.md](../../DESIGN.md) `closeOn`；[`src/config/close-on.ts`](../../src/config/close-on.ts)；用户指南 [用事件关闭弹层](../guide/close-on.md)、[等待弹层结果](../guide/confirm.md)
+- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（emit + `closeOn`）；[DESIGN.md](../../DESIGN.md) `closeOn`；[`src/config/close-on.ts`](../../src/config/close-on.ts)；用户指南 [关闭弹窗](../guide/basics/usage.md#关闭弹窗)、[Promise 式打开](../guide/basics/usage.md#promise-式打开弹窗并等待结果)
 
 ---
 

@@ -1,5 +1,5 @@
 <script setup>
-import stats from '../data/test-stats.json'
+import stats from '../../data/test-stats.json'
 
 const pct = (n) => (typeof n === 'number' ? `${n}%` : '—')
 const cell = (n) => (typeof n === 'number' ? n : '—')

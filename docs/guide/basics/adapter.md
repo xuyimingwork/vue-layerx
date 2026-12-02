@@ -1,16 +1,16 @@
 <script setup>
-import DemoBlock from '../.vitepress/theme/components/DemoBlock.vue'
-import Demo from '../examples/legacy/App.vue'
-import AppSource from '../examples/legacy/App.vue?raw'
-import DialogSource from '../examples/legacy/UserDialog.vue?raw'
-import FormSource from '../examples/legacy/UserForm.vue?raw'
+import DemoBlock from '../../.vitepress/theme/components/DemoBlock.vue'
+import Demo from '../../examples/legacy/App.vue'
+import AppSource from '../../examples/legacy/App.vue?raw'
+import DialogSource from '../../examples/legacy/UserDialog.vue?raw'
+import FormSource from '../../examples/legacy/UserForm.vue?raw'
 </script>
 
 # Adapter
 
 用 adapter 在配置合并完成后统一改结果。多数业务页作者可以跳过本章——一般是维护 `composables/dialog.ts` 这类文件时才需要。
 
-前面写过：配置会从 `createLayer`、`defineLayer`、`open` 等处叠在一起，[越靠后的优先级越高](/guide/examples#配置逻辑与优先级)。
+前面写过：配置会从 `createLayer`、`defineLayer`、`open` 等处叠在一起，[越靠后的优先级越高](/guide/basics/usage#配置逻辑与优先级)。
 
 所以如果只在 `createLayer` 里写 `props: { closeOnClickModal: false }`，那只是默认值——后面某次 `open` 写成 `true`，仍然会变成 `true`。
 
@@ -51,7 +51,7 @@ export const useDialog = createLayer(ElDialog, {
 
 老弹窗还是「一个文件里 `<el-dialog>` + 表单」、又想和已拆好的 content 共用同一个 `createLayer(ElDialog)` 时：在 `adapter` 里识别单体，把容器换成 `LayerNoContainer`，避免再套一层 Dialog。调用方仍是 `useLayer(…)` / `open({ props })`，拆分前后尽量不动。
 
-更简单、内容自报「不要外层容器」的写法见 [容器与内容未拆分](/guide/no-container)（`defineLayer({ component: LayerNoContainer })`）。下面 Demo 展示的是 **工厂侧用 adapter 混用** 两种内容：
+更简单、内容自报「不要外层容器」的写法见 [渐进式迁移](/guide/basics/usage#渐进式迁移)（`defineLayer({ component: LayerNoContainer })`）。下面 Demo 展示的是 **工厂侧用 adapter 混用** 两种内容：
 
 ```ts
 const useLayer = createLayer(ElDialog, {
@@ -75,4 +75,4 @@ useLayer(UserForm)   // 普通 ElDialog + 内容
 
 ## 下一步
 
-容器与表单还粘在一起、且希望内容自己声明时，见 [容器与内容未拆分](/guide/no-container)；否则可看 [SSR 与限制](/guide/ssr)。
+容器与表单还粘在一起、且希望内容自己声明时，见 [渐进式迁移](/guide/basics/usage#渐进式迁移)；否则可看 [SSR 与限制](/guide/reference/ssr)。

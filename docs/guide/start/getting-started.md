@@ -1,6 +1,6 @@
 # 快速开始
 
-用命令式打开弹层：容器继续用项目里的 Dialog / Drawer，内容写成普通组件。和传统写法的差别见 [对比](/guide/comparison)。
+用命令式打开弹层：容器继续用项目里的 Dialog / Drawer，内容写成普通组件。和传统写法的差别见 [对比](/guide/start/comparison)。
 
 ## 安装
 
@@ -10,7 +10,7 @@ pnpm add vue-layerx
 npm install vue-layerx
 ```
 
-需要 Vue `^3.3.0` 或 `^2.7.0`。同一套 API，Vue 2.7 差异见 [Vue 2.7](/guide/vue2)。
+需要 Vue `^3.3.0` 或 `^2.7.0`。同一套 API，Vue 2.7 差异见 [Vue 2.7](/guide/start/vue2)。
 
 ## 三步上手
 
@@ -46,4 +46,4 @@ createLayer(容器) → useDialog(内容) → dialog.$open()
 
 ## 接下来
 
-完整用法见 [用法](/guide/examples)。也可先看 [与传统写法对比](/guide/comparison)，或查 [API](/guide/api)。
+完整用法见 [用法](/guide/basics/usage)。也可先看 [与传统写法对比](/guide/start/comparison)，或查 [API](/guide/reference/api)。

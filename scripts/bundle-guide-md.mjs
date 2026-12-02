@@ -20,49 +20,44 @@ const outFile = join(root, 'reports/bundle/docs.md')
 /** @type {{ title: string, pages: { title: string, link: string }[] }[]} */
 const SECTIONS = [
   {
-    title: '开始',
+    title: '上手',
     pages: [
-      { title: '上手', link: '/guide/getting-started' },
-      { title: 'Vue 2.7 兼容', link: '/guide/vue2' },
-      { title: '测试与覆盖率', link: '/guide/testing' },
+      { title: '快速开始', link: '/guide/start/getting-started' },
+      { title: '与传统写法对比', link: '/guide/start/comparison' },
+      { title: 'Vue 2.7', link: '/guide/start/vue2' },
     ],
   },
   {
-    title: '用法',
+    title: '指南',
     pages: [
-      { title: '示例', link: '/guide/examples' },
-      { title: '对比', link: '/guide/comparison' },
-      { title: 'API', link: '/guide/api' },
-    ],
-  },
-  {
-    title: '深入',
-    pages: [
-      { title: '响应式配置', link: '/guide/reactive-config' },
-      { title: '上下文与生命周期', link: '/guide/context-lifecycle' },
-      { title: '实例的更多能力', link: '/guide/instance' },
-      { title: '用 adapter 统一改配置', link: '/guide/adapter' },
-      { title: '容器与内容未拆分', link: '/guide/no-container' },
-      { title: 'SSR 与限制', link: '/guide/ssr' },
+      { title: '用法', link: '/guide/basics/usage' },
+      { title: '上下文与生命周期', link: '/guide/basics/context-lifecycle' },
+      { title: 'Adapter', link: '/guide/basics/adapter' },
     ],
   },
   {
     title: '实践',
     pages: [
-      { title: '页内与弹层共用操作区', link: '/guide/cookbook/action-dual-host' },
-      { title: '综合案例：用户域 CRUD + 审批', link: '/guide/cookbook/form-workflow' },
-      { title: '详情里再开同款详情', link: '/guide/cookbook/nested-self' },
-      { title: '动态指定内容组件', link: '/guide/cookbook/dynamic-content' },
+      { title: '操作区双宿主', link: '/guide/cookbook/action-dual-host' },
+      { title: '表单与审批', link: '/guide/cookbook/form-workflow' },
+      { title: '嵌套同款详情', link: '/guide/cookbook/nested-self' },
+      { title: '动态内容', link: '/guide/cookbook/dynamic-content' },
+    ],
+  },
+  {
+    title: '参考',
+    pages: [
+      { title: 'API', link: '/guide/reference/api' },
+      { title: 'SSR 与限制', link: '/guide/reference/ssr' },
+      { title: '测试与覆盖率', link: '/guide/reference/testing' },
     ],
   },
   {
     title: '其它',
     pages: [
       { title: '为什么是命令式弹窗', link: '/guide/extra/why-imperative' },
-      { title: '为何拆容器与内容', link: '/guide/extra/split-container-content' },
-      { title: '弹层配置体系', link: '/guide/extra/layer-config-system' },
-      { title: '内容的事件契约', link: '/guide/extra/event-contract' },
-      { title: '内容与壳的职责', link: '/guide/extra/responsibility' },
+      { title: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
+      { title: '深入配置体系', link: '/guide/extra/layer-config-system' },
     ],
   },
 ]

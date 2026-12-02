@@ -21,20 +21,20 @@ const LOCALES = [
     docsLabel: '文档',
     guideDir: 'docs/guide',
     chapters: {
-      examples: { title: '用法', file: 'examples.md' },
-      comparison: { title: '对比', file: 'comparison.md' },
-      api: { title: 'API', file: 'api.md' },
+      examples: { title: '用法', file: 'basics/usage.md', route: 'basics/usage' },
+      comparison: { title: '对比', file: 'start/comparison.md', route: 'start/comparison' },
+      api: { title: 'API', file: 'reference/api.md', route: 'reference/api' },
     },
   },
   {
     id: 'en',
     readme: 'README.en.md',
     docsLabel: 'Docs',
-    guideDir: 'docs/en/guide',
+    guideDir: null,
     chapters: {
-      examples: { title: 'Usage', file: 'examples.md' },
-      comparison: { title: 'Comparison', file: 'comparison.md' },
-      api: { title: 'API', file: 'api.md' },
+      examples: { title: 'Usage', file: 'basics/usage.md', route: 'basics/usage' },
+      comparison: { title: 'Comparison', file: 'start/comparison.md', route: 'start/comparison' },
+      api: { title: 'API', file: 'reference/api.md', route: 'reference/api' },
     },
   },
 ]
@@ -260,7 +260,7 @@ function writeIfChanged(path, content) {
 }
 
 function buildChapterSlugIndex(locale) {
-  /** @type {Map<string, string>} slug -> page file basename without .md */
+  /** @type {Map<string, { key: string, route: string }>} */
   const map = new Map()
   for (const [key, meta] of Object.entries(locale.chapters)) {
     const raw = stripDemoMarkers(readFileSync(join(root, 'docs/shared', locale.id, `${key}.md`), 'utf8'))
@@ -268,7 +268,7 @@ function buildChapterSlugIndex(locale) {
     // but README-style links in shared still use pre-demote slugs from ### under ## chapter.
     // Keep shared (README) slug space: collect from shared as stored.
     for (const slug of collectHeadingSlugs(raw, 2, 4).keys()) {
-      map.set(slug, key)
+      map.set(slug, { key, route: meta.route })
     }
   }
   return map
@@ -305,24 +305,26 @@ for (const locale of LOCALES) {
   }
 
   // Site pages
-  for (const [key, meta] of Object.entries(locale.chapters)) {
-    const notice = generatedNotice(locale, `docs/shared/${locale.id}/${key}.md`)
-    let page = toSitePage(shared[key], meta.title, notice)
-    const otherChapterSlugs = new Map()
-    for (const [slug, pageKey] of chapterIndex) {
-      if (pageKey !== key) otherChapterSlugs.set(slug, pageKey)
-    }
-    // API page keeps in-page # anchors; other pages turn API anchors into ApiRef.
-    page = rewriteSiteLinks(page, {
-      apiSlugs: key === 'api' ? new Map() : apiSlugs,
-      pageSlugs: collectHeadingSlugs(stripDemoMarkers(shared[key]), 2, 4),
-      otherChapterSlugs,
-      guidePrefix,
-    })
-    const out = join(root, locale.guideDir, meta.file)
-    if (writeIfChanged(out, page)) {
-      stale = true
-      if (!check) console.log(`${locale.guideDir}/${meta.file}: synced`)
+  if (locale.guideDir) {
+    for (const [key, meta] of Object.entries(locale.chapters)) {
+      const notice = generatedNotice(locale, `docs/shared/${locale.id}/${key}.md`)
+      let page = toSitePage(shared[key], meta.title, notice)
+      const otherChapterSlugs = new Map()
+      for (const [slug, info] of chapterIndex) {
+        if (info.key !== key) otherChapterSlugs.set(slug, info.route)
+      }
+      // API page keeps in-page # anchors; other pages turn API anchors into ApiRef.
+      page = rewriteSiteLinks(page, {
+        apiSlugs: key === 'api' ? new Map() : apiSlugs,
+        pageSlugs: collectHeadingSlugs(stripDemoMarkers(shared[key]), 2, 4),
+        otherChapterSlugs,
+        guidePrefix,
+      })
+      const out = join(root, locale.guideDir, meta.file)
+      if (writeIfChanged(out, page)) {
+        stale = true
+        if (!check) console.log(`${locale.guideDir}/${meta.file}: synced`)
+      }
     }
   }
 

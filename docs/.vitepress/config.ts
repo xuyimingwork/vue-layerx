@@ -21,7 +21,7 @@ export default defineConfig({
   ignoreDeadLinks: [/DESIGN$/, /TESTING$/, /README$/, /^\/demos\//],
   themeConfig: {
     nav: [
-      { text: '文档', link: '/guide/getting-started' },
+      { text: '文档', link: '/guide/start/getting-started' },
       {
         text: 'Demos',
         items: [
@@ -42,17 +42,17 @@ export default defineConfig({
         {
           text: '上手',
           items: [
-            { text: '快速开始', link: '/guide/getting-started' },
-            { text: '与传统写法对比', link: '/guide/comparison' },
-            { text: 'Vue 2.7', link: '/guide/vue2' },
+            { text: '快速开始', link: '/guide/start/getting-started' },
+            { text: '与传统写法对比', link: '/guide/start/comparison' },
+            { text: 'Vue 2.7', link: '/guide/start/vue2' },
           ],
         },
         {
           text: '指南',
           items: [
-            { text: '用法', link: '/guide/examples' },
-            { text: '上下文与生命周期', link: '/guide/context-lifecycle' },
-            { text: 'Adapter', link: '/guide/adapter' },
+            { text: '用法', link: '/guide/basics/usage' },
+            { text: '上下文与生命周期', link: '/guide/basics/context-lifecycle' },
+            { text: 'Adapter', link: '/guide/basics/adapter' },
           ],
         },
         {
@@ -67,9 +67,9 @@ export default defineConfig({
         {
           text: '参考',
           items: [
-            { text: 'API', link: '/guide/api' },
-            { text: 'SSR 与限制', link: '/guide/ssr' },
-            { text: '测试与覆盖率', link: '/guide/testing' },
+            { text: 'API', link: '/guide/reference/api' },
+            { text: 'SSR 与限制', link: '/guide/reference/ssr' },
+            { text: '测试与覆盖率', link: '/guide/reference/testing' },
           ],
         },
         {

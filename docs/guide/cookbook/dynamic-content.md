@@ -54,7 +54,7 @@ layer.open({ component: NoteForm })
 - **关层协议跟着内容走**：每个内容自己用 `defineLayer` 声明 `closeOn`、标题等默认配置，换内容时这些配置随之生效，`App` 无需逐个判断。
 - **内容仍是普通组件**：它只 `emit` 业务事件，不持有 `close()`，可以同样嵌进页面使用。
 
-注意：未绑内容、且本次 `open` 也未传 `component` 时，层没有业务体（空壳）。改标题、宽度请走 `container:`，见 [打开与关闭](/guide/examples#基本用法)。
+注意：未绑内容、且本次 `open` 也未传 `component` 时，层没有业务体（空壳）。改标题、宽度请走 `container:`，见 [打开与关闭](/guide/basics/usage#基本用法)。
 
 ## 异步内容
 
@@ -96,8 +96,8 @@ dialog.open({
 })
 ```
 
-`useDialog(Content, { container: { component } })` 同理。换壳后插槽名、`model` 等协议要自己对齐（或用 [adapter](/guide/adapter) 统一改）；换成「无外层容器」见 [容器与内容未拆分](/guide/no-container)。Vue 2.7 上打开后再换容器的差异见 [Vue 2.7 兼容](/guide/vue2)。
+`useDialog(Content, { container: { component } })` 同理。换壳后插槽名、`model` 等协议要自己对齐（或用 [adapter](/guide/basics/adapter) 统一改）；换成「无外层容器」见 [渐进式迁移](/guide/basics/usage#渐进式迁移)。Vue 2.7 上打开后再换容器的差异见 [Vue 2.7 兼容](/guide/start/vue2)。
 
 ## 下一步
 
-同一内容既弹层又嵌页，见 [表单与审批](./form-workflow)。`confirm` 等结果见 [等待弹层结果](/guide/examples#promise-式打开弹窗并等待结果)；`bindHost` / Host 见 [上下文与生命周期](/guide/context-lifecycle)；`clone` 等见 [API：LayerInstance](/guide/api#layerinstance)。
+同一内容既弹层又嵌页，见 [表单与审批](./form-workflow)。`confirm` 等结果见 [等待弹层结果](/guide/basics/usage#promise-式打开弹窗并等待结果)；`bindHost` / Host 见 [上下文与生命周期](/guide/basics/context-lifecycle)；`clone` 等见 [API：LayerInstance](/guide/reference/api#layerinstance)。
