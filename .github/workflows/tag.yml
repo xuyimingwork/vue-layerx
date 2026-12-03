@@ -3,6 +3,7 @@ name: Add Tag
 on:
   push:
     branches: [main, master]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,18 +14,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Extract version
+      - name: Extract latest release commit
         id: tag
         run: |
-          # 获取本次 push 的 HEAD commit 信息
-          MSG=$(git log -1 --format=%B ${{ github.sha }})
+          # 从分支历史中查找最近一个 release: X.Y.Z commit
+          TARGET_SHA=$(git log --extended-regexp --grep='^release:[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?' -n 1 --format=%H)
+          if [ -z "$TARGET_SHA" ]; then
+            echo "match=false" >> $GITHUB_OUTPUT
+            echo "No release commit found in history, skipping"
+            exit 0
+          fi
+
+          MSG=$(git log -1 --format=%B "$TARGET_SHA")
+          echo "Target commit: $TARGET_SHA"
           echo "Commit message: $MSG"
 
           # 匹配 release: X.Y.Z 或 release: X.Y.Z-beta.0 / -alpha.0 等后缀
           if [[ "$MSG" =~ release:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?) ]]; then
             VERSION="${BASH_REMATCH[1]}"
             TAG="v${VERSION}"
+            echo "sha=$TARGET_SHA" >> $GITHUB_OUTPUT
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "tag=$TAG" >> $GITHUB_OUTPUT
             echo "match=true" >> $GITHUB_OUTPUT
@@ -39,6 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.tag.outputs.tag }}"
+          TARGET_SHA="${{ steps.tag.outputs.sha }}"
 
           # 已正式发版的 tag 不允许覆盖
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -46,17 +59,17 @@ jobs:
             exit 0
           fi
 
-          # 如果远端 tag 已经指向当前 commit，无需重复推送
+          # 如果远端 tag 已经指向目标 release commit，无需重复推送
           REMOTE_SHA=$(git ls-remote origin "refs/tags/${TAG}^{}" | awk '{print $1}')
           if [ -z "$REMOTE_SHA" ]; then
             REMOTE_SHA=$(git ls-remote origin "refs/tags/${TAG}" | awk '{print $1}')
           fi
-          if [ "$REMOTE_SHA" = "${{ github.sha }}" ]; then
-            echo "Tag $TAG already points to ${{ github.sha }}, skipping"
+          if [ "$REMOTE_SHA" = "$TARGET_SHA" ]; then
+            echo "Tag $TAG already points to $TARGET_SHA, skipping"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -fa "$TAG" "${{ github.sha }}" -m "release: ${{ steps.tag.outputs.version }}"
+          git tag -fa "$TAG" "$TARGET_SHA" -m "release: ${{ steps.tag.outputs.version }}"
           git push --force origin "refs/tags/$TAG"
