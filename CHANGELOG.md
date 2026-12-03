@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.8] - 2026-12-03
+
 ### Changed
 
 - **内部结构精简**（无公开 API 变更）— 合并超薄模块：`config/bind.ts`、`compat/polyfill.ts`；`stripFragment` 收敛为 `omitRefs`；`layer-template-to` 去掉 Proxy，改用 Symbol；删除未使用的 `LayerTemplateEntry`。
+- **构建工具迁移 tsup → tsdown** — 产物入口与 ESM / CJS 双格式、类型声明文件路径不变，`package.json` 的 `exports` 无需改动。
+- **文档站重构** — 指南按「入门 / 用法 / 参考 / 其它」重新分组，新增英文站点；示例与 API 页通过 `docs/shared` 同步生成中英文内容。
+- **CI** — 构建环境升至 Node 22（tsdown 原生加载 TS 配置）；Codecov 上传 JUnit 测试结果。
+
+### Fixed
+
+- **Vue 3 DevTools 复用宿主应用记录** — 层应用桥接宿主 `appContext` 时，仍继承宿主插件字段（如 vue-i18n 注入的属性），但隐藏 `__VUE_DEVTOOLS*` 字段，使层应用在 Vue DevTools 中作为独立应用注册。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.2.8` or `vue-layerx@latest`
+- 无公开 API breaking
+- 构建工具由 tsup 迁移到 tsdown；ESM / CJS / 类型声明产物路径与导出名不变
 
 ## [1.2.7] - 2026-11-26
 
@@ -366,7 +381,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.7...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...HEAD
+[1.2.8]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.7...v1.2.8
 [1.2.7]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.6...v1.2.7
 [1.2.6]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.5...v1.2.6
 [1.2.5]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.4...v1.2.5
