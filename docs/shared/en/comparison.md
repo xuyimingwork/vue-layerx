@@ -116,4 +116,4 @@ Common imperative dialog solutions mostly mount components dynamically via `rend
 | Context inheritance | ✅ | ⚠️ Component-level provide is lost; plugins often need re-registering | ✅ Automatically inherits provide, `$router`, etc. from the call site |
 | DevTools | ✅ | ⚠️ Support varies | ✅ Inspectable in Vue DevTools |
 
-Further reading: [Why Imperative Dialogs](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/why-imperative)
+Further reading: [Why Imperative Dialogs]({{docsUrl}}/en/guide/extra/why-imperative)

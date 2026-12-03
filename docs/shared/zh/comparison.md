@@ -116,4 +116,4 @@ function edit(id: number) {
 | 上下文继承 | ✅ | ⚠️ 丢失组件级 provide，常需重新注册插件 | ✅ 自动继承调用处的 provide、$router 等 |
 | 开发者工具 | ✅ | ⚠️ 支持程度不一 | ✅ 可在 Vue DevTools 中查看 |
 
-延伸阅读：[为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)
+延伸阅读：[为什么是命令式弹窗]({{docsUrl}}/guide/extra/why-imperative)

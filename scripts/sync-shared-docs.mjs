@@ -14,6 +14,24 @@ import { spawnSync } from 'node:child_process'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const check = process.argv.includes('--check')
 
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+if (!pkg.homepage) {
+  throw new Error('package.json is missing "homepage"')
+}
+const DOCS_URL = pkg.homepage.replace(/\/+$/, '')
+
+function resolveDocsUrl(content, target) {
+  return content.replaceAll('{{docsUrl}}', target === 'external' ? DOCS_URL : '')
+}
+
+function syncStandaloneDocsLinks(md, { includeHomeLink = false } = {}) {
+  let out = md.replace(/\]\(https?:\/\/[^)]+?(\/(?:en\/)?guide\/[^)]+)\)/g, `](${DOCS_URL}$1)`)
+  if (includeHomeLink) {
+    out = out.replace(/\[(文档|docs)\]\(https?:\/\/[^)]+\)/g, `[$1](${DOCS_URL}/)`)
+  }
+  return out
+}
+
 const LOCALES = [
   {
     id: 'zh',
@@ -280,7 +298,7 @@ for (const locale of LOCALES) {
   ensureReadmeMarkers(locale)
 
   const badgesTpl = readFileSync(join(root, 'docs/shared/readme-badges.md'), 'utf8')
-  const badges = `${generatedNotice(locale, 'docs/shared/readme-badges.md')}\n${badgesTpl.replaceAll('{{docsLabel}}', locale.docsLabel).trimEnd()}`
+  const badges = `${generatedNotice(locale, 'docs/shared/readme-badges.md')}\n${resolveDocsUrl(badgesTpl, 'external').replaceAll('{{docsLabel}}', locale.docsLabel).trimEnd()}`
 
   const shared = {}
   for (const key of Object.keys(locale.chapters)) {
@@ -296,9 +314,10 @@ for (const locale of LOCALES) {
   readme = replaceMarkedBlock(readme, BADGES_START, BADGES_END, badges)
   for (const key of Object.keys(locale.chapters)) {
     const notice = generatedNotice(locale, `docs/shared/${locale.id}/${key}.md`)
-    const body = `${notice}\n${stripDemoMarkers(shared[key]).trimEnd()}`
+    const body = `${notice}\n${resolveDocsUrl(stripDemoMarkers(shared[key]), 'external').trimEnd()}`
     readme = replaceMarkedBlock(readme, `<!-- shared:${key} -->`, `<!-- /shared:${key} -->`, body)
   }
+  readme = syncStandaloneDocsLinks(readme)
   if (writeIfChanged(join(root, locale.readme), readme)) {
     stale = true
     if (!check) console.log(`${locale.readme}: synced`)
@@ -308,7 +327,7 @@ for (const locale of LOCALES) {
   if (locale.guideDir) {
     for (const [key, meta] of Object.entries(locale.chapters)) {
       const notice = generatedNotice(locale, `docs/shared/${locale.id}/${key}.md`)
-      let page = toSitePage(shared[key], meta.title, notice)
+      let page = toSitePage(resolveDocsUrl(shared[key], 'site'), meta.title, notice)
       const otherChapterSlugs = new Map()
       for (const [slug, info] of chapterIndex) {
         if (info.key !== key) otherChapterSlugs.set(slug, info.route)
@@ -329,11 +348,21 @@ for (const locale of LOCALES) {
   }
 
   // ApiRef data
-  const apiData = extractApiRefData(stripDemoMarkers(shared.api))
+  const apiData = extractApiRefData(resolveDocsUrl(stripDemoMarkers(shared.api), 'site'))
   const dataPath = join(root, 'docs/.vitepress', `api-ref-data.${locale.id}.json`)
   if (writeIfChanged(dataPath, `${JSON.stringify(apiData, null, 2)}\n`)) {
     stale = true
     if (!check) console.log(`api-ref-data.${locale.id}.json: synced`)
+  }
+}
+
+for (const file of ['CONTRIBUTING.md', 'CONTRIBUTING.en.md']) {
+  const path = join(root, file)
+  if (!existsSync(path)) continue
+  const next = syncStandaloneDocsLinks(readFileSync(path, 'utf8'), { includeHomeLink: true })
+  if (writeIfChanged(path, next)) {
+    stale = true
+    if (!check) console.log(`${file}: synced`)
   }
 }
 

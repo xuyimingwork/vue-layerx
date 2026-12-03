@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 import { resolve } from 'node:path'
 
-// GitHub Pages 项目站：https://xuyimingwork.github.io/vue-layerx/
-// 本地 dev/preview 用 '/'；CI 通过 DOCS_BASE 注入
+// 文档站地址以 package.json#homepage 为唯一配置源
+// 本地 dev/preview 用 '/'；CI 从 homepage 派生 DOCS_BASE 注入
 const base = process.env.DOCS_BASE || '/'
 const demosVue3Link = process.env.DOCS_BASE
   ? '/demos/vue3/'
@@ -35,6 +35,7 @@ export default defineConfig({
   lang: 'zh-CN',
   base,
   cleanUrls: true,
+  srcExclude: ['shared/**'],
   locales: {
     root: { label: '简体中文', lang: 'zh-CN' },
     en: {

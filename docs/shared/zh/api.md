@@ -243,4 +243,4 @@ function defineLayer(config?): LayerDefine
 | `message` | 错误消息 | `string` |
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
-更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。
+更多说明见 [文档]({{docsUrl}}/guide/reference/api)。

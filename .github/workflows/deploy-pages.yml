@@ -33,11 +33,22 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Resolve docs base from package.json#homepage
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { homepage } = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (!homepage) throw new Error("package.json is missing homepage");
+            const pathname = new URL(homepage).pathname;
+            const base = pathname.endsWith("/") ? pathname : `${pathname}/`;
+            fs.appendFileSync(process.env.GITHUB_ENV, [
+              `DOCS_BASE=${base}`,
+              `DEMOS_VUE3_BASE=${base}demos/vue3/`,
+              `DEMOS_VUE2_BASE=${base}demos/vue2/`,
+            ].join("\n") + "\n");
+          '
+
       - name: Build docs + demos site
-        env:
-          DOCS_BASE: /vue-layerx/
-          DEMOS_VUE3_BASE: /vue-layerx/demos/vue3/
-          DEMOS_VUE2_BASE: /vue-layerx/demos/vue2/
         run: pnpm site:build
 
       - uses: actions/upload-pages-artifact@v5
