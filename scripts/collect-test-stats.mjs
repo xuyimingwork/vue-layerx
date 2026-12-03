@@ -35,6 +35,7 @@ function emptyTier() {
 function emptyStats(isPlaceholder) {
   return {
     generatedAt: null,
+    commit: null,
     placeholder: isPlaceholder,
     total: 0,
     suites: {
@@ -45,6 +46,18 @@ function emptyStats(isPlaceholder) {
     coverage: { lines: 0, statements: 0, functions: 0, branches: 0 },
     loc: { source: 0, test: 0, testPerSource: 0 },
   }
+}
+
+function readCommit() {
+  const result = spawnSync('git', ['rev-parse', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+    shell: false,
+  })
+  const sha = result.status === 0 ? result.stdout.trim() : ''
+  if (/^[0-9a-f]{7,40}$/i.test(sha)) return sha
+  const envSha = (process.env.GITHUB_SHA ?? '').trim()
+  return /^[0-9a-f]{7,40}$/i.test(envSha) ? envSha : null
 }
 
 function writeStats(stats) {
@@ -256,6 +269,7 @@ const loc = readLoc()
 
 const stats = {
   generatedAt: new Date().toISOString(),
+  commit: readCommit(),
   placeholder: false,
   total: tierTotal(suites.unit) + tierTotal(suites.vue3) + tierTotal(suites.vue2),
   suites,

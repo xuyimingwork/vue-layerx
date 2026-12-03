@@ -1,5 +1,8 @@
 <script setup>
+import { Warning } from '@element-plus/icons-vue'
 import stats from '../../../data/test-stats.json'
+
+const REPO_URL = 'https://github.com/xuyimingwork/vue-layerx'
 
 const pct = (n) => (typeof n === 'number' ? `${n}%` : '—')
 const cell = (n) => (typeof n === 'number' ? n : '—')
@@ -14,6 +17,8 @@ const ratio = (n) => (typeof n === 'number' && n > 0 ? String(n) : '—')
 const generatedLabel = stats.generatedAt
   ? new Date(stats.generatedAt).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
   : null
+const commitShort = stats.commit ? String(stats.commit).slice(0, 8) : null
+const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 </script>
 
 # Testing & Coverage
@@ -27,16 +32,23 @@ const generatedLabel = stats.generatedAt
   </a>
 </p>
 
+<blockquote v-if="generatedLabel">
+  <p>
+    Generated at {{ generatedLabel }}<template v-if="commitUrl"> (<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>)</template><el-tooltip
+      content="Numbers on this page are measured fresh during docs builds (pnpm docs:stats); test counts and coverage match prepublishOnly."
+      placement="top"
+    ><el-icon class="meta-tip-icon" tabindex="0" aria-label="Measurement details"><Warning /></el-icon></el-tooltip>
+  </p>
+</blockquote>
+
 vue-layerx runs **{{ stats.total }}** test cases across multiple tiers to guarantee **{{ pct(stats.coverage.lines) }}** source line coverage.
 
-> {{ loc(stats.loc?.source) }} lines of source SLOC vs. {{ loc(stats.loc?.test) }} lines of test SLOC—a test-to-source ratio of {{ ratio(stats.loc?.testPerSource) }}:1, well above the typical 1:1–1.5:1 open-source average, ensuring high reliability.
+> {{ loc(stats.loc?.source) }} lines of source SLOC vs. {{ loc(stats.loc?.test) }} lines of test SLOC—a test-to-source ratio of {{ ratio(stats.loc?.testPerSource) }}:1, well above the typical 1:1–1.5:1 open-source average, ensuring high reliability.<el-tooltip content="Source / test lines are industry-standard SLOC (non-blank, non-comment lines: src library code vs. src/**/__test__ + tests*)" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC definition"><Warning /></el-icon></el-tooltip>
 
 Every release and every CI run executes the full test pipeline:
 
 1. **Unit tests** — test internal modules directly against source code (including type tests).
 2. **Integration tests** — `build` the package (`dist`) first, then consume only the public API from separate **standalone Vue 3 and Vue 2.7 projects** simulating real users (including type tests).
-
-Numbers on this page are measured fresh during docs builds (`pnpm docs:stats`): test counts and coverage match `prepublishOnly`; source / test lines are SLOC (non-blank, non-comment lines: `src` library code vs. `src/**/__test__` + `tests*`).
 
 <p v-if="stats.placeholder" class="stats-placeholder">
   If you haven't run <code>pnpm docs:stats</code> locally, these are placeholder numbers. The live site writes measured results during
@@ -76,10 +88,6 @@ pnpm docs:stats       # Measure and refresh data on this page
 
 For contributor directory conventions and tier rules, see [TESTING.md](https://github.com/xuyimingwork/vue-layerx/blob/main/TESTING.md).
 
-<p v-if="generatedLabel" class="stats-meta">
-  Generated at {{ generatedLabel }}
-</p>
-
 <style scoped>
 .badge-row {
   display: flex;
@@ -98,9 +106,16 @@ For contributor directory conventions and tier rules, see [TESTING.md](https://g
   color: var(--vp-c-text-2);
   font-size: 0.9rem;
 }
-.stats-meta {
-  margin-top: 2rem;
-  font-size: 0.85rem;
-  color: var(--vp-c-text-2);
+.meta-tip-icon {
+  margin-left: 0.3rem;
+  vertical-align: -0.15em;
+  color: var(--vp-c-text-3);
+  cursor: help;
+  outline: none;
+  transition: color 0.2s;
+}
+.meta-tip-icon:hover,
+.meta-tip-icon:focus-visible {
+  color: var(--vp-c-brand-1);
 }
 </style>

@@ -1,5 +1,8 @@
 <script setup>
+import { Warning } from '@element-plus/icons-vue'
 import stats from '../../data/test-stats.json'
+
+const REPO_URL = 'https://github.com/xuyimingwork/vue-layerx'
 
 const pct = (n) => (typeof n === 'number' ? `${n}%` : '—')
 const cell = (n) => (typeof n === 'number' ? n : '—')
@@ -14,6 +17,8 @@ const ratio = (n) => (typeof n === 'number' && n > 0 ? String(n) : '—')
 const generatedLabel = stats.generatedAt
   ? new Date(stats.generatedAt).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
   : null
+const commitShort = stats.commit ? String(stats.commit).slice(0, 8) : null
+const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 </script>
 
 # 测试与覆盖率
@@ -27,16 +32,23 @@ const generatedLabel = stats.generatedAt
   </a>
 </p>
 
+<blockquote v-if="generatedLabel">
+  <p>
+    本页数据生成于 {{ generatedLabel }}<template v-if="commitUrl">（<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>）</template><el-tooltip
+      content="本页数字在文档站构建时重新实测（pnpm docs:stats），用例数与覆盖率口径与发布前的 prepublishOnly 一致。"
+      placement="top"
+    ><el-icon class="meta-tip-icon" tabindex="0" aria-label="数据口径说明"><Warning /></el-icon></el-tooltip>
+  </p>
+</blockquote>
+
 vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保障源码测试覆盖率达到 **{{ pct(stats.coverage.lines) }}**。
 
-> 源码有效代码 {{ loc(stats.loc?.source) }} 行，测试有效代码 {{ loc(stats.loc?.test) }} 行，测试与源码比达到 {{ ratio(stats.loc?.testPerSource) }}:1，远超常规开源项目 1:1 ~ 1.5:1 的平均水平，确保项目的高可靠性。
+> 源码有效代码 {{ loc(stats.loc?.source) }} 行，测试有效代码 {{ loc(stats.loc?.test) }} 行，测试与源码比达到 {{ ratio(stats.loc?.testPerSource) }}:1，远超常规开源项目 1:1 ~ 1.5:1 的平均水平，确保项目的高可靠性。<el-tooltip content="源码 / 测试行数为行业惯例的 SLOC（去掉空行与注释后的有效行；src 库代码 vs src/**/__test__ + tests*）" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC 口径说明"><Warning /></el-icon></el-tooltip>
 
 每个版本发布、每一次 CI，都会完整跑一遍测试流水线：
 
 1. **单元测试**——对着源码测内部模块（含类型测试）。
 2. **集成测试**——先 `build` 出产物（`dist`），再以 Vue 3、Vue 2.7 各自的**独立项目**模拟真实用户，只通过公开 API 消费该产物（含类型测试）。
-
-本页数字在文档站构建时重新实测（`pnpm docs:stats`）：用例数与覆盖率口径与发布前的 `prepublishOnly` 一致；源码 / 测试行数为 SLOC（去掉空行与注释后的有效行；`src` 库代码 vs `src/**/__test__` + `tests*`）。
 
 <p v-if="stats.placeholder" class="stats-placeholder">
   本地若尚未跑过 <code>pnpm docs:stats</code>，这里是占位数据。正式站点由
@@ -77,10 +89,6 @@ pnpm docs:stats       # 实测并刷新本页数据
 
 贡献者向的目录约定、分层规则见仓库根目录 [TESTING.md](https://github.com/xuyimingwork/vue-layerx/blob/main/TESTING.md)。
 
-<p v-if="generatedLabel" class="stats-meta">
-  本页数据生成于 {{ generatedLabel }}
-</p>
-
 <style scoped>
 .badge-row {
   display: flex;
@@ -99,9 +107,16 @@ pnpm docs:stats       # 实测并刷新本页数据
   color: var(--vp-c-text-2);
   font-size: 0.9rem;
 }
-.stats-meta {
-  margin-top: 2rem;
-  font-size: 0.85rem;
-  color: var(--vp-c-text-2);
+.meta-tip-icon {
+  margin-left: 0.3rem;
+  vertical-align: -0.15em;
+  color: var(--vp-c-text-3);
+  cursor: help;
+  outline: none;
+  transition: color 0.2s;
+}
+.meta-tip-icon:hover,
+.meta-tip-icon:focus-visible {
+  color: var(--vp-c-brand-1);
 }
 </style>
