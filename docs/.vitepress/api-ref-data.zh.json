@@ -97,6 +97,6 @@
   },
   "layerconfirmerror": {
     "title": "LayerConfirmError",
-    "markdown": "`confirm` / `$confirm` reject 的错误，可从 `vue-layerx` 导入用于 `instanceof` 判断。\n\n| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `code` | `close`：未以 `confirmed: true` 关闭；`busy`：弹窗已打开或确认中 | `'close' \\| 'busy'` |\n| `message` | 错误消息 | `string` |\n| `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |\n\n更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/api)。"
+    "markdown": "`confirm` / `$confirm` reject 的错误，可从 `vue-layerx` 导入用于 `instanceof` 判断。\n\n| 属性名 | 说明 | 类型 |\n| --- | --- | --- |\n| `code` | `close`：未以 `confirmed: true` 关闭；`busy`：弹窗已打开或确认中 | `'close' \\| 'busy'` |\n| `message` | 错误消息 | `string` |\n| `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |\n\n更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。"
   }
 }

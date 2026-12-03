@@ -244,4 +244,4 @@ The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `
 | `message` | Error message | `string` |
 | `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |
 
-See the [docs](https://xuyimingwork.github.io/vue-layerx/guide/api) for more details.
+See the [docs](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/api) for more details.

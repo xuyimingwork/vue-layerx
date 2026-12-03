@@ -97,6 +97,6 @@
   },
   "layerconfirmerror": {
     "title": "LayerConfirmError",
-    "markdown": "The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `instanceof` checks.\n\n| Property | Description | Type |\n| --- | --- | --- |\n| `code` | `close`: not closed with `confirmed: true`; `busy`: the layer is already open or confirming | `'close' \\| 'busy'` |\n| `message` | Error message | `string` |\n| `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |\n\nSee the [docs](https://xuyimingwork.github.io/vue-layerx/guide/api) for more details."
+    "markdown": "The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `instanceof` checks.\n\n| Property | Description | Type |\n| --- | --- | --- |\n| `code` | `close`: not closed with `confirmed: true`; `busy`: the layer is already open or confirming | `'close' \\| 'busy'` |\n| `message` | Error message | `string` |\n| `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |\n\nSee the [docs](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/api) for more details."
   }
 }

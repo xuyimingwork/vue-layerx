@@ -66,7 +66,7 @@ dialog.$open()
 - 支持 Vue DevTools 查看
 - 零第三方依赖
 - 完整 TypeScript 类型支持
-- [100% 测试覆盖](https://xuyimingwork.github.io/vue-layerx/guide/testing)
+- [100% 测试覆盖](https://xuyimingwork.github.io/vue-layerx/guide/reference/testing)
 
 > 当项目里的弹窗超过 5 个，或者开始出现弹窗内容复用的需求时，不妨试试 vue-layerx
 
@@ -1070,7 +1070,7 @@ function defineLayer(config?): LayerDefine
 | `message` | 错误消息 | `string` |
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
-更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/api)。
+更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。
 <!-- /shared:api -->
 ## 贡献
 
