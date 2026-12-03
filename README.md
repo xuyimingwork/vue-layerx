@@ -103,6 +103,7 @@ npm install vue-layerx
   - [LayerTemplate](#layertemplate)
   - [LayerNoContainer](#layernocontainer)
   - [类型](#类型)
+- [扩展阅读](#扩展阅读)
 - [贡献](#贡献)
 - [License](#license)
 
@@ -822,6 +823,8 @@ function edit(id: number) {
 | 模板插槽 | ✅ | ❌ 通常只能写渲染函数 | ✅ 模板 / JSX 均可 |
 | 上下文继承 | ✅ | ⚠️ 丢失组件级 provide，常需重新注册插件 | ✅ 自动继承调用处的 provide、$router 等 |
 | 开发者工具 | ✅ | ⚠️ 支持程度不一 | ✅ 可在 Vue DevTools 中查看 |
+
+延伸阅读：[为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)
 <!-- /shared:comparison -->
 <!-- shared:api -->
 <!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/api.md 生成，请勿手动修改 -->
@@ -1072,6 +1075,13 @@ function defineLayer(config?): LayerDefine
 
 更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。
 <!-- /shared:api -->
+
+## 扩展阅读
+
+- [为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)：命令式调用为什么仍然是状态驱动的
+- [容器与内容的设计哲学](https://xuyimingwork.github.io/vue-layerx/guide/extra/split-container-content)：为什么容器与内容要分开，而不是内置弹窗
+- [深入配置体系](https://xuyimingwork.github.io/vue-layerx/guide/extra/layer-config-system)：多层配置的合并规则与响应式取舍
+
 ## 贡献
 
 欢迎提交 Issue 与 PR，开始之前请阅读 [贡献指南](./CONTRIBUTING.md)。
