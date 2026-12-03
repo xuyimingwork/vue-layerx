@@ -54,7 +54,8 @@
     "bundle:src": "repomix --include \"src/**/*.ts\" --ignore \"**/__test__/**\" --style markdown --no-file-summary -o reports/bundle/src.md",
     "bundle:tests": "node scripts/bundle-test-structure.mjs",
     "bundle:docs": "node scripts/bundle-guide-md.mjs",
-    "bundle:all": "run-p bundle:src bundle:tests bundle:docs"
+    "bundle:commits": "node scripts/bundle-commits.mjs",
+    "bundle:all": "run-p bundle:src bundle:tests bundle:docs bundle:commits"
   },
   "repository": {
     "type": "git",
