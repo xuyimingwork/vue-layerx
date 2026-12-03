@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
 // Vue 3.6 exposes vapor APIs (`vaporInteropPlugin`, `template`, ...) in the
@@ -9,6 +10,8 @@ const vueVapor = fileURLToPath(
 )
 
 export default defineConfig({
+  // Compile `<script setup vapor>` SFCs under `fixtures/` the same way a real Vapor app would.
+  plugins: [vue()],
   resolve: {
     alias: [{ find: /^vue$/, replacement: vueVapor }],
     dedupe: ['vue'],

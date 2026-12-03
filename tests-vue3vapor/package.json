@@ -12,6 +12,7 @@
     "vue-layerx": "workspace:*"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.7",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^26.1.0",
     "typescript": "^5.8.3",

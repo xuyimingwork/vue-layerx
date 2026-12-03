@@ -1,11 +1,7 @@
 import {
-  createIf,
-  createSlot,
   defineComponent,
   defineVaporComponent,
   h,
-  inject,
-  insert,
   nextTick,
   onMounted,
   onUnmounted,
@@ -14,12 +10,17 @@ import {
   shallowRef,
   template,
   vaporInteropPlugin,
-  watchEffect,
-  type InjectionKey,
 } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, LayerTemplate } from 'vue-layerx'
+import VaporContainerSFC from '../fixtures/vapor-container.vue'
+import VaporContainerExposedSFC from '../fixtures/vapor-container-exposed.vue'
+import VaporDrawerSFC from '../fixtures/vapor-drawer.vue'
+import VaporSwapASFC from '../fixtures/vapor-swap-a.vue'
+import VaporSwapBSFC from '../fixtures/vapor-swap-b.vue'
+import VaporInjectContainerSFC from '../fixtures/vapor-inject-container.vue'
+import { AncestorKey, HostKey, VaporUnmountKey } from '../fixtures/keys'
 
 function flushPromises() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0))
@@ -48,75 +49,6 @@ function mountHost(
   })
 }
 
-const renderVaporContainerTpl = template(
-  '<div class="vapor-container"><header class="vc-header"></header><div class="vc-body"></div><footer class="vc-footer"></footer><button class="vc-close">close</button></div>',
-  true,
-)
-
-function createVaporContainer(options?: {
-  className?: string
-  modelProp?: string
-  onMount?: () => void
-  onUnmount?: () => void
-  exposeObj?: Record<string, unknown>
-}) {
-  const modelProp = options?.modelProp ?? 'modelValue'
-  const updateEvent = `update:${modelProp}`
-  const tpl = options?.className
-    ? template(
-        `<div class="${options.className}"><header class="vc-header"></header><div class="vc-body"></div><footer class="vc-footer"></footer><button class="vc-close">close</button></div>`,
-        true,
-      )
-    : renderVaporContainerTpl
-
-  return defineVaporComponent({
-    name: options?.className ?? 'VaporContainer',
-    props: {
-      [modelProp]: Boolean,
-      title: { type: String, default: '' },
-      badge: { type: String, default: '' },
-    },
-    emits: [updateEvent],
-    setup(props, { emit, expose }) {
-      if (options?.exposeObj) {
-        expose(options.exposeObj)
-      }
-      if (options?.onMount) onMounted(options.onMount)
-      if (options?.onUnmount) onUnmounted(options.onUnmount)
-
-      return createIf(
-        () => Boolean((props as Record<string, unknown>)[modelProp]),
-        () => {
-          const el = tpl() as HTMLElement
-          const header = el.querySelector('.vc-header') as HTMLElement
-          const body = el.querySelector('.vc-body') as HTMLElement
-          const footer = el.querySelector('.vc-footer') as HTMLElement
-          const closeBtn = el.querySelector('.vc-close') as HTMLButtonElement
-
-          watchEffect(() => {
-            el.dataset.title = props.title
-            el.dataset.badge = props.badge
-          })
-
-          closeBtn.addEventListener('click', () => emit(updateEvent, false))
-
-          insert(
-            createSlot('header', {
-              title: () => props.title,
-              close: () => () => emit(updateEvent, false),
-            }),
-            header,
-          )
-          insert(createSlot('default', null), body)
-          insert(createSlot('footer', null), footer)
-
-          return el
-        },
-      )
-    },
-  }) as never
-}
-
 const VdomContainer = defineComponent({
   name: 'VdomContainer',
   props: { modelValue: Boolean },
@@ -129,18 +61,13 @@ const VdomContainer = defineComponent({
 
 describe('Vapor component as layer container', () => {
   describe('lifecycle (open / close / reopen / unmount)', () => {
-    // Expected failure due to upstream Vue 3.6 Vapor interop bug (3.6.0-rc.17):
-    // when a Vapor container's createIf tears down createSlot('default'),
-    // the VDOM slot anchor's ref(null) / onVnodeUnmounted is not invoked,
-    // so Teleport keeps content mounted on the detached anchor instead of unmounting it.
-    it.fails(
+    it(
       'should mount and unmount vapor container and VDOM content on open / close / reopen',
       async () => {
       let contentMounts = 0
       let contentUnmounts = 0
 
-      const VaporContainer = createVaporContainer()
-      const useLayer = createLayer(VaporContainer)
+      const useLayer = createLayer(VaporContainerSFC)
 
       const VdomContent = defineComponent({
         name: 'VdomContent',
@@ -187,7 +114,7 @@ describe('Vapor component as layer container', () => {
 
     it('should dispose vapor container when host unmounts', async () => {
       const onUnmountSpy = vi.fn()
-      const VaporContainer = createVaporContainer({ onUnmount: onUnmountSpy })
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const VdomContent = defineComponent({
@@ -196,10 +123,13 @@ describe('Vapor component as layer container', () => {
 
       const dialog = useLayer(VdomContent)
 
-      const wrapper = mountHost(() => {
-        dialog.bindHost()
-        onMounted(() => dialog.open())
-      })
+      const wrapper = mountHost(
+        () => {
+          dialog.bindHost()
+          onMounted(() => dialog.open())
+        },
+        { provide: { [VaporUnmountKey as symbol]: onUnmountSpy } },
+      )
 
       await flushPromises()
       expect(document.body.querySelector('.vapor-container .vdom-dispose')).not.toBeNull()
@@ -213,7 +143,7 @@ describe('Vapor component as layer container', () => {
 
   describe('model two-way sync and confirm', () => {
     it('should sync layer.visible to false and unmount content when vapor container emits update:modelValue(false)', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const VdomContent = defineComponent({
@@ -240,11 +170,7 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should support custom container.model prop and update event on vapor container', async () => {
-      const VaporDrawer = createVaporContainer({
-        className: 'vapor-drawer',
-        modelProp: 'open',
-      })
-      const useLayer = createLayer(VaporDrawer, {
+      const useLayer = createLayer(VaporDrawerSFC, {
         model: 'open',
       })
 
@@ -269,7 +195,7 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should reject confirm with code close when vapor container emits update:modelValue(false)', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const VdomContent = defineComponent({
@@ -294,7 +220,7 @@ describe('Vapor component as layer container', () => {
 
   describe('container props and reactive config', () => {
     it('should merge create, use, and open tier container.props onto vapor container', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer, {
         props: { title: 'from-create', badge: 'create-badge' },
       })
@@ -322,7 +248,7 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should update vapor container props reactively from getter config without re-open', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
       const title = ref('initial-title')
 
@@ -355,7 +281,7 @@ describe('Vapor component as layer container', () => {
 
   describe('container slots and LayerTemplate', () => {
     it('should render named container slots without interfering with default content anchor', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const VdomContent = defineComponent({
@@ -384,7 +310,7 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should render LayerTemplate targeted to container slot with scoped slot props', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const VdomContent = defineComponent({
@@ -427,13 +353,7 @@ describe('Vapor component as layer container', () => {
 
   describe('layer.container ref and defineExpose', () => {
     it('should expose vapor container via layer.container ref and chain user container.props.ref', async () => {
-      const VaporContainer = createVaporContainer({
-        exposeObj: {
-          ping: () => 'container-pong',
-          kind: 'vapor',
-        },
-      })
-      const useLayer = createLayer(VaporContainer)
+      const useLayer = createLayer(VaporContainerExposedSFC)
       const userRef = ref<{ ping?: () => string; kind?: string } | null>(null)
 
       const VdomContent = defineComponent({
@@ -461,7 +381,7 @@ describe('Vapor component as layer container', () => {
 
   describe('Vapor container × Vapor content, container swap, and host context', () => {
     it('should support full Vapor container + Vapor content confirm flow', async () => {
-      const VaporContainer = createVaporContainer()
+      const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
 
       const renderContentTpl = template('<button class="vv-submit">submit</button>', true)
@@ -496,8 +416,8 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should preserve content local state when swapping between VDOM container and Vapor container', async () => {
-      const VaporContainer = createVaporContainer({ className: 'vapor-swap-a' })
-      const VaporAltContainer = createVaporContainer({ className: 'vapor-swap-b' })
+      const VaporContainer = VaporSwapASFC
+      const VaporAltContainer = VaporSwapBSFC
       const useLayer = createLayer(VdomContainer)
       let mounts = 0
 
@@ -557,33 +477,7 @@ describe('Vapor component as layer container', () => {
     })
 
     it('should inject host and ancestor values into vapor container via bindHost', async () => {
-      const AncestorKey: InjectionKey<string> = Symbol('ancestor')
-      const HostKey: InjectionKey<string> = Symbol('host')
-
-      const renderInjectTpl = template(
-        '<div class="vapor-inject-container"><span class="vic-val"></span><div class="vic-body"></div></div>',
-        true,
-      )
-      const VaporInjectContainer = defineVaporComponent({
-        name: 'VaporInjectContainer',
-        props: { modelValue: Boolean },
-        emits: ['update:modelValue'],
-        setup(props) {
-          const ancestorVal = inject(AncestorKey, 'missing')
-          const hostVal = inject(HostKey, 'missing')
-          return createIf(
-            () => Boolean(props.modelValue),
-            () => {
-              const el = renderInjectTpl() as HTMLElement
-              el.querySelector('.vic-val')!.textContent = `${ancestorVal}|${hostVal}`
-              insert(createSlot('default', null), el.querySelector('.vic-body') as HTMLElement)
-              return el
-            },
-          )
-        },
-      }) as never
-
-      const useLayer = createLayer(VaporInjectContainer)
+      const useLayer = createLayer(VaporInjectContainerSFC)
       const VdomContent = defineComponent({
         setup: () => () => h('div', { class: 'vic-content' }, 'ok'),
       })

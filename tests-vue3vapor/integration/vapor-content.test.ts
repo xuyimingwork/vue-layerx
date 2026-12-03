@@ -1,10 +1,8 @@
 import {
-  createSlot,
   defineComponent,
   defineVaporComponent,
   h,
   inject,
-  insert,
   nextTick,
   onMounted,
   onUnmounted,
@@ -19,6 +17,8 @@ import {
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, LayerNoContainer, LayerTemplate } from 'vue-layerx'
+import VaporWithSlotsSFC from '../fixtures/vapor-with-slots.vue'
+import VaporScopedSlotsSFC from '../fixtures/vapor-scoped-slots.vue'
 
 function flushPromises() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0))
@@ -526,16 +526,7 @@ describe('Vapor component as layer content', () => {
     it('should render content slots from use/open config into vapor content', async () => {
       const useLayer = createLayer(Container)
 
-      const renderTpl = template('<div class="vapor-with-slots"></div>', true)
-      const VaporWithSlots = defineVaporComponent({
-        name: 'VaporWithSlots',
-        setup() {
-          const el = renderTpl() as HTMLElement
-          insert(createSlot('header', null), el)
-          insert(createSlot('default', null), el)
-          return el
-        },
-      }) as never
+      const VaporWithSlots = VaporWithSlotsSFC as never
 
       const dialog = useLayer(VaporWithSlots, {
         slots: {
@@ -563,21 +554,7 @@ describe('Vapor component as layer content', () => {
     it('should render LayerTemplate targeted to LayerInstance into vapor content slot with scoped slot props', async () => {
       const useLayer = createLayer(Container)
 
-      const renderTpl = template('<div class="vapor-scoped-host"></div>', true)
-      const VaporScopedSlots = defineVaporComponent({
-        name: 'VaporScopedSlots',
-        setup() {
-          const el = renderTpl() as HTMLElement
-          insert(
-            createSlot('actions', {
-              label: () => 'Save',
-              count: () => 7,
-            }),
-            el,
-          )
-          return el
-        },
-      }) as never
+      const VaporScopedSlots = VaporScopedSlotsSFC as never
 
       const dialog = useLayer(VaporScopedSlots)
 
