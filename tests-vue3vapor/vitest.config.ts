@@ -1,0 +1,24 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
+
+// Vue 3.6 exposes vapor APIs (`vaporInteropPlugin`, `template`, ...) in the
+// browser/bundler builds; Node's default `vue` entry is the CJS build without them.
+// Alias `vue` to the vapor-enabled ESM build and inline Vue so Vite transforms it.
+const vueVapor = fileURLToPath(
+  new URL('./node_modules/vue/dist/vue.runtime-with-vapor.esm-browser.js', import.meta.url),
+)
+
+export default defineConfig({
+  resolve: {
+    alias: [{ find: /^vue$/, replacement: vueVapor }],
+    dedupe: ['vue'],
+  },
+  test: {
+    server: {
+      deps: { inline: [/vue/] },
+    },
+    environment: 'jsdom',
+    setupFiles: ['./setup.ts'],
+    include: ['./integration/**/*.test.ts'],
+  },
+})

@@ -30,6 +30,7 @@
     "test:integration": "pnpm test:integration:vue3",
     "test:integration:vue2": "pnpm --filter tests-vue2 test",
     "test:integration:vue3": "pnpm --filter tests-vue3 test",
+    "test:integration:vue3vapor": "pnpm --filter tests-vue3vapor test",
     "test:integration:all": "pnpm build && run-p test:integration:vue3 test:integration:vue2",
     "test:coverage:unit": "vitest run --coverage",
     "test:coverage:integration": "pnpm test:coverage:integration:vue3",
