@@ -35,13 +35,28 @@ jobs:
 
       - name: Create and push tag
         if: steps.tag.outputs.match == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.tag.outputs.tag }}"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists, skipping"
+
+          # 已正式发版的 tag 不允许覆盖
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping tag update"
             exit 0
           fi
+
+          # 如果远端 tag 已经指向当前 commit，无需重复推送
+          REMOTE_SHA=$(git ls-remote origin "refs/tags/${TAG}^{}" | awk '{print $1}')
+          if [ -z "$REMOTE_SHA" ]; then
+            REMOTE_SHA=$(git ls-remote origin "refs/tags/${TAG}" | awk '{print $1}')
+          fi
+          if [ "$REMOTE_SHA" = "${{ github.sha }}" ]; then
+            echo "Tag $TAG already points to ${{ github.sha }}, skipping"
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" ${{ github.sha }} -m "release: ${{ steps.tag.outputs.version }}"
-          git push origin "$TAG"
+          git tag -fa "$TAG" "${{ github.sha }}" -m "release: ${{ steps.tag.outputs.version }}"
+          git push --force origin "refs/tags/$TAG"
