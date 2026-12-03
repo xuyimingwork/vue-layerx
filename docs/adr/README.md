@@ -17,3 +17,4 @@
 | [0011](./0011-dollar-open-content-props-sugar.md) | `$open` / `$confirm`：内容 props 快捷打开（不改 `open`） | Accepted（已实现） |
 | [0012](./0012-typed-content-container-props.md) | Content / Container props 类型推导 | Accepted（已实现） |
 | [0013](./0013-close-on-confirmed-sugar.md) | `closeOn` 对象形糖：`{ confirmed: true }` ≡ always；`{}` 非法；inherit 等反馈 | Deferred（暂不实现） |
+| [0014](./0014-plugin-system-global-control.md) | 插件体系与显式挂载的全局管控（`createLayerManager`） | Proposed（待讨论） |
