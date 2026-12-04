@@ -50,7 +50,7 @@ type SlotToRender = (
   render: LayerSlotRender,
 ) => LayerSlotRender
 
-type Scope = {
+type LayerStoreScope = {
   readonly fragment: LayerConfigFragment
   readonly template: LayerConfigFragment
   begin: (source: ComputedRef<LayerConfigFragment>) => number
@@ -66,7 +66,7 @@ type Scope = {
   ) => () => void
 }
 
-function createLayerStoreScope(key: LayerStoreKey): Scope {
+function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
   const source = shallowRef<ComputedRef<LayerConfigFragment> | null>(null)
   // Pre-declare side keys so Vue 2 can track set/del (missing keys collect no deps).
   const template: LayerConfigFragment = reactive({
@@ -85,7 +85,7 @@ function createLayerStoreScope(key: LayerStoreKey): Scope {
     return _id === id
   }
 
-  function getTemplateSlotsOrCreate(
+  function getOrCreateTemplateSlots(
     side: LayerConfigFragmentSide,
   ): Record<string, LayerSlotRender> {
     if (!template[side]) set(template, side, {})
@@ -125,7 +125,7 @@ function createLayerStoreScope(key: LayerStoreKey): Scope {
     addTemplateSlot(id, { name, side, render }) {
       if (!is(id) || !toRender) return () => {}
 
-      const slots = getTemplateSlotsOrCreate(side)
+      const slots = getOrCreateTemplateSlots(side)
       if (slots[name]) {
         warn(
           `Duplicate LayerTemplate name="${name}" in ${key}:template.${side}; latter wins`,
@@ -191,7 +191,7 @@ export function createLayerStore<T extends Record<string, unknown>>(
     define: LayerConfigFragment
     'define:template': LayerConfigFragment
   } {
-  const scopes: Record<LayerStoreKey, Scope> = {
+  const scopes: Record<LayerStoreKey, LayerStoreScope> = {
     use: createLayerStoreScope('use'),
     define: createLayerStoreScope('define'),
   }
