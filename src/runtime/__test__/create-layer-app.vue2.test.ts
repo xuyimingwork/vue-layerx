@@ -9,7 +9,7 @@ import {
 } from 'vue2'
 import Vue from 'vue2'
 import { describe, expect, it } from 'vitest'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 import { createLayerApp } from '../create-layer-app'
 import type { LayerHost } from '@/types/instance'
 import { withoutDom } from '@tests-vue2/helpers/dom'
@@ -20,16 +20,16 @@ import { Container } from '@tests-vue2/fixtures/components'
  * Runs via vitest.vue2-coverage.config.ts.
  */
 function createTestApp() {
-  const store = createLayerStore({
-    create: computed(() => ({
-      container: { component: markRaw(Container) },
-    })),
-    open: {},
-  })
-  store.setup(
+  const store = withLayerStore(
+    reactive({
+      create: computed(() => ({
+        container: { component: markRaw(Container) },
+      })),
+      open: {},
+    }),
     'use',
-    computed(() => ({})),
   )
+  store.setup(computed(() => ({})))
   const state = reactive({ visible: false })
   const host = shallowRef<LayerHost | null>(null)
   const layerApp = createLayerApp({

@@ -9,23 +9,23 @@ import {
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import * as compat from '@/compat'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 import { createLayerApp } from '@/runtime/create-layer-app'
 import type { LayerHost } from '@/types/instance'
 import { Container } from '@tests/fixtures/components'
 import { withoutDom } from '@tests/helpers/dom'
 
 function createTestApp() {
-  const store = createLayerStore({
-    create: computed(() => ({
-      container: { component: markRaw(Container) },
-    })),
-    open: {},
-  })
-  store.setup(
+  const store = withLayerStore(
+    reactive({
+      create: computed(() => ({
+        container: { component: markRaw(Container) },
+      })),
+      open: {},
+    }),
     'use',
-    computed(() => ({})),
   )
+  store.setup(computed(() => ({})))
   const state = reactive({ visible: false })
   const host = shallowRef<LayerHost | null>(null)
   const close = (payload?: { source?: string }) => {
@@ -103,18 +103,18 @@ describe('createLayerApp', () => {
 
   it('should warn when visible but adapter drops container.component', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const store = createLayerStore({
-      create: computed(() => ({
-        container: { component: markRaw(Container) },
-        // Bypass LayerAdapter return contract to exercise runtime warn.
-        adapter: (() => ({})) as never,
-      })),
-      open: {},
-    })
-    store.setup(
+    const store = withLayerStore(
+      reactive({
+        create: computed(() => ({
+          container: { component: markRaw(Container) },
+          // Bypass LayerAdapter return contract to exercise runtime warn.
+          adapter: (() => ({})) as never,
+        })),
+        open: {},
+      }),
       'use',
-      computed(() => ({})),
     )
+    store.setup(computed(() => ({})))
     const state = reactive({ visible: false })
     const host = shallowRef<LayerHost | null>(null)
     const layerApp = createLayerApp({
@@ -332,16 +332,16 @@ describe('createLayerApp / SSR', () => {
   })
 
   it('should mount on create when visible and DOM are both available', () => {
-    const store = createLayerStore({
-      create: computed(() => ({
-        container: { component: markRaw(Container) },
-      })),
-      open: {},
-    })
-    store.setup(
+    const store = withLayerStore(
+      reactive({
+        create: computed(() => ({
+          container: { component: markRaw(Container) },
+        })),
+        open: {},
+      }),
       'use',
-      computed(() => ({})),
     )
+    store.setup(computed(() => ({})))
     const state = reactive({ visible: true })
     const host = shallowRef<LayerHost | null>(null)
     const layerApp = createLayerApp({

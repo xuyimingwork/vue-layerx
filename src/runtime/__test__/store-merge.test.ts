@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { LayerConfigFragment } from '@/types/config'
 import {
@@ -6,7 +6,7 @@ import {
   toFragmentFromContent,
   toFragmentFromContainer,
 } from '@/config/fragment'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 
 function slotMarker(_label: string) {
   return () => null as never
@@ -16,11 +16,11 @@ function defineFragment(
   viewStore: ReturnType<typeof createDefineStore>,
   fragment: LayerConfigFragment,
 ) {
-  return viewStore.setup('define', computed(() => fragment)).template
+  return viewStore.setup(computed(() => fragment)).template
 }
 
 function createDefineStore() {
-  return createLayerStore({})
+  return withLayerStore(reactive({}), 'define')
 }
 
 function createTestInstanceStore(overrides: {
@@ -28,15 +28,15 @@ function createTestInstanceStore(overrides: {
   use?: LayerConfigFragment
   open?: LayerConfigFragment
 } = {}) {
-  const store = createLayerStore({
-    create: computed(() => overrides.create ?? {}),
-    open: overrides.open ?? {},
-    refs: {},
-  })
-  const { template } = store.setup(
+  const store = withLayerStore(
+    reactive({
+      create: computed(() => overrides.create ?? {}),
+      open: overrides.open ?? {},
+      refs: {},
+    }),
     'use',
-    computed(() => overrides.use ?? {}),
   )
+  const { template } = store.setup(computed(() => overrides.use ?? {}))
   return Object.assign(store, { template })
 }
 

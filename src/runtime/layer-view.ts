@@ -2,6 +2,7 @@ import {
   computed,
   defineComponent,
   provide,
+  reactive,
   ref,
   watch,
   type ComputedRef,
@@ -19,7 +20,7 @@ import type {
   LayerInstanceStoreWithTemplate,
   LayerViewStoreWithTemplate,
 } from '@/types/store'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 import { LAYER_VIEW_KEY } from '@/shared/injection-keys'
 import { warn } from '@/shared/warn'
 import {
@@ -136,7 +137,6 @@ function provideLayerViewBridge(defineStore: LayerViewStoreWithTemplate) {
 
       // Slot keying / LayerSlotFragment lives in store.setup (generation id).
       const { template } = defineStore.setup(
-        'define',
         computed(() => toFragmentFromContainer(toValue(source))),
       )
 
@@ -170,7 +170,7 @@ export const LayerView = defineComponent({
   },
   setup(props, { emit }) {
     const visible = computed(() => props.visible)
-    const defineStore = createLayerStore({})
+    const defineStore = withLayerStore(reactive({}), 'define')
 
     const openId = useOpenId(visible)
 

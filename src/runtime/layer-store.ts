@@ -5,7 +5,6 @@ import {
   reactive,
   shallowRef,
   type ComputedRef,
-  type UnwrapNestedRefs,
 } from 'vue'
 import type { LayerConfigFragment, LayerSlotRender } from '@/types/config'
 import type {
@@ -57,13 +56,34 @@ function toKeyedSlotRender(
     )
 }
 
+/** Re-key container/content slots under the current setup generation. */
+function toScopedFragment(
+  id: number,
+  fragment: LayerConfigFragment,
+): LayerConfigFragment {
+  if (!fragment.container?.slots && !fragment.content?.slots) return fragment
+
+  const next: LayerConfigFragment = { ...fragment }
+  for (const side of ['container', 'content'] as const) {
+    const node = fragment[side]
+    if (!node) continue
+    next[side] = { 
+      ...node, 
+      slots: node.slots && Object.fromEntries(
+        Object.entries(node.slots).map(([name, render]) => [name, toKeyedSlotRender(id, name, render)]),
+      )
+    }
+  }
+  return next
+}
+
 type LayerStoreScope = {
   readonly fragment: LayerConfigFragment
   readonly template: LayerConfigFragment
   begin: (source: ComputedRef<LayerConfigFragment>) => number
   /** Tear down only when `id` is still the active generation. */
   clear: (id: number) => void
-  addTemplateSlot: (
+  slot: (
     id: number,
     opts: {
       name: string
@@ -111,7 +131,7 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
       clearTemplate()
       const id = (_id = ++uid)
       // Capture generation at begin; re-wrap when source slots change reactively.
-      source.value = computed(() => wrapFragmentSlots(next.value, id))
+      source.value = computed(() => toScopedFragment(id, next.value))
       return id
     },
     clear(id) {
@@ -120,7 +140,7 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
       _id = null
       clearTemplate()
     },
-    addTemplateSlot(id, { name, side, render }) {
+    slot(id, { name, side, render }) {
       if (!is(id)) return () => {}
 
       const slots = getOrCreateTemplateSlots(side)
@@ -140,59 +160,18 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
   }
 }
 
-function wrapSideSlots(
-  slots: Record<string, LayerSlotRender> | undefined,
-  id: number,
-): Record<string, LayerSlotRender> | undefined {
-  if (!slots) return slots
-  const wrapped: Record<string, LayerSlotRender> = {}
-  for (const [name, render] of Object.entries(slots)) {
-    wrapped[name] = toKeyedSlotRender(id, name, render)
-  }
-  return wrapped
-}
+export function withLayerStore<
+  T extends Record<string, unknown>,
+  K extends LayerStoreKey,
+>(
+  store: T,
+  key: K,
+): T &
+  Record<K | `${K}:template`, LayerConfigFragment> &
+  LayerStoreMethods {
+  const scope = createLayerStoreScope(key)
 
-/** Wrap container/content slots with the current setup generation key. */
-function wrapFragmentSlots(
-  fragment: LayerConfigFragment,
-  id: number,
-): LayerConfigFragment {
-  const containerSlots = fragment.container?.slots
-  const contentSlots = fragment.content?.slots
-  if (!containerSlots && !contentSlots) return fragment
-
-  const next: LayerConfigFragment = { ...fragment }
-  if (fragment.container) {
-    next.container = {
-      ...fragment.container,
-      slots: wrapSideSlots(containerSlots, id),
-    }
-  }
-  if (fragment.content) {
-    next.content = {
-      ...fragment.content,
-      slots: wrapSideSlots(contentSlots, id),
-    }
-  }
-  return next
-}
-
-export function createLayerStore<T extends Record<string, unknown>>(
-  init: T,
-): UnwrapNestedRefs<T> &
-  LayerStoreMethods & {
-    use: LayerConfigFragment
-    'use:template': LayerConfigFragment
-    define: LayerConfigFragment
-    'define:template': LayerConfigFragment
-  } {
-  const scopes: Record<LayerStoreKey, LayerStoreScope> = {
-    use: createLayerStoreScope('use'),
-    define: createLayerStoreScope('define'),
-  }
-
-  function setup(key: LayerStoreKey, source: ComputedRef<LayerConfigFragment>) {
-    const scope = scopes[key]
+  function setup(source: ComputedRef<LayerConfigFragment>) {
     const id = scope.begin(source)
 
     // Module-level useLayer() has no setup context, so the pair stays until overwritten.
@@ -202,28 +181,34 @@ export function createLayerStore<T extends Record<string, unknown>>(
       })
     }
 
-    const template: LayerStoreTemplate = (opts) =>
-      scope.addTemplateSlot(id, opts)
+    const template: LayerStoreTemplate = (opts) => scope.slot(id, opts)
 
     return { template }
   }
 
-  const store = reactive({
-    ...init,
-    get use() {
-      return scopes.use.fragment
+  Object.defineProperties(store, {
+    [key]: {
+      get() {
+        return scope.fragment
+      },
+      enumerable: true,
+      configurable: true,
     },
-    get 'use:template'() {
-      return scopes.use.template
+    [`${key}:template`]: {
+      get() {
+        return scope.template
+      },
+      enumerable: true,
+      configurable: true,
     },
-    get define() {
-      return scopes.define.fragment
+    setup: {
+      value: setup,
+      enumerable: true,
+      configurable: true,
     },
-    get 'define:template'() {
-      return scopes.define.template
-    },
-    setup,
   })
 
-  return store
+  return store as T &
+    Record<K | `${K}:template`, LayerConfigFragment> &
+    LayerStoreMethods
 }

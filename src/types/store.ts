@@ -26,7 +26,7 @@ export type LayerStoreTemplate = (opts: {
  *
  * - `create` / `open` / `refs`: ordinary fields. `create` is a ComputedRef; `open` is assigned.
  * - `use` / `use:template`: getters over the single active pair (plain fragment values, not
- *   ComputedRef). `setup('use')` overwrites them.
+ *   ComputedRef). `setup()` overwrites them.
  */
 export interface LayerInstanceStore {
   create: ComputedRef<LayerConfigFragmentCreate>
@@ -38,7 +38,7 @@ export interface LayerInstanceStore {
 
 /**
  * defineLayer sources owned by LayerView.
- * Getters follow the single active `setup('define')` pair (plain fragments). They are not assigned.
+ * Getters follow the single active `setup()` pair (plain fragments). They are not assigned.
  */
 export interface LayerViewStore {
   define: LayerConfigFragment
@@ -47,7 +47,6 @@ export interface LayerViewStore {
 
 export type LayerStoreMethods = {
   setup: (
-    key: LayerStoreKey,
     source: ComputedRef<LayerConfigFragment>,
   ) => { template: LayerStoreTemplate }
 }

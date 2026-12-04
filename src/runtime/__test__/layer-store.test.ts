@@ -1,35 +1,28 @@
-import { computed, defineComponent, ref } from 'vue'
+import { computed, defineComponent, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 
-describe('createLayerStore', () => {
+describe('withLayerStore', () => {
   it('should point getters at the latest setup record', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'define')
     expect(store.define).toEqual({})
     expect(store['define:template'].container).toBeUndefined()
     expect(store['define:template'].content).toBeUndefined()
 
-    store.setup(
-      'define',
-      computed(() => ({ container: { props: { title: 'A' } } })),
-    )
-    store.setup(
-      'define',
-      computed(() => ({ container: { props: { title: 'B' } } })),
-    )
+    store.setup(computed(() => ({ container: { props: { title: 'A' } } })))
+    store.setup(computed(() => ({ container: { props: { title: 'B' } } })))
 
     expect(store.define).toEqual({ container: { props: { title: 'B' } } })
   })
 
   it('should keep an older teardown from clearing the active record', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'define')
 
     const first = mount(
       defineComponent({
         setup() {
           store.setup(
-            'define',
             computed(() => ({ container: { props: { title: 'A' } } })),
           )
           return () => null
@@ -40,7 +33,6 @@ describe('createLayerStore', () => {
       defineComponent({
         setup() {
           const current = store.setup(
-            'define',
             computed(() => ({ container: { props: { title: 'B' } } })),
           )
           current.template({
@@ -66,10 +58,9 @@ describe('createLayerStore', () => {
   })
 
   it('should leave config in place when one template slot is disposed', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'define')
     const footer = () => null
     const { template } = store.setup(
-      'define',
       computed(() => ({
         container: { props: { title: 'A' }, slots: { footer } },
       })),
@@ -91,9 +82,9 @@ describe('createLayerStore', () => {
   })
 
   it('should drop a slot only when the disposing render is still the one stored', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'use')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { template } = store.setup('use', computed(() => ({})))
+    const { template } = store.setup(computed(() => ({})))
     const disposeFirst = template({
       name: 'footer',
       side: 'container',
@@ -111,9 +102,9 @@ describe('createLayerStore', () => {
   })
 
   it('should noop a template write after a newer setup overwrites the pair', () => {
-    const store = createLayerStore({})
-    const first = store.setup('define', computed(() => ({})))
-    store.setup('define', computed(() => ({ container: { props: { title: 'B' } } })))
+    const store = withLayerStore(reactive({}), 'define')
+    const first = store.setup(computed(() => ({})))
+    store.setup(computed(() => ({ container: { props: { title: 'B' } } })))
 
     const dispose = first.template({
       name: 'footer',
@@ -128,10 +119,9 @@ describe('createLayerStore', () => {
   })
 
   it('should track template slot writes and live config', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'define')
     const title = ref('A')
     const { template } = store.setup(
-      'define',
       computed(() => ({ container: { props: { title: title.value } } })),
     )
     const seenTitle = computed(() => store.define.container?.props?.title)
@@ -158,9 +148,9 @@ describe('createLayerStore', () => {
   })
 
   it('should warn when the same generation registers a slot name twice', () => {
-    const store = createLayerStore({})
+    const store = withLayerStore(reactive({}), 'define')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { template } = store.setup('define', computed(() => ({})))
+    const { template } = store.setup(computed(() => ({})))
 
     template({ name: 'footer', side: 'container', render: () => null })
     template({ name: 'footer', side: 'container', render: () => null })

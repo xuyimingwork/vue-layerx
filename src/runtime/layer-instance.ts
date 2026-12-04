@@ -21,7 +21,7 @@ import {
   omitRefs,
 } from '@/config/fragment'
 import { renderless, withTemplateTo } from '@/shared/layer-template-to'
-import { createLayerStore } from '@/runtime/layer-store'
+import { withLayerStore } from '@/runtime/layer-store'
 import {
   getSetupInstance,
   hasSetupContext,
@@ -47,27 +47,30 @@ export function createLayerInstance({
 }): LayerInstance {
   const containerEl = shallowRef<ComponentPublicInstance | null>(null)
   const contentEl = shallowRef<ComponentPublicInstance | null>(null)
-  const store = createLayerStore({
-    create,
-    open: {} as LayerConfigFragment,
-    refs: {
-      container: {
-        props: {
-          ref: (el: ComponentPublicInstance | null) => {
-            containerEl.value = el
+  const store = withLayerStore(
+    reactive({
+      create,
+      open: {} as LayerConfigFragment,
+      refs: {
+        container: {
+          props: {
+            ref: (el: ComponentPublicInstance | null) => {
+              containerEl.value = el
+            },
           },
         },
-      },
-      content: {
-        props: {
-          ref: (el: ComponentPublicInstance | null) => {
-            contentEl.value = el
+        content: {
+          props: {
+            ref: (el: ComponentPublicInstance | null) => {
+              contentEl.value = el
+            },
           },
         },
-      },
-    } as LayerConfigFragment,
-  })
-  const { template } = store.setup('use', use)
+      } as LayerConfigFragment,
+    }),
+    'use',
+  )
+  const { template } = store.setup(use)
   const state = reactive({
     visible: false,
   })
