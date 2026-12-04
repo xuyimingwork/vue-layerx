@@ -45,10 +45,17 @@ const LayerSlotFragment = defineComponent({
   },
 })
 
-type SlotToRender = (
+/** Wrap one slot render so it mounts under the setup generation's keyed fragment. */
+function toKeyedSlotRender(
+  id: number,
   name: string,
   render: LayerSlotRender,
-) => LayerSlotRender
+): LayerSlotRender {
+  return (slotProps = {}) =>
+    h(LayerSlotFragment, { key: `${id}:slot:${name}` }, () =>
+      render(slotProps ?? {}),
+    )
+}
 
 type LayerStoreScope = {
   readonly fragment: LayerConfigFragment
@@ -74,7 +81,6 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
     content: undefined,
   })
   let _id: number | null = null
-  let toRender: SlotToRender | null = null
 
   function clearTemplate() {
     set(template, 'container', undefined)
@@ -104,26 +110,18 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
       // Callers must pass already-normalized fragments (toFragment* / normalizeAdapter).
       clearTemplate()
       const id = (_id = ++uid)
-      const wrap: SlotToRender = (name, render) => {
-        return (slotProps = {}) =>
-          h(LayerSlotFragment, { key: `${id}:slot:${name}` }, () =>
-            render(slotProps),
-          )
-      }
-      toRender = wrap
       // Capture generation at begin; re-wrap when source slots change reactively.
-      source.value = computed(() => wrapFragmentSlots(next.value, wrap))
+      source.value = computed(() => wrapFragmentSlots(next.value, id))
       return id
     },
     clear(id) {
       if (_id !== id) return
       source.value = null
       _id = null
-      toRender = null
       clearTemplate()
     },
     addTemplateSlot(id, { name, side, render }) {
-      if (!is(id) || !toRender) return () => {}
+      if (!is(id)) return () => {}
 
       const slots = getOrCreateTemplateSlots(side)
       if (slots[name]) {
@@ -131,10 +129,7 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
           `Duplicate LayerTemplate name="${name}" in ${key}:template.${side}; latter wins`,
         )
       }
-      const wrap = toRender
-      const slotRender: LayerSlotRender = wrap(name, (slotProps) =>
-        render(slotProps ?? {}),
-      )
+      const slotRender = toKeyedSlotRender(id, name, render)
       set(slots, name, slotRender)
       return () => {
         if (!is(id)) return
@@ -147,12 +142,12 @@ function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
 
 function wrapSideSlots(
   slots: Record<string, LayerSlotRender> | undefined,
-  toRender: SlotToRender,
+  id: number,
 ): Record<string, LayerSlotRender> | undefined {
   if (!slots) return slots
   const wrapped: Record<string, LayerSlotRender> = {}
   for (const [name, render] of Object.entries(slots)) {
-    wrapped[name] = toRender(name, render)
+    wrapped[name] = toKeyedSlotRender(id, name, render)
   }
   return wrapped
 }
@@ -160,7 +155,7 @@ function wrapSideSlots(
 /** Wrap container/content slots with the current setup generation key. */
 function wrapFragmentSlots(
   fragment: LayerConfigFragment,
-  toRender: SlotToRender,
+  id: number,
 ): LayerConfigFragment {
   const containerSlots = fragment.container?.slots
   const contentSlots = fragment.content?.slots
@@ -170,13 +165,13 @@ function wrapFragmentSlots(
   if (fragment.container) {
     next.container = {
       ...fragment.container,
-      slots: wrapSideSlots(containerSlots, toRender),
+      slots: wrapSideSlots(containerSlots, id),
     }
   }
   if (fragment.content) {
     next.content = {
       ...fragment.content,
-      slots: wrapSideSlots(contentSlots, toRender),
+      slots: wrapSideSlots(contentSlots, id),
     }
   }
   return next
