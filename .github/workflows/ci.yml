@@ -36,12 +36,12 @@ jobs:
           files: coverage/lcov.info
           fail_ci_if_error: false
 
-      # Test Analytics (JUnit): unit + vue3/vue2 gate suites
+      # Test Analytics (JUnit): unit + vue3/vue3vapor/vue2 gate suites
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-          files: reports/unit.junit.xml,reports/vue3.junit.xml,reports/vue2.junit.xml
+          files: reports/unit.junit.xml,reports/vue3.junit.xml,reports/vue3vapor.junit.xml,reports/vue2.junit.xml
           fail_ci_if_error: false

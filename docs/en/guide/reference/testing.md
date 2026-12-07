@@ -10,6 +10,7 @@ const tierTotal = (tier) => (tier?.runtime ?? 0) + (tier?.types ?? 0)
 const colSum = (key) =>
   (stats.suites.unit?.[key] ?? 0) +
   (stats.suites.vue3?.[key] ?? 0) +
+  (stats.suites.vue3vapor?.[key] ?? 0) +
   (stats.suites.vue2?.[key] ?? 0)
 const loc = (n) => (typeof n === 'number' && n > 0 ? n.toLocaleString('en-US') : '—')
 const ratio = (n) => (typeof n === 'number' && n > 0 ? String(n) : '—')
@@ -48,7 +49,7 @@ vue-layerx runs **{{ stats.total }}** test cases across multiple tiers to guaran
 Every release and every CI run executes the full test pipeline:
 
 1. **Unit tests** — test internal modules directly against source code (including type tests).
-2. **Integration tests** — `build` the package (`dist`) first, then consume only the public API from separate **standalone Vue 3 and Vue 2.7 projects** simulating real users (including type tests).
+2. **Integration tests** — `build` the package (`dist`) first, then consume only the public API from separate **standalone Vue 3, Vue 3.6 Vapor, and Vue 2.7 projects** simulating real users (including type tests).
 
 <p v-if="stats.placeholder" class="stats-placeholder">
   If you haven't run <code>pnpm docs:stats</code> locally, these are placeholder numbers. The live site writes measured results during
@@ -63,6 +64,7 @@ Broken down by **what** is tested × **how** it is tested: runtime tests verify 
 |------|-------:|-----:|-----:|
 | Unit (source) | {{ cell(stats.suites.unit.runtime) }} | {{ cell(stats.suites.unit.types) }} | {{ tierTotal(stats.suites.unit) }} |
 | Vue 3 integration (dist) | {{ cell(stats.suites.vue3.runtime) }} | {{ cell(stats.suites.vue3.types) }} | {{ tierTotal(stats.suites.vue3) }} |
+| Vue 3.6 Vapor integration (dist) | {{ cell(stats.suites.vue3vapor?.runtime) }} | {{ cell(stats.suites.vue3vapor?.types) }} | {{ tierTotal(stats.suites.vue3vapor) }} |
 | Vue 2.7 integration (dist, critical paths) | {{ cell(stats.suites.vue2.runtime) }} | {{ cell(stats.suites.vue2.types) }} | {{ tierTotal(stats.suites.vue2) }} |
 | **Total** | **{{ colSum('runtime') }}** | **{{ colSum('types') }}** | **{{ stats.total }}** |
 

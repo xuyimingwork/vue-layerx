@@ -23,5 +23,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./setup.ts'],
     include: ['./integration/**/*.test.ts'],
+    reporters: ['default', 'junit'],
+    outputFile: {
+      junit: '../reports/vue3vapor.junit.xml',
+    },
   },
 })

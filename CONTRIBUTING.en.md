@@ -43,8 +43,9 @@ pnpm test:unit               # unit + full-library typecheck (source)
 pnpm typecheck               # library source tsc only (already in test:unit)
 pnpm build                   # build dist/
 pnpm test:integration:vue3   # Vue 3 integration tests (consume dist; build first; short: test:integration)
+pnpm test:integration:vue3vapor  # Vue 3.6 Vapor integration tests (consume dist; build first)
 pnpm test:integration:vue2   # Vue 2.7 integration tests (consume dist; build first)
-pnpm test:integration:all    # build, then vue3 + vue2 in parallel
+pnpm test:integration:all    # build, then vue3 + vue3vapor + vue2 in parallel
 pnpm test:ci                 # same gate as CI: typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus demos (short: demos)
 pnpm demos:vue2              # Vue 2.7 + Element UI demos
@@ -60,6 +61,7 @@ Before opening a PR, make sure `pnpm test:ci` and `pnpm docs:sync:check` pass.
 ```
 src/            source: api / config / runtime / shared / compat / types
 tests-vue3/     Vue 3 integration tests
+tests-vue3vapor/ Vue 3.6 Vapor integration tests
 tests-vue2/     Vue 2.7 integration tests
 demos-vue3/     Vue 3 demos
 demos-vue2/     Vue 2.7 demos

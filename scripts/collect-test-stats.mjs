@@ -41,6 +41,7 @@ function emptyStats(isPlaceholder) {
     suites: {
       unit: emptyTier(),
       vue3: emptyTier(),
+      vue3vapor: emptyTier(),
       vue2: emptyTier(),
     },
     coverage: { lines: 0, statements: 0, functions: 0, branches: 0 },
@@ -186,6 +187,7 @@ function isUnderTestDir(rel) {
     rel.includes('/__test__/') ||
     rel.startsWith('tests/') ||
     rel.startsWith('tests-vue3/') ||
+    rel.startsWith('tests-vue3vapor/') ||
     rel.startsWith('tests-vue2/')
   )
 }
@@ -193,7 +195,7 @@ function isUnderTestDir(rel) {
 /**
  * Source / test SLOC (effective lines: no blanks, no comment-only).
  * Source = src library code (excluding __test__ dirs).
- * Test = unit (__test__ under src, tests/) + vue3/vue2 integration packages.
+ * Test = unit (__test__ under src, tests/) + vue3/vue3vapor/vue2 integration packages.
  */
 function readLoc() {
   const srcFiles = walkFiles(join(root, 'src')).filter((file) => {
@@ -207,6 +209,7 @@ function readLoc() {
     ),
     ...walkFiles(join(root, 'tests')),
     ...walkFiles(join(root, 'tests-vue3')),
+    ...walkFiles(join(root, 'tests-vue3vapor')),
     ...walkFiles(join(root, 'tests-vue2')),
   ]
 
@@ -221,6 +224,7 @@ mkdirSync(reportsDir, { recursive: true })
 
 const unitReport = join(reportsDir, 'unit.json')
 const vue3Report = join(reportsDir, 'vue3.json')
+const vue3vaporReport = join(reportsDir, 'vue3vapor.json')
 const vue2Report = join(reportsDir, 'vue2.json')
 
 // Dist integration needs a fresh build; coverage:all also rebuilds attribution against src.
@@ -246,6 +250,17 @@ run('vue3 integration (json)', 'pnpm', [
   `--outputFile=${vue3Report}`,
 ])
 
+run('vue3vapor integration (json)', 'pnpm', [
+  '--filter',
+  'tests-vue3vapor',
+  'exec',
+  'vitest',
+  'run',
+  '--reporter=default',
+  '--reporter=json',
+  `--outputFile=${vue3vaporReport}`,
+])
+
 run('vue2 integration (json)', 'pnpm', [
   '--filter',
   'tests-vue2',
@@ -262,6 +277,7 @@ run('coverage:all', 'pnpm', ['test:coverage:all'])
 const suites = {
   unit: readVitestJson(unitReport),
   vue3: readVitestJson(vue3Report),
+  vue3vapor: readVitestJson(vue3vaporReport),
   vue2: readVitestJson(vue2Report),
 }
 
@@ -271,7 +287,11 @@ const stats = {
   generatedAt: new Date().toISOString(),
   commit: readCommit(),
   placeholder: false,
-  total: tierTotal(suites.unit) + tierTotal(suites.vue3) + tierTotal(suites.vue2),
+  total:
+    tierTotal(suites.unit) +
+    tierTotal(suites.vue3) +
+    tierTotal(suites.vue3vapor) +
+    tierTotal(suites.vue2),
   suites,
   coverage: readCoverage(),
   loc,
@@ -282,6 +302,7 @@ console.log(
   `[collect-test-stats] total=${stats.total}` +
     ` (unit=${suites.unit.runtime}+${suites.unit.types}` +
     `, vue3=${suites.vue3.runtime}+${suites.vue3.types}` +
+    `, vue3vapor=${suites.vue3vapor.runtime}+${suites.vue3vapor.types}` +
     `, vue2=${suites.vue2.runtime}+${suites.vue2.types})` +
     `; lines=${stats.coverage.lines}%` +
     `; loc source=${loc.source} test=${loc.test} (${loc.testPerSource}:1)`,

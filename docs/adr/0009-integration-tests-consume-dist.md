@@ -102,7 +102,7 @@ pnpm build                         # 产出 dist
 pnpm --filter <tests-vue3> test    # 集成（dist）
 ```
 
-- `test:integration:all` **内嵌** `pnpm build`，禁止「未 build 就跑集成」。
+- `test:integration:all` **内嵌** `pnpm build`，再并行 `vue3` + `vue3vapor` + `vue2`，禁止「未 build 就跑集成」。
 - `prepublishOnly`：`run-p test:unit test:integration:all`（并行；集成腿自带 build）。
 - CI：`pnpm test:ci` → `run-p typecheck test:integration:all test:coverage:all`（并行；unit 覆盖由 coverage 腿承担，避免与 `test:unit` 双跑）。
 

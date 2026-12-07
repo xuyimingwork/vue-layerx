@@ -10,6 +10,7 @@ const tierTotal = (tier) => (tier?.runtime ?? 0) + (tier?.types ?? 0)
 const colSum = (key) =>
   (stats.suites.unit?.[key] ?? 0) +
   (stats.suites.vue3?.[key] ?? 0) +
+  (stats.suites.vue3vapor?.[key] ?? 0) +
   (stats.suites.vue2?.[key] ?? 0)
 const loc = (n) => (typeof n === 'number' && n > 0 ? n.toLocaleString('en-US') : '—')
 const ratio = (n) => (typeof n === 'number' && n > 0 ? String(n) : '—')
@@ -48,7 +49,7 @@ vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保�
 每个版本发布、每一次 CI，都会完整跑一遍测试流水线：
 
 1. **单元测试**——对着源码测内部模块（含类型测试）。
-2. **集成测试**——先 `build` 出产物（`dist`），再以 Vue 3、Vue 2.7 各自的**独立项目**模拟真实用户，只通过公开 API 消费该产物（含类型测试）。
+2. **集成测试**——先 `build` 出产物（`dist`），再以 Vue 3、Vue 3.6 Vapor、Vue 2.7 各自的**独立项目**模拟真实用户，只通过公开 API 消费该产物（含类型测试）。
 
 <p v-if="stats.placeholder" class="stats-placeholder">
   本地若尚未跑过 <code>pnpm docs:stats</code>，这里是占位数据。正式站点由
@@ -64,6 +65,7 @@ vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保�
 |------|-------:|-----:|-----:|
 | 单元（源码） | {{ cell(stats.suites.unit.runtime) }} | {{ cell(stats.suites.unit.types) }} | {{ tierTotal(stats.suites.unit) }} |
 | Vue 3 集成（产物） | {{ cell(stats.suites.vue3.runtime) }} | {{ cell(stats.suites.vue3.types) }} | {{ tierTotal(stats.suites.vue3) }} |
+| Vue 3.6 Vapor 集成（产物） | {{ cell(stats.suites.vue3vapor?.runtime) }} | {{ cell(stats.suites.vue3vapor?.types) }} | {{ tierTotal(stats.suites.vue3vapor) }} |
 | Vue 2.7 集成（产物，关键路径） | {{ cell(stats.suites.vue2.runtime) }} | {{ cell(stats.suites.vue2.types) }} | {{ tierTotal(stats.suites.vue2) }} |
 | **合计** | **{{ colSum('runtime') }}** | **{{ colSum('types') }}** | **{{ stats.total }}** |
 

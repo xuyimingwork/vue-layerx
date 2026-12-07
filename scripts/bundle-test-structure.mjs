@@ -17,6 +17,7 @@ const outFile = join(root, 'reports/bundle/tests.md')
 const SECTIONS = [
   { title: 'Unit', roots: ['src'] },
   { title: 'Integration (Vue 3)', roots: ['tests-vue3'] },
+  { title: 'Integration (Vue 3 Vapor)', roots: ['tests-vue3vapor'] },
   { title: 'Integration (Vue 2)', roots: ['tests-vue2'] },
 ]
 

@@ -43,8 +43,9 @@ pnpm test:unit               # 单元测试 + 整库 typecheck（源码）
 pnpm typecheck               # 仅库源码 tsc（test:unit 已包含）
 pnpm build                   # 构建 dist/
 pnpm test:integration:vue3   # Vue 3 集成测试（消费 dist，需先 build；短名 test:integration）
+pnpm test:integration:vue3vapor  # Vue 3.6 Vapor 集成测试（消费 dist，需先 build）
 pnpm test:integration:vue2   # Vue 2.7 集成测试（消费 dist，需先 build）
-pnpm test:integration:all    # 先 build，再并行 vue3 + vue2
+pnpm test:integration:all    # 先 build，再并行 vue3 + vue3vapor + vue2
 pnpm test:ci                 # 与 CI 同门禁：typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus 示例（短名 demos）
 pnpm demos:vue2              # Vue 2.7 + Element UI 示例
@@ -60,6 +61,7 @@ pnpm docs:sync:check         # CI：shared 与生成物是否一致
 ```
 src/            源码：api / config / runtime / shared / compat / types
 tests-vue3/     Vue 3 集成测试
+tests-vue3vapor/ Vue 3.6 Vapor 集成测试
 tests-vue2/     Vue 2.7 集成测试
 demos-vue3/     Vue 3 示例
 demos-vue2/     Vue 2.7 示例

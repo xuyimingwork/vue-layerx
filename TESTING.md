@@ -50,7 +50,8 @@ Run integration only after a fresh build:
 pnpm test:unit                # unit (source；短名 test)
 pnpm build
 pnpm test:integration:vue3    # tests-vue3 → dist（短名 test:integration）
-pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue2
+pnpm test:integration:vue3vapor  # tests-vue3vapor → dist（Vue 3.6 Vapor）
+pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 ```
 
 ### Content author
@@ -160,8 +161,9 @@ pnpm test:unit                 # unit + typecheck（源码；短名 test）
 pnpm test:unit:watch
 pnpm typecheck                 # 仅库源码 tsc（test:unit 已包含）
 pnpm build && pnpm test:integration:vue3   # Vue 3 dist 门禁（短名 test:integration）
+pnpm build && pnpm test:integration:vue3vapor  # Vue 3.6 Vapor dist 门禁
 pnpm build && pnpm test:integration:vue2   # Vue 2.7 dist 门禁
-pnpm test:integration:all                  # 内嵌 build，再并行 vue3 + vue2
+pnpm test:integration:all                  # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 pnpm test:ci                               # 与 CI 同：typecheck ∥ integration:all ∥ coverage:all
 
 # Coverage（与 dist 门禁分离）
@@ -172,7 +174,7 @@ pnpm test:coverage:merge                   # → coverage/
 pnpm test:coverage:all                     # 上面四步
 
 # Docs site stats（Deploy Pages / site:build 前置）
-pnpm docs:stats                            # 实测 unit+vue3+vue2 用例数、合并覆盖率、源码/测试 SLOC → docs/data/test-stats.json
+pnpm docs:stats                            # 实测 unit+vue3+vue3vapor+vue2 用例数、合并覆盖率、源码/测试 SLOC → docs/data/test-stats.json
 pnpm docs:stats:ensure                     # 仅在缺文件时写占位，供本地 docs:dev / docs:build
 ```
 
@@ -181,7 +183,7 @@ Coverage 的集成趟**不是**包消费验证：仅把 `vue-layerx` alias 到 `
 ## Adding New Tests
 
 1. Decide user perspective (caller vs content author) for integration; use module boundary for unit.
-2. Integration: reuse fixtures from `tests-vue3/fixtures` or `tests-vue2/fixtures`; unit: reuse `@tests/fixtures/components`.
+2. Integration: reuse fixtures from `tests-vue3/fixtures`, `tests-vue3vapor/fixtures`, or `tests-vue2/fixtures`; unit: reuse `@tests/fixtures/components`.
 3. Use the local `helpers/dom` for DOM cleanup, SSR stubs, and async flushing.
 4. Name new cases with the **should … when …** pattern.
 5. Group related cases with nested `describe` blocks rather than long flat lists.
