@@ -120,16 +120,9 @@ export function normalizeCloseOn(raw?: CloseOnRaw): CloseOn | undefined {
 export function mergeCloseOn(
   ...sources: (CloseOn | undefined)[]
 ): CloseOn | undefined {
-
-  const raw = sources.reduce((result, source): CloseOn => {
-    if (!source) return result!
-    return {
-      ...result,
-      ...source
-    }
-  }, {} as CloseOn)!
-
-  const result = Object.fromEntries(Object.entries(raw)
-    .filter(([_, entry]) => entry.when !== 'none'))
-  return Object.keys(result).length > 0 ? result : undefined
+  const merged: CloseOn = Object.assign({}, ...sources)
+  for (const [key, entry] of Object.entries(merged)) {
+    if (entry.when === 'none') delete merged[key]
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined
 }
