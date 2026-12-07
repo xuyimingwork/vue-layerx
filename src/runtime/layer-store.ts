@@ -9,7 +9,6 @@ import {
 import type { LayerConfigFragment, LayerSlotRender } from '@/types/config'
 import type {
   LayerStoreKey,
-  LayerConfigFragmentSide,
   LayerStoreTemplate,
   LayerStoreMethods,
 } from '@/types/store'
@@ -66,98 +65,18 @@ function toScopedFragment(
   const next: LayerConfigFragment = { ...fragment }
   for (const side of ['container', 'content'] as const) {
     const node = fragment[side]
-    if (!node) continue
-    next[side] = { 
-      ...node, 
-      slots: node.slots && Object.fromEntries(
-        Object.entries(node.slots).map(([name, render]) => [name, toKeyedSlotRender(id, name, render)]),
-      )
+    if (!node?.slots) continue
+    next[side] = {
+      ...node,
+      slots: Object.fromEntries(
+        Object.entries(node.slots).map(([name, render]) => [
+          name,
+          toKeyedSlotRender(id, name, render),
+        ]),
+      ),
     }
   }
   return next
-}
-
-type LayerStoreScope = {
-  readonly fragment: LayerConfigFragment
-  readonly template: LayerConfigFragment
-  begin: (source: ComputedRef<LayerConfigFragment>) => number
-  /** Tear down only when `id` is still the active generation. */
-  clear: (id: number) => void
-  slot: (
-    id: number,
-    opts: {
-      name: string
-      side: LayerConfigFragmentSide
-      render: LayerSlotRender
-    },
-  ) => () => void
-}
-
-function createLayerStoreScope(key: LayerStoreKey): LayerStoreScope {
-  const source = shallowRef<ComputedRef<LayerConfigFragment> | null>(null)
-  // Pre-declare side keys so Vue 2 can track set/del (missing keys collect no deps).
-  const template: LayerConfigFragment = reactive({
-    container: undefined,
-    content: undefined,
-  })
-  let _id: number | null = null
-
-  function clearTemplate() {
-    set(template, 'container', undefined)
-    set(template, 'content', undefined)
-  }
-
-  function is(id: number) {
-    return _id === id
-  }
-
-  function getOrCreateTemplateSlots(
-    side: LayerConfigFragmentSide,
-  ): Record<string, LayerSlotRender> {
-    if (!template[side]) set(template, side, {})
-    if (!template[side]!.slots) set(template[side]!, 'slots', {})
-    return template[side]!.slots!
-  }
-
-  return {
-    get fragment() {
-      return source.value?.value ?? EMPTY
-    },
-    get template() {
-      return template
-    },
-    begin(next) {
-      // Callers must pass already-normalized fragments (toFragment* / normalizeAdapter).
-      clearTemplate()
-      const id = (_id = ++uid)
-      // Capture generation at begin; re-wrap when source slots change reactively.
-      source.value = computed(() => toScopedFragment(id, next.value))
-      return id
-    },
-    clear(id) {
-      if (_id !== id) return
-      source.value = null
-      _id = null
-      clearTemplate()
-    },
-    slot(id, { name, side, render }) {
-      if (!is(id)) return () => {}
-
-      const slots = getOrCreateTemplateSlots(side)
-      if (slots[name]) {
-        warn(
-          `Duplicate LayerTemplate name="${name}" in ${key}:template.${side}; latter wins`,
-        )
-      }
-      const slotRender = toKeyedSlotRender(id, name, render)
-      set(slots, name, slotRender)
-      return () => {
-        if (!is(id)) return
-        if (slots[name] !== slotRender) return
-        del(slots, name)
-      }
-    },
-  }
 }
 
 export function withLayerStore<
@@ -169,19 +88,56 @@ export function withLayerStore<
 ): T &
   Record<K | `${K}:template`, LayerConfigFragment> &
   LayerStoreMethods {
-  const scope = createLayerStoreScope(key)
+  const source = shallowRef<ComputedRef<LayerConfigFragment> | null>(null)
+  // Pre-declare side keys so Vue 2 can track set/del (missing keys collect no deps).
+  const scoped: LayerConfigFragment = reactive({
+    container: undefined,
+    content: undefined,
+  })
+  let currentId: number | null = null
 
-  function setup(source: ComputedRef<LayerConfigFragment>) {
-    const id = scope.begin(source)
+  function clearTemplate() {
+    set(scoped, 'container', undefined)
+    set(scoped, 'content', undefined)
+  }
+
+  function setup(next: ComputedRef<LayerConfigFragment>) {
+    // Callers must pass already-normalized fragments (toFragment* / normalizeAdapter).
+    clearTemplate()
+    const id = (currentId = ++uid)
+    // Capture generation at begin; re-wrap when source slots change reactively.
+    source.value = computed(() => toScopedFragment(id, next.value))
 
     // Module-level useLayer() has no setup context, so the pair stays until overwritten.
     if (hasSetupContext()) {
       onUnmounted(() => {
-        scope.clear(id)
+        if (currentId !== id) return
+        source.value = null
+        currentId = null
+        clearTemplate()
       })
     }
 
-    const template: LayerStoreTemplate = (opts) => scope.slot(id, opts)
+    const template: LayerStoreTemplate = ({ name, side, render }) => {
+      if (currentId !== id) return () => {}
+
+      if (!scoped[side]) set(scoped, side, {})
+      if (!scoped[side]!.slots) set(scoped[side]!, 'slots', {})
+      const slots = scoped[side]!.slots!
+
+      if (slots[name]) {
+        warn(
+          `Duplicate LayerTemplate name="${name}" in ${key}:template.${side}; latter wins`,
+        )
+      }
+      const slotRender = toKeyedSlotRender(id, name, render)
+      set(slots, name, slotRender)
+      return () => {
+        if (currentId !== id) return
+        if (slots[name] !== slotRender) return
+        del(slots, name)
+      }
+    }
 
     return { template }
   }
@@ -189,14 +145,14 @@ export function withLayerStore<
   Object.defineProperties(store, {
     [key]: {
       get() {
-        return scope.fragment
+        return source.value?.value ?? EMPTY
       },
       enumerable: true,
       configurable: true,
     },
     [`${key}:template`]: {
       get() {
-        return scope.template
+        return scoped
       },
       enumerable: true,
       configurable: true,
