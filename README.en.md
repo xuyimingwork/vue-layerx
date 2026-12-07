@@ -35,8 +35,6 @@
 </p>
 <!-- /shared:badges -->
 
-> 🚧 **Vue 3.6 Vapor supported**: Vapor components can be used as dialog containers or content inside Vue 3 apps. Some capabilities are still in progress (e.g. using `defineLayer` and `bindHost` inside Vapor components). See the [Roadmap: Vue Vapor Mode 适配 #2](https://github.com/xuyimingwork/vue-layerx/issues/2) for progress and plans.
-
 Get started in three lines:
 
 ```ts
@@ -63,6 +61,7 @@ dialog.$open()
 ### Engineering
 
 - Compatible with Vue 2.7 & Vue 3.3+
+- [Vue 3.6 Vapor support](https://github.com/xuyimingwork/vue-layerx/issues/2)
 - Server-side rendering (SSR) support
 - Inspectable in Vue DevTools
 - Zero third-party dependencies

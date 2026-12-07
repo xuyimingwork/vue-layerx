@@ -35,8 +35,6 @@
 </p>
 <!-- /shared:badges -->
 
-> 🚧 **已支持 Vue 3.6 Vapor**：可在 Vue 3 中将 Vapor 组件用作弹窗容器或内容，但部分能力仍在开发中（如 `defineLayer` 与 `bindHost` 在 Vapor 组件内的用法）。进展与计划见 [Roadmap: Vue Vapor Mode 适配 #2](https://github.com/xuyimingwork/vue-layerx/issues/2)。
-
 三行代码上手：
 
 ```ts
@@ -63,6 +61,7 @@ dialog.$open()
 ### 工程特性
 
 - 兼容 Vue 2.7 & Vue 3.3+
+- [支持 Vue 3.6 Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)
 - 支持服务端渲染（SSR）
 - 支持 Vue DevTools 查看
 - 零第三方依赖
