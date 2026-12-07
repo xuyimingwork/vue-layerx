@@ -411,6 +411,7 @@ describe('reactive layer config', () => {
 
       expect(document.body.querySelector('motion-dialog')).toBeTruthy()
       expect(queryAliveMsgs()).toHaveLength(1)
+      expect(dialog.content).not.toBeNull()
       expect(setupCount).toBe(1)
       expect(unmountCount).toBe(0)
 
@@ -424,6 +425,9 @@ describe('reactive layer config', () => {
       expect(queryParkedMsgs()).toHaveLength(0)
       expect(unmountCount).toBe(1)
       expect(setupCount).toBe(1)
+      // Shell still open (visible); content unmounted via missing default slot
+      expect(dialog.visible).toBe(true)
+      expect(dialog.content).toBeNull()
     })
 
     it('should remount content when default slot is shown again', async () => {
@@ -455,6 +459,7 @@ describe('reactive layer config', () => {
       await flushPromises()
       expect(document.body.querySelector('.msg')?.textContent).toBe('gen-1')
       expect(setupCount).toBe(1)
+      expect(dialog.content).not.toBeNull()
 
       showDefault.value = false
       await nextTick()
@@ -462,11 +467,14 @@ describe('reactive layer config', () => {
       expect(queryAliveMsgs()).toHaveLength(0)
       expect(queryParkedMsgs()).toHaveLength(0)
       expect(setupCount).toBe(1)
+      expect(dialog.visible).toBe(true)
+      expect(dialog.content).toBeNull()
 
       showDefault.value = true
       await nextTick()
       await flushPromises()
       expect(document.body.querySelector('.msg')?.textContent).toBe('gen-2')
+      expect(dialog.content).not.toBeNull()
       expect(setupCount).toBe(2)
       expect(queryParkedMsgs()).toHaveLength(0)
     })

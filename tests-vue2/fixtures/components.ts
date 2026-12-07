@@ -237,6 +237,32 @@ export const PersistentSlotContainer = defineComponent({
   },
 })
 
+/**
+ * Shell stays open while `showDefault` toggles the default slot.
+ * Legitimate UX: dialog open but body hidden → content unmounts while visible.
+ */
+export const ToggleDefaultSlotContainer = defineComponent({
+  name: 'ToggleDefaultSlotContainer',
+  model: { prop: 'value', event: 'input' },
+  props: {
+    value: Boolean,
+    showDefault: { type: Boolean, default: true },
+  },
+  setup(props, { slots }) {
+    return () =>
+      props.value
+        ? h(
+            'motion-dialog',
+            { attrs: { 'data-show-default': String(props.showDefault) } },
+            [
+              props.showDefault ? slots.default?.(undefined as never) : null,
+              slots.footer?.(undefined as never),
+            ],
+          )
+        : null
+  },
+})
+
 /** Content A/B for content-ref remount race probes. */
 export function makeMarkerContent(marker: 'A' | 'B') {
   return defineComponent({
