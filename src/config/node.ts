@@ -124,36 +124,41 @@ export function mergeProps(
   return result
 }
 
-export function mergeNode(
-  ...sources: (LayerConfigNode | undefined)[]
-): LayerConfigNode {
-  const result: LayerConfigNode = {}
+/**
+ * Fold node sources left→right (later wins). Base fields always merge;
+ * `each` runs per source after base fields for subtype fields (model / closeOn).
+ */
+export function mergeNode<T extends LayerConfigNode>(
+  sources: (T | undefined)[],
+  each?: (acc: T, source: T) => void,
+): T {
+  const acc = {} as T
   for (const source of sources) {
     if (!source) continue
-    if (source.component !== undefined) result.component = source.component
-    result.props = mergeProps(result.props, source.props)
+    if (source.component !== undefined) acc.component = source.component
+    acc.props = mergeProps(acc.props, source.props)
     if (source.slots) {
-      result.slots = { ...result.slots, ...source.slots }
+      acc.slots = { ...acc.slots, ...source.slots }
     }
+    each?.(acc, source)
   }
-  return result
+  return acc
 }
 
 export function mergeNodeContainer(
   ...sources: (LayerConfigNodeContainer | undefined)[]
 ): LayerConfigNodeContainer {
-  const result: LayerConfigNodeContainer = mergeNode(...sources)
-  for (const source of sources) {
-    if (source?.model !== undefined) result.model = source.model
-  }
-  return result
+  return mergeNode(sources, (acc, source) => {
+    if (source.model !== undefined) acc.model = source.model
+  })
 }
 
 export function mergeNodeContent(
   ...sources: (LayerConfigNodeContent | undefined)[]
 ): LayerConfigNodeContent {
-  const result: LayerConfigNodeContent = mergeNode(...sources)
-  const closeOn = mergeCloseOn(...sources.map((s) => s?.closeOn))
-  if (closeOn !== undefined) result.closeOn = closeOn
-  return result
+  return mergeNode(sources, (acc, source) => {
+    const closeOn = mergeCloseOn(acc.closeOn, source.closeOn)
+    if (closeOn !== undefined) acc.closeOn = closeOn
+    else delete acc.closeOn
+  })
 }

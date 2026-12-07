@@ -95,10 +95,10 @@ describe('mergeNode', () => {
     const slotB = () => null
 
     expect(
-      mergeNode(
+      mergeNode([
         { component: 'A' as never, props: { w: '1' }, slots: { footer: slotA } },
         { component: 'B' as never, props: { w: '2', t: 'x' }, slots: { title: slotB } },
-      ),
+      ]),
     ).toEqual({
       component: 'B',
       props: { w: '2', t: 'x' },
