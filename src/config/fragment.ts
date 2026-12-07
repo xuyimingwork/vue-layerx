@@ -26,28 +26,12 @@ function toFragment(
   config: LayerConfigContainer | LayerConfigContent,
   from: 'container' | 'content',
 ): LayerConfigFragment {
-  const nested = from === 'container' ? 'content' : 'container'
-  const { [nested]: nestedNode, ...primary } = config as Record<string, unknown>
+  let { container, content, ...primary } = config as Record<string, unknown>
 
-  let container: LayerConfigNodeContainerRaw | undefined
-  let content: LayerConfigNodeContentRaw | undefined
-
-  if (Object.keys(primary).length > 0) {
-    if (from === 'container') {
-      container = primary as LayerConfigNodeContainerRaw
-    } else {
-      content = primary as LayerConfigNodeContentRaw
-    }
-  }
-  if (nestedNode) {
-    if (nested === 'content') {
-      content = nestedNode as LayerConfigNodeContentRaw
-    } else {
-      container = nestedNode as LayerConfigNodeContainerRaw
-    }
-  }
-
-  return normalizeFragment({ container, content })
+  return normalizeFragment({ 
+    container: (from === 'container' ? primary : container) as any, 
+    content: (from === 'content' ? primary : content) as any
+  })
 }
 
 export function toFragmentFromContainer(
