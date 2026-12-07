@@ -1,4 +1,11 @@
-import { defineComponent, getCurrentInstance, h, inject, onMounted, type InjectionKey } from 'vue'
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  inject,
+  onMounted,
+  type InjectionKey,
+} from 'vue'
 import { defineLayer, LayerTemplate, createLayer } from 'vue-layerx'
 import type { LayerConfigContainer } from 'vue-layerx'
 import type { LayerInstance } from 'vue-layerx'
@@ -197,6 +204,62 @@ export const MinimalContainer = defineComponent({
     return () => slots.default?.()
   },
 })
+
+/**
+ * Always mounts default slot; only toggles visibility with display.
+ * Keeps the Teleport anchor alive across close→open so content remounts by
+ * openId key (Vue 2 hits mount-before-unmount; Vue 3 Teleport often does not).
+ */
+export const PersistentSlotContainer = defineComponent({
+  name: 'PersistentSlotContainer',
+  props: { modelValue: Boolean },
+  emits: ['update:modelValue'],
+  setup(props, { slots }) {
+    return () =>
+      h(
+        'motion-dialog',
+        {
+          'data-open': String(!!props.modelValue),
+          style: { display: props.modelValue ? undefined : 'none' },
+        },
+        [slots.default?.(), slots.footer?.()],
+      )
+  },
+})
+
+/** Content A/B for content-ref remount race probes. */
+export function makeMarkerContent(marker: 'A' | 'B') {
+  return defineComponent({
+    name: `MarkerContent${marker}`,
+    props: { message: String },
+    setup(props, { expose }) {
+      expose({ marker })
+      return () =>
+        h('motion-div', { class: `content content-${marker.toLowerCase()}` }, [
+          h('span', { class: 'msg' }, props.message ?? marker),
+        ])
+    },
+  })
+}
+
+/** Container A/B for container-ref remount race probes. */
+export function makeMarkerContainer(marker: 'A' | 'B') {
+  return defineComponent({
+    name: `MarkerContainer${marker}`,
+    props: { modelValue: Boolean },
+    emits: ['update:modelValue'],
+    setup(props, { slots, expose }) {
+      expose({ marker })
+      return () =>
+        props.modelValue
+          ? h('motion-dialog', { 'data-container': marker }, [
+              slots.default?.(),
+              slots.footer?.(),
+            ])
+          : null
+    },
+  })
+}
 
 export function createMountedDialog(
   setup: (useLayer: ReturnType<typeof createLayer>) => {

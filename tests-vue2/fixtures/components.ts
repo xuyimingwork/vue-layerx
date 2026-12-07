@@ -213,6 +213,71 @@ export function makeContent() {
 }
 
 /**
+ * Always mounts default slot; only toggles visibility with display.
+ * Keeps nested content alive across close→open so openId key remount can
+ * hit Vue 2 mount-new-before-unmount-old with the shared content function ref.
+ */
+export const PersistentSlotContainer = defineComponent({
+  name: 'PersistentSlotContainer',
+  model: { prop: 'value', event: 'input' },
+  props: { value: Boolean },
+  setup(props, { slots }) {
+    return () =>
+      h(
+        'motion-dialog',
+        {
+          attrs: { 'data-open': String(!!props.value) },
+          style: { display: props.value ? undefined : 'none' },
+        },
+        [
+          slots.default?.(undefined as never),
+          slots.footer?.(undefined as never),
+        ],
+      )
+  },
+})
+
+/** Content A/B for content-ref remount race probes. */
+export function makeMarkerContent(marker: 'A' | 'B') {
+  return defineComponent({
+    name: `MarkerContent${marker}`,
+    props: { message: String },
+    setup(props, { expose }) {
+      expose({ marker })
+      return () =>
+        h(
+          'motion-div',
+          { class: `content content-${marker.toLowerCase()}` },
+          [h('span', { class: 'msg' }, (props.message as string) ?? marker)],
+        )
+    },
+  })
+}
+
+/** Container A/B for container-ref remount race probes. */
+export function makeMarkerContainer(marker: 'A' | 'B') {
+  return defineComponent({
+    name: `MarkerContainer${marker}`,
+    model: { prop: 'value', event: 'input' },
+    props: { value: Boolean },
+    setup(props, { slots, expose }) {
+      expose({ marker })
+      return () =>
+        props.value
+          ? h(
+              'motion-dialog',
+              { attrs: { 'data-container': marker } },
+              [
+                slots.default?.(undefined as never),
+                slots.footer?.(undefined as never),
+              ],
+            )
+          : null
+    },
+  })
+}
+
+/**
  * Inner dialog. Declares fields a shell usually does not, so they must arrive as attrs.
  */
 export const InnerElDialog = defineComponent({
