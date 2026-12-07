@@ -3,9 +3,22 @@ import type { LayerBound } from '@/types/bound'
 import type { LayerClosePayload } from '@/types/confirm'
 import { DEFAULT_CONTAINER_MODEL, toModelUpdateProp } from '@/compat'
 
+type AnyFn = (...args: unknown[]) => unknown
+
 /** `onUpdate:x` → `update:x`; `onInput` → `input` (strip `on`, lower first letter). */
 function toEvent(flatProp: string): string {
   return flatProp[2]!.toLowerCase() + flatProp.slice(3)
+}
+
+/** Call `fn` (if any), then always run `after` in `finally`. */
+function withFinally(fn: AnyFn | undefined, after: AnyFn): AnyFn {
+  return (...args: unknown[]) => {
+    try {
+      fn?.(...args)
+    } finally {
+      after(...args)
+    }
+  }
 }
 
 export function bindContainerModel(
@@ -14,28 +27,20 @@ export function bindContainerModel(
   model: string,
   close: (payload?: LayerClosePayload) => void,
 ): LayerProps {
-  const updateEvent = toModelUpdateProp(model)
-  const event = toEvent(updateEvent)
-  const prev = containerProps[updateEvent] as
-    | ((...args: unknown[]) => unknown)
-    | undefined
+  const key = toModelUpdateProp(model)
+  const event = toEvent(key)
   return {
     ...containerProps,
     [model]: visible,
-    [updateEvent]: (...args: unknown[]) => {
-      try {
-        prev?.(...args)
-      } finally {
-        const value = args[0]
-        if (value === false || value === undefined) {
-          close({
-            source: 'container',
-            event,
-            args,
-          })
-        }
-      }
-    },
+    [key]: withFinally(containerProps[key] as AnyFn, (...args) => {
+      const value = args[0]
+      if (value !== false && value !== undefined) return
+      close({
+        source: 'container',
+        event,
+        args,
+      })
+    }),
   }
 }
 
@@ -49,22 +54,16 @@ export function bindCloseOn(
   for (const [event, entry] of Object.entries(closeOn)) {
     if (entry.when === 'none') continue
     const key = `on${event.charAt(0).toUpperCase()}${event.slice(1)}`
-    const prev = contentProps[key] as ((...args: unknown[]) => unknown) | undefined
     const { when, confirmed } = entry
-    listeners[key] = (...args: unknown[]) => {
-      try {
-        prev?.(...args)
-      } finally {
-        if (when === 'always' || when(...args) === true) {
-          close({
-            confirmed,
-            source: 'content',
-            event,
-            args,
-          })
-        }
-      }
-    }
+    listeners[key] = withFinally(contentProps[key] as AnyFn, (...args) => {
+      if (when !== 'always' && when(...args) !== true) return
+      close({
+        confirmed,
+        source: 'content',
+        event,
+        args,
+      })
+    })
   }
   return { ...contentProps, ...listeners }
 }
@@ -90,17 +89,13 @@ export function bindLayer(ctx: {
     slots: container.slots ?? {},
   }
 
-  if (!contentComponent) {
-    return { container: containerBound }
-  }
-
-  const contentProps = bindCloseOn(content.props ?? {}, content.closeOn, close)
+  if (!contentComponent) return { container: containerBound }
 
   return {
     container: containerBound,
     content: {
       component: contentComponent,
-      props: contentProps,
+      props: bindCloseOn(content.props ?? {}, content.closeOn, close),
       slots: content.slots ?? {},
     },
   }
