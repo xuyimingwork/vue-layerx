@@ -70,21 +70,19 @@ export function normalizeNode(
 export function normalizeNodeContainer(
   node?: LayerConfigNodeContainerRaw,
 ): LayerConfigNodeContainer | undefined {
-  if (!node) return undefined
-  const result: LayerConfigNodeContainer = normalizeNode(node)!
-  if (node.model !== undefined) result.model = node.model
+  const result = normalizeNode(node) as LayerConfigNodeContainer | undefined
+  if (!result) return undefined
+  if (node?.model !== undefined) result.model = node.model
   return result
 }
 
 export function normalizeNodeContent(
   node?: LayerConfigNodeContentRaw,
 ): LayerConfigNodeContent | undefined {
-  if (!node) return undefined
-  const result: LayerConfigNodeContent = normalizeNode(node)!
-  if (node.closeOn !== undefined) {
-    const closeOn = normalizeCloseOn(node.closeOn)
-    if (closeOn !== undefined) result.closeOn = closeOn
-  }
+  const result = normalizeNode(node) as LayerConfigNodeContent | undefined
+  if (!result) return undefined
+  const closeOn = normalizeCloseOn(node?.closeOn)
+  if (closeOn !== undefined) result.closeOn = closeOn
   return result
 }
 
