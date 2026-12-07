@@ -105,4 +105,11 @@ describe('mergeNode', () => {
       slots: { footer: slotA, title: slotB },
     })
   })
+
+  it('should omit empty props and slots from the result', () => {
+    expect(mergeNode([{ component: 'A' as never }])).toEqual({
+      component: 'A',
+    })
+    expect(mergeNode([{ props: {} }, { slots: {} }])).toEqual({})
+  })
 })

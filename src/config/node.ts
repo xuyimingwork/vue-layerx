@@ -137,11 +137,11 @@ export function mergeNode<T extends LayerConfigNode>(
     if (!source) continue
     if (source.component !== undefined) acc.component = source.component
     acc.props = mergeProps(acc.props, source.props)
-    if (source.slots) {
-      acc.slots = { ...acc.slots, ...source.slots }
-    }
+    acc.slots = { ...acc.slots, ...source.slots }
     each?.(acc, source)
   }
+  if (!acc.props || Object.keys(acc.props).length === 0) delete acc.props
+  if (!acc.slots || Object.keys(acc.slots).length === 0) delete acc.slots
   return acc
 }
 
@@ -156,9 +156,9 @@ export function mergeNodeContainer(
 export function mergeNodeContent(
   ...sources: (LayerConfigNodeContent | undefined)[]
 ): LayerConfigNodeContent {
-  return mergeNode(sources, (acc, source) => {
-    const closeOn = mergeCloseOn(acc.closeOn, source.closeOn)
-    if (closeOn !== undefined) acc.closeOn = closeOn
-    else delete acc.closeOn
+  const acc = mergeNode(sources, (acc, source) => {
+    acc.closeOn = mergeCloseOn(acc.closeOn, source.closeOn)
   })
+  if (acc.closeOn === undefined) delete acc.closeOn
+  return acc
 }
