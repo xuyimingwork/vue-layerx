@@ -253,7 +253,7 @@ dialog.$open({ mode: 'create' })
 ```
 
 > - `defineLayer` must be called synchronously inside `setup`;
-> - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as an ordinary component (e.g. nested inside another layer content component)
+> - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as a regular component (e.g. nested inside another layer content component)
 
 Related API: [defineLayer](#definelayer)
 
@@ -565,7 +565,7 @@ Related API: [LayerConfigCreate](#layerconfigcreate) · [LayerConfigUse](#layerc
 
 Existing projects often have components like `UserDialog` that put `<el-dialog>` and a form in a single file; callers have to pre-mount the component and maintain a `visible` state.
 
-If you can't split it yet, just declare `LayerNoContainer` inside the component (no outer layer container is wrapped around it), and it can be opened imperatively like any ordinary content component:
+If you can't split it yet, just declare `LayerNoContainer` inside the component (no outer layer container is wrapped around it), and it can be opened imperatively like any regular content component:
 
 ```vue
 <!-- src/views/UserDialog.vue -->

@@ -103,7 +103,7 @@ Delivers named slots to the layer container or content via templates.
 | `to` | Delivery target (required): a layer instance at the call site, or the return value of `defineLayer()` inside a content component | `LayerInstance \| LayerDefine` | — |
 | `name` | Target slot name (required) | `string` | — |
 | `container` | Only valid when `to` is a layer instance; delivers to the container instead of the content | `boolean` | `false` |
-| `visible-outside` | Render outside the layer: still renders when the content component is used as an ordinary component (not inside a layer) | `boolean` | `false` |
+| `visible-outside` | Render outside the layer: still renders when the content component is used as a regular component (not inside a layer) | `boolean` | `false` |
 
 ### LayerTemplate slots
 
@@ -126,7 +126,7 @@ A transparent container: when used as the container component, it renders no wra
 | Where | Usage | Best for |
 | --- | --- | --- |
 | Container component, global | `createLayer(LayerNoContainer)` | Many components of this kind; use a dedicated composable for all of them |
-| Inside the content component | `defineLayer({ component: LayerNoContainer })` | Transparent to callers; used like an ordinary content component |
+| Inside the content component | `defineLayer({ component: LayerNoContainer })` | Transparent to callers; used like a regular content component |
 | A specific layer instance | `useDialog(C, { container: { component: LayerNoContainer } })` | One-off cases |
 | A specific open call | `open({ container: { component: LayerNoContainer } })` | A single open |
 

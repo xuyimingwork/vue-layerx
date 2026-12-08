@@ -6,8 +6,8 @@
 
 <p align="center">
   <b>A new paradigm for modal programming</b><br />
-  Open layers like route navigation<br />
-  Reuse content like ordinary components
+  Open dialogs like routing<br />
+  Write content as regular components
 </p>
 
 <!-- shared:badges -->
@@ -40,7 +40,7 @@ Get started in three lines:
 ```ts
 // 1. Create a composable from a layer container component
 const useDialog = createLayer(ElDialog)   
-// 2. Create a layer instance from an ordinary component
+// 2. Create a layer instance from a regular component
 const dialog = useDialog(HelloWorld)   
 // 3. Open the layer imperatively
 dialog.$open()                             
@@ -356,7 +356,7 @@ dialog.$open({ mode: 'create' })
 ```
 
 > - `defineLayer` must be called synchronously inside `setup`;
-> - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as an ordinary component (e.g. nested inside another layer content component)
+> - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as a regular component (e.g. nested inside another layer content component)
 
 Related API: [defineLayer](#definelayer)
 
@@ -658,7 +658,7 @@ Related API: [LayerConfigCreate](#layerconfigcreate) · [LayerConfigUse](#layerc
 
 Existing projects often have components like `UserDialog` that put `<el-dialog>` and a form in a single file; callers have to pre-mount the component and maintain a `visible` state.
 
-If you can't split it yet, just declare `LayerNoContainer` inside the component (no outer layer container is wrapped around it), and it can be opened imperatively like any ordinary content component:
+If you can't split it yet, just declare `LayerNoContainer` inside the component (no outer layer container is wrapped around it), and it can be opened imperatively like any regular content component:
 
 ```vue
 <!-- src/views/UserDialog.vue -->
@@ -932,7 +932,7 @@ Delivers named slots to the layer container or content via templates.
 | `to` | Delivery target (required): a layer instance at the call site, or the return value of `defineLayer()` inside a content component | `LayerInstance \| LayerDefine` | — |
 | `name` | Target slot name (required) | `string` | — |
 | `container` | Only valid when `to` is a layer instance; delivers to the container instead of the content | `boolean` | `false` |
-| `visible-outside` | Render outside the layer: still renders when the content component is used as an ordinary component (not inside a layer) | `boolean` | `false` |
+| `visible-outside` | Render outside the layer: still renders when the content component is used as a regular component (not inside a layer) | `boolean` | `false` |
 
 #### LayerTemplate slots
 
@@ -955,7 +955,7 @@ A transparent container: when used as the container component, it renders no wra
 | Where | Usage | Best for |
 | --- | --- | --- |
 | Container component, global | `createLayer(LayerNoContainer)` | Many components of this kind; use a dedicated composable for all of them |
-| Inside the content component | `defineLayer({ component: LayerNoContainer })` | Transparent to callers; used like an ordinary content component |
+| Inside the content component | `defineLayer({ component: LayerNoContainer })` | Transparent to callers; used like a regular content component |
 | A specific layer instance | `useDialog(C, { container: { component: LayerNoContainer } })` | One-off cases |
 | A specific open call | `open({ container: { component: LayerNoContainer } })` | A single open |
 

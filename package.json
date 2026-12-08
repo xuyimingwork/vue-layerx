@@ -1,7 +1,7 @@
 {
   "name": "vue-layerx",
   "version": "1.2.9",
-  "description": "像路由导航一样调度弹窗，像普通组件一样复用弹窗内容",
+  "description": "Imperative Vue dialogs: open like routing, write content as regular components.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",

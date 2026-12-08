@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Vue Layerx
   text: A New Paradigm for Dialogs
-  tagline: Dispatch dialogs like route navigation<br />Reuse dialog content like regular components<br />Adapt your existing Dialog / Drawer / Popup components
+  tagline: Open dialogs like routing<br />Write content as regular components<br />Adapt your existing Dialog / Drawer / Popup components
   actions:
     - theme: brand
       text: Get Started
