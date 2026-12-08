@@ -2,23 +2,13 @@ import type { CloseOn, LayerConfigFragment, LayerProps } from '@/types/config'
 import type { LayerBound } from '@/types/bound'
 import type { LayerClosePayload } from '@/types/confirm'
 import { DEFAULT_CONTAINER_MODEL, toModelUpdateProp } from '@/compat'
+import { type AnyFn, withFinally } from '@/shared/with-finally'
 
-type AnyFn = (...args: unknown[]) => unknown
+type CloseFn = (payload?: LayerClosePayload) => void
 
 /** `onUpdate:x` → `update:x`; `onInput` → `input` (strip `on`, lower first letter). */
 function toEvent(flatProp: string): string {
   return flatProp[2]!.toLowerCase() + flatProp.slice(3)
-}
-
-/** Call `fn` (if any), then always run `after` in `finally`. */
-function withFinally(fn: AnyFn | undefined, after: AnyFn): AnyFn {
-  return (...args: unknown[]) => {
-    try {
-      fn?.(...args)
-    } finally {
-      after(...args)
-    }
-  }
 }
 
 export function bindContainerModel(
@@ -71,9 +61,13 @@ export function bindCloseOn(
 export function bindLayer(ctx: {
   fragment: LayerConfigFragment
   visible: boolean
-  close: (payload?: LayerClosePayload) => void
+  close: CloseFn
+  /** Post-process container props after model bind. */
+  toContainerProps: (props: LayerProps) => LayerProps
+  /** Post-process content props after closeOn bind. */
+  toContentProps: (props: LayerProps) => LayerProps
 }): LayerBound {
-  const { fragment, visible, close } = ctx
+  const { fragment, visible, close, toContainerProps, toContentProps } = ctx
   const container = fragment.container ?? {}
   const content = fragment.content ?? {}
 
@@ -85,7 +79,9 @@ export function bindLayer(ctx: {
 
   const containerBound = {
     component: containerComponent,
-    props: bindContainerModel(container.props ?? {}, visible, model, close),
+    props: toContainerProps(
+      bindContainerModel(container.props ?? {}, visible, model, close),
+    ),
     slots: container.slots ?? {},
   }
 
@@ -95,7 +91,9 @@ export function bindLayer(ctx: {
     container: containerBound,
     content: {
       component: contentComponent,
-      props: bindCloseOn(content.props ?? {}, content.closeOn, close),
+      props: toContentProps(
+        bindCloseOn(content.props ?? {}, content.closeOn, close),
+      ),
       slots: content.slots ?? {},
     },
   }

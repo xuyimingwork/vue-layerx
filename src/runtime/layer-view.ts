@@ -21,6 +21,7 @@ import type {
   LayerViewStoreWithTemplate,
 } from '@/types/store'
 import { withLayerStore } from '@/runtime/layer-store'
+import { useLayerNodeLife } from '@/runtime/layer-node-life'
 import { LAYER_VIEW_KEY } from '@/shared/injection-keys'
 import { warn } from '@/shared/warn'
 import {
@@ -43,7 +44,8 @@ function useLayerBound({
   visible: ComputedRef<boolean>
   onUpdateVisible: (value: boolean, payload?: LayerClosePayload) => void
 }): ComputedRef<LayerBound> {
-  const close = (payload?: LayerClosePayload) => onUpdateVisible(false, payload)
+  const containerLife = useLayerNodeLife()
+  const contentLife = useLayerNodeLife()
 
   const merged = computed(() =>
     mergeFragment(
@@ -67,13 +69,25 @@ function useLayerBound({
 
   const withRefs = computed(() => mergeFragment(store.refs, adapted.value))
 
-  return computed(() =>
-    bindLayer({
+  return computed(() => {
+    // One bag per side per config bind; older binds keep their closed-over bag.
+    const container = containerLife.bind()
+    const content = contentLife.bind()
+
+    const close = (payload?: LayerClosePayload) => {
+      if (payload?.source === 'container' && container.expired) return
+      if (payload?.source === 'content' && content.expired) return
+      onUpdateVisible(false, payload)
+    }
+
+    return bindLayer({
       fragment: withRefs.value,
       visible: visible.value,
       close,
-    }),
-  )
+      toContainerProps: container.toProps,
+      toContentProps: content.toProps,
+    })
+  })
 }
 
 /**
