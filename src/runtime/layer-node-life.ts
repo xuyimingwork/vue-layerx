@@ -1,7 +1,6 @@
-import { ref } from 'vue'
+import { ref, type ComponentPublicInstance } from 'vue'
 import type { LayerProps } from '@/types/config'
 import { ON_LIFE_CLAIM } from '@/compat'
-import { type AnyFn, withFinally } from '@/shared/with-finally'
 
 /**
  * One generation bag for a layer node (container or content).
@@ -27,21 +26,21 @@ export function useLayerNodeLife(): { bind: () => LayerNodeLife } {
       bag.id = activeId.value
     }
 
-    const toProps = (props: LayerProps): LayerProps => {
-      const prevRef = props.ref
-      const prevClaim = props[ON_LIFE_CLAIM] as AnyFn | undefined
-      return {
-        ...props,
-        ref: (el: unknown) => {
-          // Stale unmount null from a previous generation must not clear the live ref.
-          if (el == null && bag.id !== activeId.value) return
-          if (typeof prevRef === 'function') {
-            ;(prevRef as (el: unknown) => void)(el)
-          }
-        },
-        [ON_LIFE_CLAIM]: withFinally(prevClaim, claim),
-      }
-    }
+    const toProps = (props: LayerProps): LayerProps => ({
+      ...props,
+      ref: (el: ComponentPublicInstance | null) => {
+        // Stale unmount null from a previous generation must not clear the live ref.
+        if (el == null && bag.id !== activeId.value) return
+        props.ref?.(el)
+      },
+      // Claim first so this generation is active before any user hook runs.
+      [ON_LIFE_CLAIM]: (...args: unknown[]) => {
+        claim()
+        ;(props[ON_LIFE_CLAIM] as ((...args: unknown[]) => unknown) | undefined)?.(
+          ...args,
+        )
+      },
+    })
 
     return {
       get expired() {

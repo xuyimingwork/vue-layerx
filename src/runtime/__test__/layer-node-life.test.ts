@@ -51,4 +51,32 @@ describe('useLayerNodeLife', () => {
     expect(contentB.expired).toBe(false)
     expect(container.expired).toBe(false)
   })
+
+  it('should claim before invoking user ON_LIFE_CLAIM so the bag is active inside the hook', () => {
+    const life = useLayerNodeLife()
+    const bag = life.bind()
+    const userClaim = vi.fn(() => {
+      expect(bag.expired).toBe(false)
+    })
+
+    const props = bag.toProps({ [ON_LIFE_CLAIM]: userClaim })
+    ;(props[ON_LIFE_CLAIM] as (...args: unknown[]) => void)('a', 1)
+
+    expect(userClaim).toHaveBeenCalledOnce()
+    expect(userClaim).toHaveBeenCalledWith('a', 1)
+  })
+
+  it('should expire a previous bind before the user ON_LIFE_CLAIM runs', () => {
+    const life = useLayerNodeLife()
+    const first = life.bind()
+    const second = life.bind()
+    const userClaim = vi.fn(() => {
+      expect(first.expired).toBe(true)
+      expect(second.expired).toBe(false)
+    })
+
+    ;(second.toProps({ [ON_LIFE_CLAIM]: userClaim })[ON_LIFE_CLAIM] as () => void)()
+
+    expect(userClaim).toHaveBeenCalledOnce()
+  })
 })
