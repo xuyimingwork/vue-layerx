@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.9] - 2026-12-08
+
+### Fixed
+
+- **换内容 / 关开 remount 后陈旧 ref 与 closeOn** — 容器与内容各自用代际（generation）跟踪：旧实例卸载时的 `ref(null)` 不再清空仍存活的 `dialog.container` / `dialog.content`；过期代际上的 `closeOn` / 容器 model 关层也会被忽略，避免误关新打开的层。内容 remount 时容器代际可独立保留，容器 model 仍能正常关层。
+
+### Added
+
+- **Vue 3.6 Vapor 互通验证** — 新增 `tests-vue3vapor` 工作区（content / container / interop），`test:integration:all` 与 CI 纳入 Vapor 门禁；文档与 README 标注支持并链到 roadmap。
+
+### Changed
+
+- **内部结构精简**（无公开 API 变更）— 引入 `layer-node-life`（`ON_LIFE_CLAIM`：Vue 3 `onVnodeBeforeMount` / Vue 2 `hook:created`）；`createLayerStore` 收敛为 keyed `withLayerStore`；`mergeNode` / `mergeCloseOn` / `toFragment` / `bindLayer` 折叠与代际 props 挂钩一并理顺。
+- **CI / 发版脚本** — Codecov 增加 `vue3vapor` JUnit；`tag.yml` 从历史定位最近 `release:` commit，未正式发版的 tag 可在 amend 后更新。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.2.9` or `vue-layerx@latest`
+- 无公开 API breaking；`ON_LIFE_CLAIM` 与代际逻辑均为内部实现
+- ADR：新增 0014（插件与全局控制提案）、0015（只读 `confirming` getter）
+
 ## [1.2.8] - 2026-12-03
 
 ### Changed
@@ -381,7 +402,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.9...HEAD
+[1.2.9]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...v1.2.9
 [1.2.8]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.7...v1.2.8
 [1.2.7]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.6...v1.2.7
 [1.2.6]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.5...v1.2.6
