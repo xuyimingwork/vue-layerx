@@ -5,6 +5,9 @@ export { h } from 'vue'
 
 export const DEFAULT_CONTAINER_MODEL = 'modelValue' as const
 
+/** Vue 3: claim node life on vnode beforeMount (no hook:created listeners). */
+export const ON_LIFE_CLAIM = 'onVnodeBeforeMount' as const
+
 /** Vue 3 allows Fragment roots; passthrough as-is. */
 export function toComponentRoot(
   nodes: VNode | VNode[] | null | undefined,

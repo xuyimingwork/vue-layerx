@@ -30,6 +30,17 @@ describe('toPlatformVNodeData', () => {
     })
   })
 
+  it('should map onHook:created to hook:created', () => {
+    const created = () => {}
+    expect(
+      toPlatformVNodeData({
+        'onHook:created': created,
+      }),
+    ).toEqual({
+      on: { 'hook:created': created },
+    })
+  })
+
   it('should keep malformed on* keys in attrs when event parse fails', () => {
     expect(toPlatformVNodeData({ onfoo: 1 })).toEqual({
       attrs: { onfoo: 1 },

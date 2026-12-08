@@ -32,6 +32,7 @@ export const getSetupInstance = setup.getSetupInstance
 
 export const DEFAULT_CONTAINER_MODEL = platform.DEFAULT_CONTAINER_MODEL
 export const toModelUpdateProp = platform.toModelUpdateProp
+export const ON_LIFE_CLAIM = platform.ON_LIFE_CLAIM
 
 export const h = platform.h
 export const toComponentRoot = platform.toComponentRoot

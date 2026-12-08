@@ -5,6 +5,9 @@ import { LAYER_CONTENT } from '@/shared/layer-content'
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
 export const DEFAULT_CONTAINER_MODEL = 'value' as const
 
+/** Flat prop → Vue 2 `hook:created` (fires before mount/ref; ahead of old unmount). */
+export const ON_LIFE_CLAIM = 'onHook:created' as const
+
 /** Multi-child shell tag; keep Vue from treating it as an unknown component. */
 const LAYER_FRAGMENT_TAG = 'layer-fragment'
 
@@ -38,6 +41,16 @@ type PlatformData = {
   [LAYER_CONTENT]?: true
 } & Record<string | symbol, unknown>
 
+/** Aligns with Vue 3 `@vue/shared` `isOn`. */
+function isOn(key: string): boolean {
+  const c = key.charCodeAt(2)
+  return (
+    key.charCodeAt(0) === 111 /* o */ &&
+    key.charCodeAt(1) === 110 /* n */ &&
+    (c > 122 || c < 97) // not lowercase a-z
+  )
+}
+
 /**
  * Convert Vue 3 flat props (onXxx / onUpdate:x) to Vue 2.7 h() data.
  * Does NOT remap value→input (already expressed as onInput via D0.20).
@@ -70,13 +83,11 @@ export function toPlatformVNodeData(flat: Record<string | symbol, unknown>): Pla
       data[key] = value
       continue
     }
-    if (key.startsWith('on') && key.length > 2) {
-      const eventName = flatOnToVue2Event(key)
-      if (eventName) {
-        on[eventName] = value
-        hasOn = true
-        continue
-      }
+    if (isOn(key)) {
+      // onDone → done; onUpdate:x → update:x; onHook:created → hook:created; onInput → input
+      on[key[2]!.toLowerCase() + key.slice(3)] = value
+      hasOn = true
+      continue
     }
     attrs[key] = value
   }
@@ -84,17 +95,6 @@ export function toPlatformVNodeData(flat: Record<string | symbol, unknown>): Pla
   if (!hasOn) delete data.on
   if (Object.keys(attrs).length === 0) delete data.attrs
   return data
-}
-
-function flatOnToVue2Event(key: string): string | null {
-  if (key.startsWith('onUpdate:')) {
-    return `update:${key.slice('onUpdate:'.length)}`
-  }
-  if (key === 'onInput') return 'input'
-  if (/^on[A-Z]/.test(key)) {
-    return key[2]!.toLowerCase() + key.slice(3)
-  }
-  return null
 }
 
 /**
