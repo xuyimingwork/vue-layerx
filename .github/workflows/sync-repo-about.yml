@@ -1,0 +1,62 @@
+# Sync GitHub repo About (description) + Website (homepage).
+#
+# Sources:
+#   - description ← docs/shared/github-about.json
+#   - homepage    ← package.json#homepage
+#
+# Needs secret REPO_ADMIN_TOKEN: a fine-grained PAT with
+# Administration: Read and write (Metadata: Read is included by default).
+# Default GITHUB_TOKEN cannot edit repo About.
+name: Sync Repo About
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - docs/shared/github-about.json
+      - package.json
+      - .github/workflows/sync-repo-about.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Apply description and homepage
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::REPO_ADMIN_TOKEN is not set — skipped. Create a fine-grained PAT (Administration: Read and write) and add it as the REPO_ADMIN_TOKEN repository secret."
+            exit 0
+          fi
+
+          node <<'NODE'
+          const fs = require('node:fs')
+          const { spawnSync } = require('node:child_process')
+
+          const about = JSON.parse(fs.readFileSync('docs/shared/github-about.json', 'utf8'))
+          const { homepage } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          const description = about.description?.trim()
+          if (!description) throw new Error('docs/shared/github-about.json is missing description')
+          if (!homepage) throw new Error('package.json is missing homepage')
+          if (description.length > 350) {
+            throw new Error(`GitHub description max 350 chars, got ${description.length}`)
+          }
+
+          const repo = process.env.GITHUB_REPOSITORY
+          const result = spawnSync(
+            'gh',
+            ['repo', 'edit', repo, '--description', description, '--homepage', homepage],
+            { stdio: 'inherit', env: process.env },
+          )
+          if (result.status !== 0) process.exit(result.status ?? 1)
+          console.log(`Synced About for ${repo}`)
+          console.log(`  description: ${description}`)
+          console.log(`  homepage: ${homepage}`)
+          NODE
