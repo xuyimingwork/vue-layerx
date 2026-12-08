@@ -2,9 +2,20 @@ import type { CloseOn, LayerConfigFragment, LayerProps } from '@/types/config'
 import type { LayerBound } from '@/types/bound'
 import type { LayerClosePayload } from '@/types/confirm'
 import { DEFAULT_CONTAINER_MODEL, toModelUpdateProp } from '@/compat'
-import { type AnyFn, withFinally } from '@/shared/with-finally'
 
+type AnyFn = (...args: unknown[]) => unknown
 type CloseFn = (payload?: LayerClosePayload) => void
+
+/** Call user handler (if any), then always run `after` in `finally`. */
+function withFinally(fn: AnyFn | undefined, after: AnyFn): AnyFn {
+  return (...args: unknown[]) => {
+    try {
+      fn?.(...args)
+    } finally {
+      after(...args)
+    }
+  }
+}
 
 /** `onUpdate:x` → `update:x`; `onInput` → `input` (strip `on`, lower first letter). */
 function toEvent(flatProp: string): string {
