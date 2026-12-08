@@ -112,6 +112,68 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
       host.destroy()
     })
 
+    it('should update content props without remounting when open is called while visible', async () => {
+      let setupCount = 0
+      let dialog!: ReturnType<ReturnType<typeof createLayer>>
+
+      const Content = defineComponent({
+        name: 'RemountContent',
+        props: { message: String },
+        setup(props) {
+          setupCount++
+          return () => h('span', { class: 'msg' }, props.message as string)
+        },
+      })
+
+      const host = mountSetup(() => {
+        dialog = createLayer(Container)(Content)
+      })
+
+      dialog.open({ props: { message: 'first' } })
+      await flushPromises()
+      expect(setupCount).toBe(1)
+      expect(document.body.querySelector('.msg')?.textContent).toBe('first')
+
+      dialog.open({ props: { message: 'second' } })
+      await flushPromises()
+      expect(setupCount).toBe(1)
+      expect(document.body.querySelector('.msg')?.textContent).toBe('second')
+
+      host.destroy()
+    })
+
+    it('should remount content when open is called after close', async () => {
+      let setupCount = 0
+      let dialog!: ReturnType<ReturnType<typeof createLayer>>
+
+      const Content = defineComponent({
+        name: 'RemountContent',
+        props: { message: String },
+        setup(props) {
+          setupCount++
+          return () => h('span', { class: 'msg' }, props.message as string)
+        },
+      })
+
+      const host = mountSetup(() => {
+        dialog = createLayer(Container)(Content)
+      })
+
+      dialog.open({ props: { message: 'first' } })
+      await flushPromises()
+      expect(setupCount).toBe(1)
+
+      dialog.close()
+      await flushPromises()
+
+      dialog.open({ props: { message: 'second' } })
+      await flushPromises()
+      expect(setupCount).toBe(2)
+      expect(document.body.querySelector('.msg')?.textContent).toBe('second')
+
+      host.destroy()
+    })
+
     it('should mount when opened outside setup', async () => {
       const dialog = createLayer(Container)(makeContent())
       dialog.open({ props: { message: 'no-host' } })
