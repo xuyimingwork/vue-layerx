@@ -2,6 +2,9 @@
  * Sync docs/shared → README(.en).md + docs(/en)/guide/{examples,comparison,api}.md
  * + ApiRef JSON for VitePress.
  *
+ * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
+ * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
+ *
  * Usage:
  *   node scripts/sync-shared-docs.mjs
  *   node scripts/sync-shared-docs.mjs --check
@@ -20,8 +23,18 @@ if (!pkg.homepage) {
 }
 const DOCS_URL = pkg.homepage.replace(/\/+$/, '')
 
+const playgroundLinks = JSON.parse(
+  readFileSync(join(root, 'docs/shared/playground-links.json'), 'utf8'),
+)
+
 function resolveDocsUrl(content, target) {
   return content.replaceAll('{{docsUrl}}', target === 'external' ? DOCS_URL : '')
+}
+
+function resolvePlaygroundLinks(content) {
+  return content
+    .replaceAll('{{playground.elementPlus}}', playgroundLinks.elementPlus)
+    .replaceAll('{{playground.vuetify}}', playgroundLinks.vuetify)
 }
 
 function syncStandaloneDocsLinks(md, { includeHomeLink = false } = {}) {
@@ -298,7 +311,7 @@ for (const locale of LOCALES) {
   ensureReadmeMarkers(locale)
 
   const badgesTpl = readFileSync(join(root, 'docs/shared/readme-badges.md'), 'utf8')
-  const badges = `${generatedNotice(locale, 'docs/shared/readme-badges.md')}\n${resolveDocsUrl(badgesTpl, 'external').replaceAll('{{docsLabel}}', locale.docsLabel).trimEnd()}`
+  const badges = `${generatedNotice(locale, 'docs/shared/readme-badges.md')}\n${resolvePlaygroundLinks(resolveDocsUrl(badgesTpl, 'external')).replaceAll('{{docsLabel}}', locale.docsLabel).trimEnd()}`
 
   const shared = {}
   for (const key of Object.keys(locale.chapters)) {
