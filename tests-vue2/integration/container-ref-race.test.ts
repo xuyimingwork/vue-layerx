@@ -13,10 +13,10 @@ type MarkerExposed = { marker: 'A' | 'B' }
  * Swap container.component while visible. Vue 2 can mount B then unmount A →
  * late null would clear the live container ref (internal and user).
  *
- * Asserts correct behavior (`container` → B). `it.fails` until the ref is guarded.
+ * Asserts correct behavior (`container` → B). Stale ref(null) is gated by node life.
  */
 describe('container ref race (Vue 2.7)', () => {
-  it.fails(
+  it(
     'should keep dialog.container pointing at B after swap while visible',
     async () => {
       const ContainerA = makeMarkerContainer('A')
@@ -47,7 +47,7 @@ describe('container ref race (Vue 2.7)', () => {
     },
   )
 
-  it.fails(
+  it(
     'should keep user container props.ref pointing at B after swap while visible',
     async () => {
       const ContainerA = makeMarkerContainer('A')

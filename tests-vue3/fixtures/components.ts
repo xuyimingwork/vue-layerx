@@ -214,7 +214,7 @@ export const PersistentSlotContainer = defineComponent({
   name: 'PersistentSlotContainer',
   props: { modelValue: Boolean },
   emits: ['update:modelValue'],
-  setup(props, { slots }) {
+  setup(props, { slots, emit }) {
     return () =>
       h(
         'motion-dialog',
@@ -222,7 +222,18 @@ export const PersistentSlotContainer = defineComponent({
           'data-open': String(!!props.modelValue),
           style: { display: props.modelValue ? undefined : 'none' },
         },
-        [slots.default?.(), slots.footer?.()],
+        [
+          slots.default?.(),
+          slots.footer?.(),
+          h(
+            'button',
+            {
+              class: 'close-via-model',
+              onClick: () => emit('update:modelValue', false),
+            },
+            'close',
+          ),
+        ],
       )
   },
 })

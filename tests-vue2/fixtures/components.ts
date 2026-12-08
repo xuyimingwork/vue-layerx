@@ -216,12 +216,13 @@ export function makeContent() {
  * Always mounts default slot; only toggles visibility with display.
  * Keeps nested content alive across close→open so openId key remount can
  * hit Vue 2 mount-new-before-unmount-old with the shared content function ref.
+ * Includes close-via-model so container model close can be probed after remount.
  */
 export const PersistentSlotContainer = defineComponent({
   name: 'PersistentSlotContainer',
   model: { prop: 'value', event: 'input' },
   props: { value: Boolean },
-  setup(props, { slots }) {
+  setup(props, { slots, emit }) {
     return () =>
       h(
         'motion-dialog',
@@ -232,6 +233,14 @@ export const PersistentSlotContainer = defineComponent({
         [
           slots.default?.(undefined as never),
           slots.footer?.(undefined as never),
+          h(
+            'button',
+            {
+              class: 'close-via-model',
+              on: { click: () => emit('input', false) },
+            },
+            'close',
+          ),
         ],
       )
   },

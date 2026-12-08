@@ -9,8 +9,8 @@ import { PersistentSlotContainer } from '../fixtures/components'
  * bumps openId. Vue 2 mounts B before unmounting A.
  *
  * A's beforeUnmount still owns its vnode listeners; emitting there is correct
- * instance semantics (user onDone should run). closeOn's layer.close() is shared
- * across opens and must not tear down B — that part is `it.fails` until guarded.
+ * instance semantics (user onDone should run). closeOn's layer.close() is gated
+ * by content node life (claimed on content created / beforeMount).
  */
 function makeEmitOnUnmountContent(marker: 'A' | 'B') {
   return defineComponent({
@@ -29,7 +29,7 @@ function makeEmitOnUnmountContent(marker: 'A' | 'B') {
 }
 
 describe('content emit race (PersistentSlotContainer, Vue 2.7)', () => {
-  it.fails(
+  it(
     'should keep layer open when old content emits closeOn during keyed remount',
     async () => {
       const ContentA = makeEmitOnUnmountContent('A')

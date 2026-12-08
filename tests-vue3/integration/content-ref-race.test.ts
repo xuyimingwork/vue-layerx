@@ -54,4 +54,54 @@ describe('content ref race (PersistentSlotContainer)', () => {
     expect(document.body.querySelector('.content-a')).toBeFalsy()
     expect((dialog.content as MarkerExposed | null)?.marker).toBe('B')
   })
+
+  /**
+   * Content remount advances content life only. Container instance stays —
+   * its model close must still tear the layer down (split generations).
+   */
+  it('should still close via container model after keyed content remount', async () => {
+    const useLayer = createLayer(PersistentSlotContainer)
+    const ContentA = makeMarkerContent('A')
+    const ContentB = makeMarkerContent('B')
+    let dialog!: LayerInstance
+
+    const Host = defineComponent({
+      setup() {
+        dialog = useLayer()
+        onMounted(() => {
+          dialog.open({
+            component: ContentA,
+            props: { message: 'A' },
+          })
+        })
+        return () => h('motion-host')
+      },
+    })
+
+    mount(Host)
+    await flushPromises()
+    expect(dialog.visible).toBe(true)
+
+    dialog.close()
+    await flushPromises()
+    expect(dialog.visible).toBe(false)
+    expect(document.body.querySelector('motion-dialog')).toBeTruthy()
+
+    dialog.open({
+      component: ContentB,
+      props: { message: 'B' },
+    })
+    await flushPromises()
+
+    expect(dialog.visible).toBe(true)
+    expect(document.body.querySelector('.content-b')).toBeTruthy()
+    expect(document.body.querySelector('.content-a')).toBeFalsy()
+    expect((dialog.content as MarkerExposed | null)?.marker).toBe('B')
+
+    document.body.querySelector<HTMLButtonElement>('.close-via-model')?.click()
+    await flushPromises()
+
+    expect(dialog.visible).toBe(false)
+    expect(dialog.content).toBeNull()
+  })
 })
