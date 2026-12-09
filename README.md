@@ -159,7 +159,7 @@ const dialog = useDialog(UserForm)
 
 ```ts
 const dialog = useDialog(UserForm, {
-  // props 原样传给 UserForm
+  // props 原样传给 UserForm（也可写 onXxx 监听其 emit）
   props: { mode: 'edit' }
 })
 ```
@@ -201,7 +201,19 @@ dialog.close()
 
 关闭弹窗有三种方式：
 
-1. **手动关闭**：调用 `dialog.close()`
+1. **手动关闭**：调用 `dialog.close()`。也可在 `props` 里监听内容事件，按需关闭（分支更灵活时用这种）：
+
+```ts
+const dialog = useDialog(UserForm, {
+  props: {
+    onCancel: () => dialog.close(),
+    onOk: (valid) => {
+      if (valid) dialog.close()
+    },
+  },
+})
+```
+
 2. **卸载时自动关闭**：若 `useDialog` 在组件的 setup 内执行，组件卸载时创建的弹窗实例会自动关闭并卸载
 3. **配置关闭**：通过 `closeOn` 在内容组件的某些事件发生时关闭弹窗
 
@@ -235,7 +247,7 @@ useDialog(UserForm, {
 })
 ```
 
-监听函数（`onCancel`）报错不会影响弹窗关闭。若需要自行控制是否关闭，可不配置该事件的 `closeOn`，在监听函数内（`onCancel`）手动调用实例的 `close`。内容组件内的 `closeOn` 见 [内容组件配置](#内容组件配置)。
+监听函数（`onCancel`）报错不会影响弹窗关闭。内容组件内的 `closeOn` 见 [内容组件配置](#内容组件配置)。
 
 相关 API：[CloseOnRaw](#closeonraw)
 

@@ -49,7 +49,7 @@ You can likewise pass config to UserForm:
 
 ```ts
 const dialog = useDialog(UserForm, {
-  // props are passed to UserForm as-is
+  // props are passed to UserForm as-is (onXxx listeners work too)
   props: { mode: 'edit' }
 })
 ```
@@ -95,7 +95,19 @@ Related API: <ApiRef label="createLayer" slug="createlayer" /> · <ApiRef label=
 
 There are three ways to close a layer:
 
-1. **Manually**: call `dialog.close()`
+1. **Manually**: call `dialog.close()`. You can also listen for content events in `props` and close when you decide (use this when the branching is more involved):
+
+```ts
+const dialog = useDialog(UserForm, {
+  props: {
+    onCancel: () => dialog.close(),
+    onOk: (valid) => {
+      if (valid) dialog.close()
+    },
+  },
+})
+```
+
 2. **Automatically on unmount**: if `useDialog` runs inside a component's setup, the layer instance is automatically closed and unmounted when that component unmounts
 3. **Configured close**: use `closeOn` to close the layer when certain events fire on the content component
 
@@ -129,7 +141,7 @@ useDialog(UserForm, {
 })
 ```
 
-Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. If you need to control whether it closes, omit `closeOn` for that event and call the instance's `close` inside the listener (`onCancel`). For `closeOn` inside the content component, see [Content component config](#content-component-config).
+Errors thrown by the listener (`onCancel`) do not prevent the layer from closing. For `closeOn` inside the content component, see [Content component config](#content-component-config).
 
 Related API: <ApiRef label="CloseOnRaw" slug="closeonraw" />
 
