@@ -11,6 +11,7 @@
 
 <p align="center">
   📚 <a href="{{docsUrl}}/">{{docsLabel}}</a> ·
+  📝 <a href="https://github.com/xuyimingwork/vue-layerx/blob/main/CHANGELOG.md">Changelog</a> ·
   🎮 <a href="{{playground.elementPlus}}">Element Plus</a> ·
   🎮 <a href="{{playground.vuetify}}">Vuetify</a>
 </p>
