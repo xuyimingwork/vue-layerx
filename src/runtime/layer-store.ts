@@ -1,6 +1,7 @@
 import {
   computed,
   defineComponent,
+  markRaw,
   onUnmounted,
   reactive,
   shallowRef,
@@ -145,7 +146,10 @@ export function withLayerStore<
   Object.defineProperties(store, {
     [key]: {
       get() {
-        return source.value?.value ?? EMPTY
+        // markRaw: reading store[key] on reactive(store) runs get → this getter →
+        // then toReactive(plain fragment), which auto-unwraps nested Refs in props.
+        // (ADR 0003 — field-level Ref is not a live config API.)
+        return source.value?.value ? markRaw(source.value.value) : EMPTY
       },
       enumerable: true,
       configurable: true,

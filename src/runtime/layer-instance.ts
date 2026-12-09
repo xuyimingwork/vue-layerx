@@ -1,5 +1,6 @@
 import {
   computed,
+  markRaw,
   onUnmounted,
   reactive,
   shallowRef,
@@ -78,7 +79,9 @@ export function createLayerInstance({
   let confirming: Confirming | null = null
 
   const open = (config?: LayerConfigContent) => {
-    store.open = toFragmentFromContent(config)
+    // markRaw: open is a plain snapshot; without it, reactive(store) deep-proxies
+    // the fragment and nested Refs in props become accidental live bindings.
+    store.open = markRaw(toFragmentFromContent(config))
     state.visible = true
   }
 

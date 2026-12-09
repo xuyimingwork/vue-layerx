@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **配置 props 内嵌套 `Ref` 被误当成 live 绑定** — `reactive(store)` 对 fragment 深代理时会 unwrap props 里的 `Ref`，使 `open` / `use` / `create` / `define` 传入的字段级 `Ref` 意外变成响应式。现对 `store.open` 与 store keyed getter 返回值 `markRaw`，嵌套 `Ref` 原样透传、改 `.value` 不触发 props 更新（与 ADR 0003：字段级 Ref 不是 live 配置 API 一致）；Vue 2/3 集成测试覆盖。
+
 ## [1.2.9] - 2026-12-08
 
 ### Fixed

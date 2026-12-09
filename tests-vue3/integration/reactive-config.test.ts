@@ -1,10 +1,12 @@
 import {
   defineComponent,
   h,
+  isRef,
   nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
+  watch,
 } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
@@ -28,6 +30,50 @@ function queryAliveMsgs() {
 
 function queryParkedMsgs() {
   return Array.from(document.body.querySelectorAll('layer-content-parking .msg'))
+}
+
+/** Probe: records prop values; renders `got-ref` when `message` is a Ref. */
+function createNestedRefProbe() {
+  const seen: unknown[] = []
+  const Content = defineComponent({
+    name: 'NestedRefProbeContent',
+    props: { message: null },
+    setup(props) {
+      watch(
+        () => props.message,
+        (value) => {
+          seen.push(value)
+        },
+        { immediate: true },
+      )
+      return () =>
+        h(
+          'span',
+          { class: 'msg' },
+          isRef(props.message) ? 'got-ref' : String(props.message),
+        )
+    },
+  })
+  return { Content, seen }
+}
+
+/** Assert nested Ref is passed through as-is and changing `.value` does not re-push props. */
+async function expectNestedRefPassThrough(
+  seen: unknown[],
+  message: { value: string },
+) {
+  expect(document.body.querySelector('.msg')?.textContent).toBe('got-ref')
+  const refHits = seen.filter((value) => isRef(value))
+  expect(refHits.length).toBeGreaterThanOrEqual(1)
+  expect(refHits[refHits.length - 1]).toBe(message)
+
+  const before = seen.length
+  message.value = 'b'
+  await nextTick()
+  await flushPromises()
+  expect(document.body.querySelector('.msg')?.textContent).toBe('got-ref')
+  expect(seen.some((value) => value === 'b')).toBe(false)
+  expect(seen).toHaveLength(before)
 }
 
 describe('reactive layer config', () => {
@@ -56,6 +102,25 @@ describe('reactive layer config', () => {
       await nextTick()
       await flushPromises()
       expect(document.body.querySelector('.msg')?.textContent).toBe('b')
+    })
+
+    it('should pass nested Ref through as-is and not treat it as live use config', async () => {
+      const useLayer = createLayer(Container)
+      const message = ref('a')
+      const { Content, seen } = createNestedRefProbe()
+      let dialog!: LayerInstance
+
+      const Host = defineComponent({
+        setup() {
+          dialog = useLayer(Content, { props: { message } })
+          onMounted(() => dialog.open())
+          return () => h('motion-host')
+        },
+      })
+
+      mount(Host)
+      await flushPromises()
+      await expectNestedRefPassThrough(seen, message)
     })
   })
 
@@ -96,6 +161,46 @@ describe('reactive layer config', () => {
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('left-2')
       expect(setupCount).toBe(1)
     })
+
+    it('should pass nested Ref through as-is and not treat it as live define config', async () => {
+      const useLayer = createLayer(Container)
+      const message = ref('a')
+      const seen: unknown[] = []
+      let dialog!: LayerInstance
+
+      const Content = defineComponent({
+        name: 'DefineNestedRefContent',
+        props: { message: null },
+        setup(props) {
+          defineLayer({ content: { props: { message } } })
+          watch(
+            () => props.message,
+            (value) => {
+              seen.push(value)
+            },
+            { immediate: true },
+          )
+          return () =>
+            h(
+              'span',
+              { class: 'msg' },
+              isRef(props.message) ? 'got-ref' : String(props.message),
+            )
+        },
+      })
+
+      const Host = defineComponent({
+        setup() {
+          dialog = useLayer(Content)
+          onMounted(() => dialog.open())
+          return () => h('motion-host')
+        },
+      })
+
+      mount(Host)
+      await flushPromises()
+      await expectNestedRefPassThrough(seen, message)
+    })
   })
 
   describe('createLayer', () => {
@@ -122,6 +227,71 @@ describe('reactive layer config', () => {
       await nextTick()
       await flushPromises()
       expect(queryBodyDialog()?.getAttribute('data-width')).toBe('600px')
+    })
+
+    it('should pass nested Ref through as-is and not treat it as live create config', async () => {
+      const message = ref('a')
+      const { Content, seen } = createNestedRefProbe()
+      const useLayer = createLayer(Container, {
+        content: { props: { message } },
+      })
+      let dialog!: LayerInstance
+
+      const Host = defineComponent({
+        setup() {
+          dialog = useLayer(Content)
+          onMounted(() => dialog.open())
+          return () => h('motion-host')
+        },
+      })
+
+      mount(Host)
+      await flushPromises()
+      await expectNestedRefPassThrough(seen, message)
+    })
+  })
+
+  describe('open', () => {
+    it('should pass nested Ref through as-is and not treat it as live open config', async () => {
+      const useLayer = createLayer(Container)
+      const message = ref('a')
+      const { Content, seen } = createNestedRefProbe()
+      let dialog!: LayerInstance
+
+      const Host = defineComponent({
+        setup() {
+          dialog = useLayer(Content)
+          onMounted(() => dialog.open({ props: { message } }))
+          return () => h('motion-host')
+        },
+      })
+
+      mount(Host)
+      await flushPromises()
+      await expectNestedRefPassThrough(seen, message)
+    })
+
+    it('should keep open({ props: { message: message.value } }) as a snapshot', async () => {
+      const useLayer = createLayer(Container)
+      const message = ref('a')
+      let dialog!: LayerInstance
+
+      const Host = defineComponent({
+        setup() {
+          dialog = useLayer(makeContent())
+          onMounted(() => dialog.open({ props: { message: message.value } }))
+          return () => h('motion-host')
+        },
+      })
+
+      mount(Host)
+      await flushPromises()
+      expect(document.body.querySelector('.msg')?.textContent).toBe('a')
+
+      message.value = 'b'
+      await nextTick()
+      await flushPromises()
+      expect(document.body.querySelector('.msg')?.textContent).toBe('a')
     })
   })
 
