@@ -1,6 +1,6 @@
 # ADR 0015：`LayerInstance` 暴露只读 `confirming`，区分 confirm 会话与普通 open
 
-- **状态**：Proposed（待实现）
+- **状态**：Accepted（已实现）
 - **日期**：2026-12-03
 - **关联**：[ADR 0006](./0006-instance-state-as-getters.md)（实例状态用只读 getter；开闭只走 `open` / `close` / `confirm`）；[ADR 0011](./0011-dollar-open-content-props-sugar.md)（`$confirm` 糖）；实现位置 [`layer-instance.ts`](../../src/runtime/layer-instance.ts)
 

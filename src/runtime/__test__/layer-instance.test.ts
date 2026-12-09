@@ -126,6 +126,59 @@ describe('createLayerInstance', () => {
     })
   })
 
+  describe('confirming', () => {
+    it('should be false for ordinary open', async () => {
+      const instance = makeInstance()
+      expect(instance.confirming).toBe(false)
+      instance.open()
+      await flushPromises()
+      expect(instance.visible).toBe(true)
+      expect(instance.confirming).toBe(false)
+      instance.unmount()
+    })
+
+    it('should be true while confirm is pending and false after resolve', async () => {
+      const instance = makeInstance()
+      const promise = instance.confirm()
+      expect(instance.confirming).toBe(true)
+      await flushPromises()
+      expect(instance.confirming).toBe(true)
+
+      instance.close({ confirmed: true })
+      await promise
+      expect(instance.confirming).toBe(false)
+      expect(instance.visible).toBe(false)
+      instance.unmount()
+    })
+
+    it('should be false after reject via close', async () => {
+      const instance = makeInstance()
+      const promise = instance.confirm()
+      expect(instance.confirming).toBe(true)
+
+      const assertion = expect(promise).rejects.toMatchObject({ code: 'close' })
+      instance.close()
+      await assertion
+      expect(instance.confirming).toBe(false)
+      instance.unmount()
+    })
+
+    it('should be false after unmount while confirming', async () => {
+      const instance = makeInstance()
+      const promise = instance.confirm()
+      expect(instance.confirming).toBe(true)
+
+      const assertion = expect(promise).rejects.toMatchObject({
+        code: 'close',
+        result: { source: 'unmount' },
+      })
+      instance.unmount()
+      await assertion
+      expect(instance.confirming).toBe(false)
+      expect(instance.visible).toBe(false)
+    })
+  })
+
   describe('confirm', () => {
     it('should resolve when closeOn confirmed content emit fires', async () => {
       const instance = makeInstance({

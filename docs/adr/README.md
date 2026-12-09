@@ -18,4 +18,4 @@
 | [0012](./0012-typed-content-container-props.md) | Content / Container props 类型推导 | Accepted（已实现） |
 | [0013](./0013-close-on-confirmed-sugar.md) | `closeOn` 对象形糖：`{ confirmed: true }` ≡ always；`{}` 非法；inherit 等反馈 | Deferred（暂不实现） |
 | [0014](./0014-plugin-system-global-control.md) | 插件体系与显式挂载的全局管控（`createLayerManager`） | Proposed（待讨论） |
-| [0015](./0015-confirming-getter.md) | `LayerInstance` 暴露只读 `confirming`，区分 confirm 会话与普通 open | Proposed（待实现） |
+| [0015](./0015-confirming-getter.md) | `LayerInstance` 暴露只读 `confirming`，区分 confirm 会话与普通 open | Accepted（已实现） |

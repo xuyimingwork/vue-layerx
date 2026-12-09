@@ -724,6 +724,8 @@ interface LayerInstance {
   close(options?: LayerCloseOptions): void
   clone(config?: LayerConfigContent): LayerInstance
   readonly visible: boolean
+  /** `true` while a confirm / $confirm session is pending; ordinary open is `false`. */
+  readonly confirming: boolean
   readonly content: ComponentPublicInstance | null
   readonly container: ComponentPublicInstance | null
   bindHost(): void
@@ -734,7 +736,7 @@ interface LayerInstance {
 
 `confirm()` 打开一层并返回 Promise：关层时若 `closeOn.confirmed === true`（或 `close({ confirmed: true })`）则 **resolve** `LayerConfirmResult`，否则 **reject** `LayerConfirmError`（`code: 'close'`，`result` 与 resolve 同形）。再入 `confirm` / 在已 `open` 时调 `confirm` → `code: 'busy'`。confirming 期间公开 `open` / `$open` 忽略并 warn。`result.source` 为 `content` | `container` | `instance` | `unmount`；事件驱动时带 `event` / `args` / `data`（`data === args[0]`）。
 
-`visible` / `content` / `container`：只读 **getter**（非 `ComputedRef`）。内部 `shallowRef` + `store.refs` 桶 `props.ref`；对外 `get content() { return visible ? target : null }`（`container` 同理）。属性访问即可追踪依赖；`watch` 用 `watch(() => dialog.visible)`。`close()` 后立即可见为 `null`。不提供 setter——开闭只走 `open` / `$open` / `close` / `confirm` / `$confirm`。
+`visible` / `confirming` / `content` / `container`：只读 **getter**（非 `ComputedRef`）。内部 `shallowRef` + `store.refs` 桶 `props.ref`；对外 `get content() { return visible ? target : null }`（`container` 同理）；`confirming` 为 `state.visible && confirming !== null`（见 [ADR 0015](docs/adr/0015-confirming-getter.md)）。属性访问即可追踪依赖；`watch` 用 `watch(() => dialog.visible)`。`close()` 后立即可见为 `null`。不提供 setter——开闭只走 `open` / `$open` / `close` / `confirm` / `$confirm`。
 
 ### `clone(config?)`
 

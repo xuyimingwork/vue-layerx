@@ -41,7 +41,7 @@
   },
   "layerinstance-properties": {
     "title": "LayerInstance properties",
-    "markdown": "| Property | Description | Type |\n| --- | --- | --- |\n| `visible` | Whether the layer is open; read-only | `boolean` |\n| `content` | The content component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n| `container` | The container component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n\n> All properties above are reactive getters (not `Ref`s). Use them directly in templates or `computed`, or `watch` them via a getter: `watch(() => dialog.visible, (visible) => ...)`"
+    "markdown": "| Property | Description | Type |\n| --- | --- | --- |\n| `visible` | Whether the layer is open; read-only | `boolean` |\n| `confirming` | Whether a `confirm` / `$confirm` session is pending; read-only. When `true`, `open` / `$open` are ignored and `confirm` / `$confirm` reject with `busy` | `boolean` |\n| `content` | The content component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n| `container` | The container component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \\| null` |\n\n> All properties above are reactive getters (not `Ref`s). Use them directly in templates or `computed`, or `watch` them via a getter: `watch(() => dialog.visible, (visible) => ...)`"
   },
   "layerinstance-methods": {
     "title": "LayerInstance methods",

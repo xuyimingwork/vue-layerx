@@ -80,6 +80,13 @@ export interface LayerInstance<
   ) => LayerInstance<ContentProps, ContainerProps>
   /** Read-only getter; track via `dialog.visible` / `watch(() => dialog.visible)`. */
   readonly visible: boolean
+  /**
+   * Read-only getter: `true` while a `confirm` / `$confirm` session is pending.
+   * Ordinary `open` leaves this `false`. When `true`, `open` / `$open` are ignored
+   * and further `confirm` / `$confirm` reject with `busy`.
+   * Track via `dialog.confirming` / `watch(() => dialog.confirming)`.
+   */
+  readonly confirming: boolean
   /** Read-only getter; open → content component instance, closed → `null`. Not a Vue Ref. */
   readonly content: ComponentPublicInstance | null
   /** Read-only getter; open → container component instance, closed → `null`. Not a Vue Ref. */

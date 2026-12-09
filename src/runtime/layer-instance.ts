@@ -188,6 +188,10 @@ export function createLayerInstance({
     get visible() {
       return state.visible
     },
+    get confirming() {
+      // state.visible tracks reactivity; confirming alone is a plain local.
+      return state.visible && confirming !== null
+    },
   }
 
   bindHost({ silent: true })

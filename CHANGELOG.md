@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`LayerInstance.confirming`** — 只读 getter：`confirm` / `$confirm` 会话进行中为 `true`，普通 `open` 为 `false`；可用于模板 / `computed` / `watch(() => dialog.confirming)`（ADR 0015）。为 `true` 时 `open` / `$open` 仍会被忽略，`confirm` / `$confirm` 仍 reject `busy`。
+
+### Notes
+
+- 无公开 API breaking（纯新增只读属性）
+
 ## [1.2.10] - 2026-12-09
 
 ### Fixed

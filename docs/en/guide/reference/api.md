@@ -74,6 +74,7 @@ The layer instance returned by `useLayer` / `clone`.
 | Property | Description | Type |
 | --- | --- | --- |
 | `visible` | Whether the layer is open; read-only | `boolean` |
+| `confirming` | Whether a `confirm` / `$confirm` session is pending; read-only. When `true`, `open` / `$open` are ignored and `confirm` / `$confirm` reject with `busy` | `boolean` |
 | `content` | The content component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \| null` |
 | `container` | The container component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \| null` |
 

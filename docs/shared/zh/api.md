@@ -73,6 +73,7 @@ function defineLayer(config?): LayerDefine
 | 属性名 | 说明 | 类型 |
 | --- | --- | --- |
 | `visible` | 弹窗是否打开，只读 | `boolean` |
+| `confirming` | 是否处于 `confirm` / `$confirm` 会话中，只读；为 `true` 时 `open` / `$open` 会被忽略，`confirm` / `$confirm` 会 reject `busy` | `boolean` |
 | `content` | 打开时为内容组件实例，否则为 `null`，只读 | `ComponentPublicInstance \| null` |
 | `container` | 打开时为容器组件实例，否则为 `null`，只读 | `ComponentPublicInstance \| null` |
 
