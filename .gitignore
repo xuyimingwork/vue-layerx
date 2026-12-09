@@ -4,6 +4,8 @@ coverage
 .pnpm-store
 docs/.vitepress/cache
 docs/.vitepress/dist
+docs/changelog.md
+docs/en/changelog.md
 docs/data/test-stats.json
 reports/
 smoke/node_modules

@@ -12,8 +12,7 @@ const demosVue2Link = process.env.DOCS_BASE
   ? '/demos/vue2/'
   : 'http://localhost:5174'
 
-const baseNav = [
-  { text: '文档', link: '/guide/start/getting-started' },
+const sharedNav = [
   {
     text: 'Demos',
     items: [
@@ -46,8 +45,17 @@ export default defineConfig({
       description: 'Summon dialogs imperatively, like routing',
       themeConfig: {
         nav: [
-          { text: 'Docs', link: '/en/guide/start/getting-started' },
-          ...baseNav.slice(1),
+          {
+            text: 'Docs',
+            items: [
+              { text: 'Getting Started', link: '/en/guide/start/getting-started' },
+              { text: 'Usage', link: '/en/guide/basics/usage' },
+              { text: 'Cookbook', link: '/en/guide/cookbook/action-dual-host' },
+              { text: 'API', link: '/en/guide/reference/api' },
+              { text: 'Changelog', link: '/en/changelog' },
+            ],
+          },
+          ...sharedNav,
         ],
         sidebar: {
           '/en/guide/': [
@@ -100,7 +108,19 @@ export default defineConfig({
   // /demos/* 由 site:build 在 docs 构建后拷入，VitePress 源树里不存在对应页面
   ignoreDeadLinks: [/DESIGN$/, /TESTING$/, /README$/, /^\/demos\//],
   themeConfig: {
-    nav: baseNav,
+    nav: [
+      {
+        text: '文档',
+        items: [
+          { text: '快速开始', link: '/guide/start/getting-started' },
+          { text: '基础用法', link: '/guide/basics/usage' },
+          { text: '实践示例', link: '/guide/cookbook/action-dual-host' },
+          { text: '接口参考', link: '/guide/reference/api' },
+          { text: '更新日志', link: '/changelog' },
+        ],
+      },
+      ...sharedNav,
+    ],
     sidebar: {
       '/guide/': [
         {

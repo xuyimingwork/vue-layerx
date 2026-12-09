@@ -1,6 +1,7 @@
 /**
  * Sync docs/shared → README(.en).md + docs(/en)/guide/{examples,comparison,api}.md
  * + ApiRef JSON for VitePress.
+ * Also writes gitignored docs(/en)/changelog.md from CHANGELOG.md (docs build only; skipped in --check).
  *
  * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
  * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
@@ -376,6 +377,19 @@ for (const file of ['CONTRIBUTING.md', 'CONTRIBUTING.en.md']) {
   if (writeIfChanged(path, next)) {
     stale = true
     if (!check) console.log(`${file}: synced`)
+  }
+}
+
+// Changelog pages are docs-build artifacts (gitignored); always write, never part of --check.
+if (!check) {
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').trimEnd()
+  for (const locale of LOCALES) {
+    const out =
+      locale.id === 'zh' ? 'docs/changelog.md' : 'docs/en/changelog.md'
+    const page = `${generatedNotice(locale, 'CHANGELOG.md')}\n${changelog}`
+    if (writeIfChanged(join(root, out), page)) {
+      console.log(`${out}: synced`)
+    }
   }
 }
 
