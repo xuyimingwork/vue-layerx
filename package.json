@@ -1,6 +1,6 @@
 {
   "name": "vue-layerx",
-  "version": "1.2.9",
+  "version": "1.2.10",
   "description": "Imperative Vue dialogs: open like routing, write content as regular components.",
   "type": "module",
   "sideEffects": false,

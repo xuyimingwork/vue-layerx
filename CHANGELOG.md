@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.10] - 2026-12-09
+
 ### Fixed
 
 - **配置 props 内嵌套 `Ref` 被误当成 live 绑定** — `reactive(store)` 对 fragment 深代理时会 unwrap props 里的 `Ref`，使 `open` / `use` / `create` / `define` 传入的字段级 `Ref` 意外变成响应式。现对 `store.open` 与 store keyed getter 返回值 `markRaw`，嵌套 `Ref` 原样透传、改 `.value` 不触发 props 更新（与 ADR 0003：字段级 Ref 不是 live 配置 API 一致）；Vue 2/3 集成测试覆盖。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.2.10` or `vue-layerx@latest`
+- 无公开 API breaking
 
 ## [1.2.9] - 2026-12-08
 
@@ -406,7 +413,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.9...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.10...HEAD
+[1.2.10]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.9...v1.2.10
 [1.2.9]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...v1.2.9
 [1.2.8]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.7...v1.2.8
 [1.2.7]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.6...v1.2.7
