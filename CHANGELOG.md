@@ -208,7 +208,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Vue 2.7 同包适配**（[ADR 0008](./docs/adr/0008-vue-2-7-adaptation.md)）：`compat/vue2` + `compat/vue3`；公开 API 同名全做
 - **`tests-vue2`**：独立 workspace 包，dist 门禁 + 关键路径；coverage 可走 src-alias 与 unit/vue3 合并
-- 文档：[Vue 2.7 兼容说明](./docs/guide/vue2.md)；首页 / README 标注双端同包
+- 文档：[Vue 2.7 兼容说明](./docs/guide/start/vue2.md)；首页 / README 标注双端同包
 - **`demos-vue3` / `demos-vue2`**：可运行示例（含源码展开）；站点路径 `/demos/vue3/`、`/demos/vue2/`
 
 ### Changed
@@ -262,7 +262,7 @@ First **stable 1.0**. 公开 API 以当前定稿为准（含 `LayerInstance.visi
 
 ### Added
 
-- **`LayerTemplate` 动态注册** — 挂载注册 / 卸载注销；`to` / `name` / `container` 变化时 dispose 旧键并按新目标重新 `template()`（与卸掉再挂等价；非主推用法）。见 [指南](./docs/guide/layer-template.md) / [API](./docs/api/layer-template.md)
+- **`LayerTemplate` 动态注册** — 挂载注册 / 卸载注销；`to` / `name` / `container` 变化时 dispose 旧键并按新目标重新 `template()`（与卸掉再挂等价；非主推用法）。见 [指南](./docs/guide/basics/usage.md) / [API](./docs/guide/reference/api.md#layertemplate)
 
 ### Fixed
 
@@ -331,7 +331,7 @@ First **stable 1.0**. 公开 API 以当前定稿为准（含 `LayerInstance.visi
 - **`closeOn.confirmed`** — bind now reads it (no longer reserved); array sugar still defaults `confirmed: false` (reject path for `confirm()`).
 - Close path: bind → `emit('update:visible', false, payload)` → layer-app forwards instance internal `close` (single place for `visible=false` + confirm settle).
 - **`closeOn`** — Canonical is `Record<event, { when, confirmed }>`; Raw supports array / Record sugar (`true` / `false` / `when`); cross-tier **per-event patch** (not whole-table replace); `when: 'none'` / `false` removes that event; `when` functions close only when `=== true`
-- **Config domain types (Raw / Canonical / Bound)** — split into `types/config-raw.ts`, `types/config.ts`, `types/bound.ts`; see [docs/config-naming.md](./docs/config-naming.md)
+- **Config domain types (Raw / Canonical / Bound)** — split into `types/config-raw.ts`, `types/config.ts`, `types/bound.ts`; see [深入配置体系](./docs/guide/extra/layer-config-system.md)
 - **`CloseOnConfig` → `CloseOnRaw` / `CloseOn`**; **`LayerNormalized` / `LayerNodeNormalized` → `LayerBound` / `LayerBoundNode`**
 - **`LayerPropsRaw`** accepts `props.ref` as `Ref` or callback; Canonical `LayerProps.ref` is callback-only after `toFragment*` / `normalizeNode*`
 - **`normalizeNode*`** copies Raw → Canonical (no in-place mutation of user config)

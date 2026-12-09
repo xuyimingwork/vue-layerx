@@ -23,6 +23,10 @@ if (!pkg.homepage) {
   throw new Error('package.json is missing "homepage"')
 }
 const DOCS_URL = pkg.homepage.replace(/\/+$/, '')
+const REPO_BLOB_URL = String(pkg.repository?.url || '')
+  .replace(/^git\+/, '')
+  .replace(/\.git$/, '')
+  .concat('/blob/main')
 
 const playgroundLinks = JSON.parse(
   readFileSync(join(root, 'docs/shared/playground-links.json'), 'utf8'),
@@ -44,6 +48,32 @@ function syncStandaloneDocsLinks(md, { includeHomeLink = false } = {}) {
     out = out.replace(/\[(文档|docs)\]\(https?:\/\/[^)]+\)/g, `[$1](${DOCS_URL}/)`)
   }
   return out
+}
+
+/**
+ * CHANGELOG.md links are repo-root relative (GitHub). Rewrite them for VitePress
+ * pages under docs(/en)/changelog.md so internal targets resolve on the site.
+ */
+function rewriteChangelogLinks(md, locale) {
+  const guidePrefix = locale.id === 'en' ? '/en/guide' : '/guide'
+  return md.replace(/\]\((\.\/[^)]+)\)/g, (match, href) => {
+    const hashIdx = href.indexOf('#')
+    let path = hashIdx === -1 ? href : href.slice(0, hashIdx)
+    const hash = hashIdx === -1 ? '' : href.slice(hashIdx)
+    if (path.endsWith('.md')) path = path.slice(0, -3)
+    const rel = path.slice(2) // strip ./
+
+    if (rel.startsWith('docs/')) {
+      let sitePath = `/${rel.slice('docs/'.length)}`
+      if (sitePath.startsWith('/guide/')) {
+        sitePath = `${guidePrefix}${sitePath.slice('/guide'.length)}`
+      }
+      return `](${sitePath}${hash})`
+    }
+
+    // Repo-root files (CONTRIBUTING, etc.) are not VitePress pages.
+    return `](${REPO_BLOB_URL}/${rel}.md${hash})`
+  })
 }
 
 const LOCALES = [
@@ -386,7 +416,8 @@ if (!check) {
   for (const locale of LOCALES) {
     const out =
       locale.id === 'zh' ? 'docs/changelog.md' : 'docs/en/changelog.md'
-    const page = `${generatedNotice(locale, 'CHANGELOG.md')}\n${changelog}`
+    const rewritten = rewriteChangelogLinks(changelog, locale)
+    const page = `${generatedNotice(locale, 'CHANGELOG.md')}\n${rewritten}`
     if (writeIfChanged(join(root, out), page)) {
       console.log(`${out}: synced`)
     }
