@@ -61,8 +61,7 @@ dialog.$open()
 
 ### 工程特性
 
-- 兼容 Vue 2.7 & Vue 3.3+
-- [支持 Vue 3.6 Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)
+- 支持 Vue 3.3+（含 [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)）& [2.7](https://xuyimingwork.github.io/vue-layerx/guide/start/vue2)
 - 支持服务端渲染（SSR）
 - 支持 Vue DevTools 查看
 - 零第三方依赖

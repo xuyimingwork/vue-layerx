@@ -61,8 +61,7 @@ dialog.$open()
 
 ### Engineering
 
-- Compatible with Vue 2.7 & Vue 3.3+
-- [Vue 3.6 Vapor support](https://github.com/xuyimingwork/vue-layerx/issues/2)
+- Supports Vue 3.3+ (including [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)) & [2.7](https://xuyimingwork.github.io/vue-layerx/en/guide/start/vue2)
 - Server-side rendering (SSR) support
 - Inspectable in Vue DevTools
 - Zero third-party dependencies
