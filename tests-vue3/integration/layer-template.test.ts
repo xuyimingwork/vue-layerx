@@ -1,4 +1,4 @@
-import { defineComponent, h, onMounted, ref, renderSlot, vShow, withDirectives } from 'vue'
+import { defineComponent, h, onMounted, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -9,52 +9,16 @@ import {
   type LayerInstance,
 } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-import { Container, makeContent } from '../fixtures/components'
-
-/**
- * Stays mounted across close. `v-show` hides it so footer instances can survive
- * a reopen unless the delivered slot is keyed. `renderSlot` is the runtime
- * outlet `<slot name="footer" />` compiles to.
- */
-const PersistentDialog = defineComponent({
-  name: 'PersistentDialog',
-  props: { modelValue: Boolean },
-  setup(props, { slots }) {
-    return () =>
-      withDirectives(
-        h('motion-dialog', null, {
-          default: () => [
-            h('div', { class: 'dialog-body' }, renderSlot(slots, 'default')),
-            h('div', { class: 'dialog-footer' }, renderSlot(slots, 'footer')),
-          ],
-        }),
-        [[vShow, props.modelValue]],
-      )
-  },
-})
-
-const MultiSlotContainer = defineComponent({
-  name: 'MultiSlotContainer',
-  props: { modelValue: Boolean },
-  emits: ['update:modelValue'],
-  setup(props, { slots }) {
-    return () =>
-      props.modelValue
-        ? h('motion-dialog', {}, [
-            slots.default?.(),
-            slots.header?.(),
-            slots.footer?.(),
-          ])
-        : null
-  },
-})
+import { Container, DefineLayerFooterContent } from '../fixtures/components'
+import CloseKeepsFooterDialog from './components/close-keeps-footer-dialog.vue'
+import HeaderDefaultFooterDialog from './components/header-default-footer-dialog.vue'
 
 describe('LayerTemplate', () => {
   describe('to defineLayer', () => {
     describe('in layer context', () => {
       it('should render into container slot by name when layer is open', async () => {
         const useLayer = createLayer(Container)
-        const Content = makeContent(true)
+        const Content = DefineLayerFooterContent
         let dialog!: LayerInstance
 
         const Host = defineComponent({
@@ -74,7 +38,7 @@ describe('LayerTemplate', () => {
 
       it('should keep defineLayer container slot after close then reopen', async () => {
         const useLayer = createLayer(Container)
-        const Content = makeContent(true)
+        const Content = DefineLayerFooterContent
         let dialog!: LayerInstance
 
         const Host = defineComponent({
@@ -105,7 +69,7 @@ describe('LayerTemplate', () => {
 
       it('should drop defineLayer container slot when open swaps content while visible', async () => {
         const useLayer = createLayer(Container)
-        const ContentWithFooter = makeContent(true)
+        const ContentWithFooter = DefineLayerFooterContent
         const ContentWithoutFooter = defineComponent({
           name: 'ContentWithoutFooter',
           props: { message: String },
@@ -251,7 +215,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should render multiple container slots by name when layer is open', async () => {
-        const useLayer = createLayer(MultiSlotContainer)
+        const useLayer = createLayer(HeaderDefaultFooterDialog)
         let dialog!: LayerInstance
 
         const Content = defineComponent({
@@ -399,7 +363,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should remount defineLayer footer when the layer closes and opens again', async () => {
-        const useLayer = createLayer(PersistentDialog)
+        const useLayer = createLayer(CloseKeepsFooterDialog)
         let footerSetups = 0
         const FooterWidget = defineComponent({
           name: 'FooterWidget',
@@ -451,7 +415,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should keep defineLayer footer mounted when open is called while visible', async () => {
-        const useLayer = createLayer(PersistentDialog)
+        const useLayer = createLayer(CloseKeepsFooterDialog)
         let footerSetups = 0
         const FooterWidget = defineComponent({
           name: 'FooterWidget',
@@ -493,7 +457,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should remount defineLayer slots footer when the layer closes and opens again', async () => {
-        const useLayer = createLayer(PersistentDialog)
+        const useLayer = createLayer(CloseKeepsFooterDialog)
         let footerSetups = 0
         const FooterWidget = defineComponent({
           name: 'DefineSlotFooterWidget',
@@ -544,7 +508,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should keep defineLayer slots footer mounted when open is called while visible', async () => {
-        const useLayer = createLayer(PersistentDialog)
+        const useLayer = createLayer(CloseKeepsFooterDialog)
         let footerSetups = 0
         const FooterWidget = defineComponent({
           name: 'DefineSlotFooterWidget',
@@ -585,7 +549,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should keep caller container footer mounted when the layer closes and opens again', async () => {
-        const useLayer = createLayer(PersistentDialog)
+        const useLayer = createLayer(CloseKeepsFooterDialog)
         let footerSetups = 0
         const FooterWidget = defineComponent({
           name: 'CallerFooterWidget',
@@ -1152,7 +1116,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should rebind when name prop changes', async () => {
-        const useLayer = createLayer(MultiSlotContainer)
+        const useLayer = createLayer(HeaderDefaultFooterDialog)
         const slotName = ref('footer')
 
         const Content = defineComponent({
@@ -1193,7 +1157,7 @@ describe('LayerTemplate', () => {
         const dialogEl = document.body.querySelector('motion-dialog')
         const slots = dialogEl?.querySelectorAll('.caller-slot') ?? []
         expect(slots).toHaveLength(1)
-        // header is rendered before footer in MultiSlotContainer (default, header, footer)
+        // header is rendered before footer in HeaderDefaultFooterDialog (default, header, footer)
         expect(dialogEl?.children[1]?.classList.contains('caller-slot')).toBe(true)
       })
 
@@ -1295,7 +1259,7 @@ describe('LayerTemplate', () => {
       })
 
       it('should keep to defineLayer template when caller targets a different slot name', async () => {
-        const useLayer = createLayer(MultiSlotContainer)
+        const useLayer = createLayer(HeaderDefaultFooterDialog)
 
         const Content = defineComponent({
           name: 'ContentWithCreatorFooter',

@@ -5,7 +5,7 @@ import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 import {
   Container,
-  makeContent,
+  Content,
   queryAllBodyDialogs,
   queryBodyDialog,
 } from '../fixtures/components'
@@ -52,7 +52,7 @@ describe('LayerInstance.clone', () => {
 
       const Host = defineComponent({
         setup() {
-          base = useLayer(makeContent(), { container: { model: 'open' } })
+          base = useLayer(Content, { container: { model: 'open' } })
           cloned = base.clone()
           return () => h('motion-host')
         },
@@ -104,7 +104,6 @@ describe('LayerInstance.clone', () => {
   describe('parallel instances', () => {
     it('should allow parallel open with independent DOM and visible state', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -133,7 +132,6 @@ describe('LayerInstance.clone', () => {
 
     it('should remove only its own dialog when clone close is called while both are open', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -163,7 +161,6 @@ describe('LayerInstance.clone', () => {
 
     it('should not tear down sibling DOM when clone close is called without show', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -195,7 +192,6 @@ describe('LayerInstance.clone', () => {
       const useLayer = createLayer(Container, {
         props: { title: 'Factory' },
       })
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -227,7 +223,6 @@ describe('LayerInstance.clone', () => {
   describe('cleanup', () => {
     it('should dispose base and cloned mount containers when host unmounts', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -255,7 +250,6 @@ describe('LayerInstance.clone', () => {
 
     it('should dispose nested clone chain mount containers when host unmounts', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let base!: LayerInstance
       let mid!: LayerInstance
       let leaf!: LayerInstance
@@ -371,7 +365,6 @@ describe('LayerInstance.clone', () => {
     it('should not inherit parent use props.ref on clone', async () => {
       const useLayer = createLayer(Container)
       const parentRef = shallowRef<unknown>(null)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 
@@ -397,7 +390,6 @@ describe('LayerInstance.clone', () => {
       const useLayer = createLayer(Container)
       const parentRef = ref<unknown>(null)
       const childRef = ref<unknown>(null)
-      const Content = makeContent()
       let base!: LayerInstance
       let cloned!: LayerInstance
 

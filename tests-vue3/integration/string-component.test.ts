@@ -10,64 +10,24 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-
-const NamedShell = defineComponent({
-  name: 'NamedShell',
-  props: { modelValue: Boolean, title: String },
-  emits: ['update:modelValue'],
-  setup(props, { slots }) {
-    return () =>
-      props.modelValue
-        ? h(
-            'motion-dialog',
-            { class: 'named-shell', 'data-title': props.title },
-            slots.default?.(),
-          )
-        : null
-  },
-})
-
-const NamedContent = defineComponent({
-  name: 'NamedContent',
-  props: { message: String },
-  setup(props) {
-    return () => h('span', { class: 'named-content' }, props.message)
-  },
-})
-
-const LocalShell = defineComponent({
-  name: 'LocalShell',
-  props: { modelValue: Boolean },
-  emits: ['update:modelValue'],
-  setup(props, { slots }) {
-    return () =>
-      props.modelValue
-        ? h('motion-dialog', { class: 'local-shell' }, slots.default?.())
-        : null
-  },
-})
-
-const LocalContent = defineComponent({
-  name: 'LocalContent',
-  props: { message: String },
-  setup(props) {
-    return () => h('span', { class: 'local-content' }, props.message)
-  },
-})
+import LocalContent from './components/local-content.vue'
+import LocalDialog from './components/local-dialog.vue'
+import NamedContent from './components/named-content.vue'
+import NamedDialog from './components/named-dialog.vue'
 
 describe('string component names (Vue 3)', () => {
   it('should render globally registered container and content opened by string name', async () => {
     let dialog!: LayerInstance
     const Host = defineComponent({
       setup() {
-        dialog = createLayer('named-shell' as never)('namedContent' as never)
+        dialog = createLayer('named-dialog' as never)('namedContent' as never)
         return () => h('motion-host')
       },
     })
 
     const wrapper = mount(Host, {
       global: {
-        components: { NamedShell, NamedContent },
+        components: { NamedDialog, NamedContent },
       },
     })
     dialog.open({
@@ -76,7 +36,7 @@ describe('string component names (Vue 3)', () => {
     })
     await flushPromises()
 
-    const shell = document.querySelector('.named-shell')
+    const shell = document.querySelector('.named-dialog')
     expect(shell?.getAttribute('data-title')).toBe('FromString')
     expect(shell?.querySelector('.named-content')?.textContent).toBe('hi')
     wrapper.unmount()
@@ -87,15 +47,15 @@ describe('string component names (Vue 3)', () => {
     let pageComponents: Record<string, Component> | undefined
 
     const Page = defineComponent({
-      components: { LocalShell, LocalContent },
+      components: { LocalDialog, LocalContent },
       setup() {
         pageComponents = (
           getCurrentInstance()?.type as { components?: Record<string, Component> }
         ).components
-        dialog = createLayer('local-shell' as never)('localContent' as never)
+        dialog = createLayer('local-dialog' as never)('localContent' as never)
         return () =>
           h('div', { class: 'page' }, [
-            h(LocalShell, { modelValue: true }, {
+            h(LocalDialog, { modelValue: true }, {
               default: () => h('span', { class: 'page-marker' }, 'on-page'),
             }),
           ])
@@ -106,8 +66,8 @@ describe('string component names (Vue 3)', () => {
     dialog.open({ props: { message: 'hi' } })
     await flushPromises()
 
-    const shells = Array.from(document.querySelectorAll('.local-shell'))
-    expect(pageComponents?.LocalShell).toBe(LocalShell)
+    const shells = Array.from(document.querySelectorAll('.local-dialog'))
+    expect(pageComponents?.LocalDialog).toBe(LocalDialog)
     expect(pageComponents?.LocalContent).toBe(LocalContent)
     expect(shells).toHaveLength(2)
     expect(shells.some((el) => el.querySelector('.page-marker')?.textContent === 'on-page')).toBe(
@@ -116,7 +76,7 @@ describe('string component names (Vue 3)', () => {
     expect(shells.some((el) => el.querySelector('.local-content')?.textContent === 'hi')).toBe(
       true,
     )
-    expect(document.querySelector('localshell')).toBeNull()
+    expect(document.querySelector('localdialog')).toBeNull()
     wrapper.unmount()
   })
 

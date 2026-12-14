@@ -17,6 +17,7 @@
     }
   },
   "include": [
+    "shims-vue.d.ts",
     "integration/**/*.ts",
     "helpers/**/*.ts",
     "fixtures/**/*.ts",

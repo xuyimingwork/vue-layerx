@@ -1,15 +1,22 @@
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue2'
 import { defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const vue2 = path.resolve(root, 'tests-vue2/node_modules/vue/dist/vue.runtime.esm.js')
+// Root `vue` is 3.x. plugin-vue2 would otherwise compile SFCs with that compiler-sfc.
+const vue2Compiler = createRequire(path.resolve(root, 'tests-vue2/package.json'))(
+  'vue/compiler-sfc',
+)
 
 /**
  * Coverage-only: tests-vue2 cases with vue-layerx → src and vue → 2.7.
  * Dist gate remains `pnpm test:integration:vue2`.
  */
 export default defineConfig({
+  plugins: [vue({ compiler: vue2Compiler })],
   resolve: {
     alias: {
       'vue-layerx': path.resolve(root, 'src/index.ts'),

@@ -12,10 +12,11 @@ import {
 import { flushPromises } from '../helpers/dom'
 import {
   Container,
-  makeContent,
+  Content,
   makeContentWithDefineLayer,
   queryBodyDialog,
 } from '../fixtures/components'
+import FooterContainer from './components/footer-container.vue'
 
 // Props: open > use (= clone folded) > define > create
 // Container slots: open > use > use:template > define > define:template > create
@@ -91,16 +92,6 @@ const CONTAINER_SLOT_MERGE_CASES = buildSlotMergeCases(
   CONTAINER_SLOT_PRIORITY,
 )
 const CONTENT_SLOT_MERGE_CASES = buildSlotMergeCases(CONTENT_SLOT_TIERS, CONTENT_SLOT_PRIORITY)
-
-const FooterContainer = defineComponent({
-  name: 'FooterContainer',
-  props: { modelValue: Boolean },
-  emits: ['update:modelValue'],
-  setup(props, { slots }) {
-    return () =>
-      props.modelValue ? h('motion-dialog', {}, [slots.default?.(), slots.footer?.()]) : null
-  },
-})
 
 describe('layer config priority', () => {
   it.each(PROPS_MERGE_CASES)(
@@ -206,14 +197,14 @@ async function mountPropsMerge(
       : createLayer(Container, { content: { props: { message: TIER.create } } })
     : createLayer(Container)
 
-  const Content =
+  const content =
     side === 'container'
       ? hasProps(active, 'define')
         ? makeContentWithDefineLayer({ props: { title: TIER.define } })
-        : makeContent()
+        : Content
       : hasProps(active, 'define')
         ? makeContentWithDefineLayer({ content: { props: { message: TIER.define } } })
-        : makeContent()
+        : Content
 
   let dialog!: LayerInstance
 
@@ -226,7 +217,7 @@ async function mountPropsMerge(
             : { props: { message: TIER.use } }
           : undefined
 
-      const base = useLayer(Content, useConfig)
+      const base = useLayer(content, useConfig)
 
       if (hasProps(active, 'use') && useVia === 'clone') {
         const cloneConfig: LayerConfigContent =

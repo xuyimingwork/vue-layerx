@@ -8,13 +8,13 @@ import {
 } from '../helpers/layer-config-mount'
 import {
   Container,
-  makeContent,
+  Content,
   queryBodyDialog,
 } from '../fixtures/components'
 import {
   HandlerContent,
+  SubmitCloseOnContent,
   SubmitContent,
-  makeSubmitContentWithDefineLayer,
 } from '../fixtures/layer-config'
 
 const GateContent = defineComponent({
@@ -56,7 +56,7 @@ describe('layer config closeOn', () => {
   describe('declaration sites', () => {
     it('should close when defineLayer content.closeOn lists the event', async () => {
       const { wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeSubmitContentWithDefineLayer(['submit']),
+        Content: SubmitCloseOnContent,
         open: (dialog) => dialog.open({ props: { message: 'hi' } }),
       })
 
@@ -388,7 +388,7 @@ describe('layer config closeOn', () => {
 
     it('should resolve confirm when confirmed is true', async () => {
       const { dialog, wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeContent(),
+        Content: Content,
         useConfig: {
           closeOn: { done: { when: 'always', confirmed: true } },
         },
@@ -408,7 +408,7 @@ describe('layer config closeOn', () => {
 
     it('should reject confirm with code close when confirmed is false', async () => {
       const { dialog, wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeContent(),
+        Content: Content,
         useConfig: {
           closeOn: { cancel: { when: 'always', confirmed: false } },
         },
@@ -430,7 +430,7 @@ describe('layer config closeOn', () => {
 
     it('should reject confirm with code close when array sugar closes', async () => {
       const { dialog, wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeContent(),
+        Content: Content,
         useConfig: { closeOn: ['cancel'] },
         open: () => {},
       })
@@ -446,7 +446,7 @@ describe('layer config closeOn', () => {
 
     it('should resolve confirm when open patches confirmed true over use array sugar', async () => {
       const { dialog, wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeContent(),
+        Content: Content,
         useConfig: { closeOn: ['done'] },
         open: () => {},
       })
@@ -468,7 +468,7 @@ describe('layer config closeOn', () => {
   describe('cross-tier patch', () => {
     it('should keep lower events when upper only adds another', async () => {
       const { wrapper } = await mountOpenLayer(createLayer(Container), {
-        Content: makeSubmitContentWithDefineLayer(['submit']),
+        Content: SubmitCloseOnContent,
         useConfig: { closeOn: ['done'] },
         open: (dialog) => dialog.open({ props: { message: 'hi' } }),
       })
@@ -480,7 +480,7 @@ describe('layer config closeOn', () => {
       expect(queryBodyDialog()).toBeFalsy()
 
       const again = await mountOpenLayer(createLayer(Container), {
-        Content: makeSubmitContentWithDefineLayer(['submit']),
+        Content: SubmitCloseOnContent,
         useConfig: { closeOn: ['done'] },
         open: (dialog) => dialog.open({ props: { message: 'hi' } }),
       })

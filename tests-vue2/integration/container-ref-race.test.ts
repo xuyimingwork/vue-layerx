@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises, mountSetup } from '../helpers/dom'
 import {
-  makeMarkerContainer,
-  makeMarkerContent,
+  MarkerContainerA,
+  MarkerContainerB,
+  MarkerContentA,
 } from '../fixtures/components'
 
 type MarkerExposed = { marker: 'A' | 'B' }
@@ -19,9 +20,9 @@ describe('container ref race (Vue 2.7)', () => {
   it(
     'should keep dialog.container pointing at B after swap while visible',
     async () => {
-      const ContainerA = makeMarkerContainer('A')
-      const ContainerB = makeMarkerContainer('B')
-      const Content = makeMarkerContent('A')
+      const ContainerA = MarkerContainerA
+      const ContainerB = MarkerContainerB
+      const Content = MarkerContentA
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
       const host = mountSetup(() => {
@@ -50,9 +51,9 @@ describe('container ref race (Vue 2.7)', () => {
   it(
     'should keep user container props.ref pointing at B after swap while visible',
     async () => {
-      const ContainerA = makeMarkerContainer('A')
-      const ContainerB = makeMarkerContainer('B')
-      const Content = makeMarkerContent('A')
+      const ContainerA = MarkerContainerA
+      const ContainerB = MarkerContainerB
+      const Content = MarkerContentA
       const userContainer = ref<MarkerExposed | null>(null)
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 

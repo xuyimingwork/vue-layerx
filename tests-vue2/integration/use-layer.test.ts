@@ -5,7 +5,7 @@ import { flushPromises, mountSetup } from '../helpers/dom'
 import {
   Container,
   DrawerContainer,
-  makeContent,
+  Content,
   queryBodyDialog,
   VisibleModelContainer,
 } from '../fixtures/components'
@@ -15,7 +15,7 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
     it('should open and close with default value model', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       const host = mountSetup(() => {
-        dialog = createLayer(Container)(makeContent())
+        dialog = createLayer(Container)(Content)
       })
 
       dialog.open({
@@ -37,7 +37,7 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
     it('should close when container emits default value model', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       const host = mountSetup(() => {
-        dialog = createLayer(Container)(makeContent())
+        dialog = createLayer(Container)(Content)
       })
 
       dialog.open({ props: { message: 'hi' } })
@@ -55,7 +55,7 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       const host = mountSetup(() => {
         dialog = createLayer(VisibleModelContainer, { model: 'visible' })(
-          makeContent(),
+          Content,
         )
       })
 
@@ -175,7 +175,7 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
     })
 
     it('should mount when opened outside setup', async () => {
-      const dialog = createLayer(Container)(makeContent())
+      const dialog = createLayer(Container)(Content)
       dialog.open({ props: { message: 'no-host' } })
       await flushPromises()
       expect(queryBodyDialog()).toBeTruthy()

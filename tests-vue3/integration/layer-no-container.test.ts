@@ -8,7 +8,7 @@ import {
   type LayerInstance,
 } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-import { Container, makeContent } from '../fixtures/components'
+import { Container, Content } from '../fixtures/components'
 import {
   MonolithDialog,
   queryBodyMonolith,
@@ -133,7 +133,6 @@ describe('LayerNoContainer', () => {
   })
 
   it('should keep BaseDialog shell for normal content', async () => {
-    const Content = makeContent()
     await mountOpen(Content, (d) => d.open({ props: { message: 'hi' } }))
 
     expect(document.body.querySelector('motion-dialog')).toBeTruthy()

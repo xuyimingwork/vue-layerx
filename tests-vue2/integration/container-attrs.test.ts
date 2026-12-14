@@ -1,14 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises, mountSetup } from '../helpers/dom'
-import { makeContent, queryBodyDialog, ShellDialog } from '../fixtures/components'
+import { Content, queryBodyDialog } from '../fixtures/components'
+import UndeclaredAttrsDialog from './components/undeclared-attrs-dialog.vue'
 
 describe('container $attrs passthrough (Vue 2.7)', () => {
   it('should forward undeclared container fields through $attrs and listeners through $listeners', async () => {
     const opened = vi.fn()
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(ShellDialog)(makeContent())
+      dialog = createLayer(UndeclaredAttrsDialog)(Content)
     })
 
     dialog.open({

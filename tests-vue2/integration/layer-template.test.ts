@@ -1,45 +1,9 @@
-import Vue, { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { createLayer, defineLayer, LayerTemplate } from 'vue-layerx'
 import { flushPromises, mountComponent, mountSetup } from '../helpers/dom'
-
-/**
- * Options API + `$slots.footer` — same gate as Element UI Dialog template.
- * Requires Vue 2.6 `scopedSlots[name].proxy = true` to reverse-proxy onto `$slots`.
- */
-const ElementUiLikeDialog = Vue.extend({
-  name: 'ElementUiLikeDialog',
-  model: { prop: 'value', event: 'input' },
-  props: {
-    value: Boolean,
-    title: String,
-  },
-  render(h) {
-    if (!this.value) return null as never
-    return h('motion-dialog', { attrs: { 'data-title': this.title } }, [
-      this.$slots.default,
-      this.$slots.footer
-        ? h('div', { class: 'dialog-footer' }, this.$slots.footer)
-        : null,
-    ])
-  },
-})
-
-/**
- * Stays mounted across close. `display` hides it so footer instances can survive
- * a reopen unless the delivered slot is keyed.
- */
-const PersistentDialog = Vue.extend({
-  name: 'PersistentDialog',
-  model: { prop: 'value', event: 'input' },
-  props: { value: Boolean },
-  render(h) {
-    return h('motion-dialog', { style: { display: this.value ? '' : 'none' } }, [
-      this.$slots.default,
-      h('div', { class: 'dialog-footer' }, this.$slots.footer),
-    ])
-  },
-})
+import CloseKeepsFooterDialog from './components/close-keeps-footer-dialog.vue'
+import SlotsFooterDialog from './components/slots-footer-dialog.vue'
 
 describe('LayerTemplate (Vue 2.7)', () => {
   it('should deliver footer when container gates on $slots.footer (Element UI)', async () => {
@@ -60,7 +24,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(ElementUiLikeDialog)(Content)
+      dialog = createLayer(SlotsFooterDialog)(Content)
     })
 
     dialog.open()
@@ -98,7 +62,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(PersistentDialog)(Content)
+      dialog = createLayer(CloseKeepsFooterDialog)(Content)
     })
 
     dialog.open()
@@ -157,7 +121,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(PersistentDialog)(Content)
+      dialog = createLayer(CloseKeepsFooterDialog)(Content)
     })
 
     dialog.open()
@@ -202,7 +166,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(PersistentDialog)(Content)
+      dialog = createLayer(CloseKeepsFooterDialog)(Content)
     })
 
     dialog.open()
@@ -249,7 +213,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(PersistentDialog)(Content)
+      dialog = createLayer(CloseKeepsFooterDialog)(Content)
     })
 
     dialog.open()
@@ -283,7 +247,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     const Host = defineComponent({
       name: 'LateCallerTemplateHost',
       setup() {
-        dialog = createLayer(ElementUiLikeDialog)(Content)
+        dialog = createLayer(SlotsFooterDialog)(Content)
         return () =>
           h('div', { class: 'test-host' }, [
             showCaller.value
@@ -342,7 +306,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
     })
 
     const host = mountSetup(() => {
-      dialog = createLayer(ElementUiLikeDialog)(Content)
+      dialog = createLayer(SlotsFooterDialog)(Content)
     })
 
     dialog.open()

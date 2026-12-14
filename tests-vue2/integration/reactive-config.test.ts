@@ -13,7 +13,7 @@ import { flushPromises, mountSetup } from '../helpers/dom'
 import {
   Container,
   ToggleDefaultSlotContainer,
-  makeContent,
+  Content,
   queryBodyDialog,
 } from '../fixtures/components'
 
@@ -147,7 +147,7 @@ describe('reactive layer config (Vue 2.7)', () => {
     const message = ref('a')
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent())
+      dialog = createLayer(Container)(Content)
     })
 
     dialog.open({ props: { message: message.value } })
@@ -165,7 +165,7 @@ describe('reactive layer config (Vue 2.7)', () => {
     const recordId = ref('a')
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent(), () => ({
+      dialog = createLayer(Container)(Content, () => ({
         props: { message: recordId.value },
       }))
     })

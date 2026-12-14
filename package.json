@@ -81,6 +81,8 @@
   "devDependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "@types/markdown-it": "^14.2.0",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vitejs/plugin-vue2": "^2.3.3",
     "@vitest/coverage-v8": "^3.2.4",
     "@vue/test-utils": "^2.4.6",
     "@vueuse/core": "^14.4.0",
@@ -100,6 +102,7 @@
     "vue": "^3.5.16",
     "vue-asyncx": "^1.11.3",
     "vue-i18n": "^11.4.25",
+    "vue-template-compiler": "^2.7.16",
     "vue2": "npm:vue@^2.7.16"
   }
 }

@@ -2,50 +2,10 @@ import Vue, { defineComponent, h, onMounted } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-
-const NamedShell = defineComponent({
-  name: 'NamedShell',
-  props: { value: Boolean, title: String },
-  setup(props, { slots }) {
-    return () =>
-      props.value
-        ? h(
-            'motion-dialog',
-            { class: 'named-shell', attrs: { 'data-title': props.title } },
-            [slots.default?.(undefined as never)],
-          )
-        : null
-  },
-})
-
-const NamedContent = defineComponent({
-  name: 'NamedContent',
-  props: { message: String },
-  setup(props) {
-    return () => h('span', { class: 'named-content' }, props.message ?? '')
-  },
-})
-
-const LocalShell = defineComponent({
-  name: 'LocalShell',
-  props: { value: Boolean },
-  setup(props, { slots }) {
-    return () =>
-      props.value
-        ? h('motion-dialog', { class: 'local-shell' }, [
-            slots.default?.(undefined as never),
-          ])
-        : null
-  },
-})
-
-const LocalContent = defineComponent({
-  name: 'LocalContent',
-  props: { message: String },
-  setup(props) {
-    return () => h('span', { class: 'local-content' }, props.message ?? '')
-  },
-})
+import LocalContent from './components/local-content.vue'
+import LocalDialog from './components/local-dialog.vue'
+import NamedContent from './components/named-content.vue'
+import NamedDialog from './components/named-dialog.vue'
 
 function globalComponents(): Record<string, unknown> {
   return (Vue as unknown as { options: { components: Record<string, unknown> } }).options
@@ -69,13 +29,13 @@ function mountHost(
 
 describe('string component names (Vue 2.7)', () => {
   it('should render globally registered container and content opened by string name', async () => {
-    Vue.component('NamedShell', NamedShell)
+    Vue.component('NamedDialog', NamedDialog)
     Vue.component('NamedContent', NamedContent)
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
     const host = mountHost({
       setup() {
-        dialog = createLayer('named-shell' as never)('namedContent' as never)
+        dialog = createLayer('named-dialog' as never)('namedContent' as never)
         return () => h('div', { class: 'test-host' })
       },
     })
@@ -87,12 +47,12 @@ describe('string component names (Vue 2.7)', () => {
       })
       await flushPromises()
 
-      const shell = document.querySelector('.named-shell')
+      const shell = document.querySelector('.named-dialog')
       expect(shell?.getAttribute('data-title')).toBe('FromString')
       expect(shell?.querySelector('.named-content')?.textContent).toBe('hi')
     } finally {
       host.destroy()
-      delete globalComponents().NamedShell
+      delete globalComponents().NamedDialog
       delete globalComponents().NamedContent
     }
   })
@@ -100,12 +60,12 @@ describe('string component names (Vue 2.7)', () => {
   it('should render a component registered only on the page that opens the layer', async () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountHost({
-      components: { LocalShell, LocalContent },
+      components: { LocalDialog, LocalContent },
       setup() {
-        dialog = createLayer('local-shell' as never)('localContent' as never)
+        dialog = createLayer('local-dialog' as never)('localContent' as never)
         return () =>
           h('div', { class: 'page' }, [
-            h(LocalShell, { props: { value: true } }, [
+            h(LocalDialog, { props: { value: true } }, [
               h('span', { class: 'page-marker' }, 'on-page'),
             ]),
           ])
@@ -113,13 +73,13 @@ describe('string component names (Vue 2.7)', () => {
     })
 
     try {
-      expect(host.vm.$options.components?.LocalShell).toBeTruthy()
+      expect(host.vm.$options.components?.LocalDialog).toBeTruthy()
       expect(host.vm.$options.components?.LocalContent).toBeTruthy()
 
       dialog.open({ props: { message: 'hi' } })
       await flushPromises()
 
-      const shells = Array.from(document.querySelectorAll('.local-shell'))
+      const shells = Array.from(document.querySelectorAll('.local-dialog'))
       expect(shells).toHaveLength(2)
       expect(shells.some((el) => el.querySelector('.page-marker')?.textContent === 'on-page')).toBe(
         true,
@@ -127,7 +87,7 @@ describe('string component names (Vue 2.7)', () => {
       expect(shells.some((el) => el.querySelector('.local-content')?.textContent === 'hi')).toBe(
         true,
       )
-      expect(document.querySelector('localshell')).toBeNull()
+      expect(document.querySelector('localdialog')).toBeNull()
     } finally {
       host.destroy()
     }

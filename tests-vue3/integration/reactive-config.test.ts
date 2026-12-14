@@ -14,7 +14,7 @@ import { createLayer, defineLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 import {
   Container,
-  makeContent,
+  Content,
   queryBodyDialog,
   ToggleDefaultSlotContainer,
   ToggleDefaultSlotDrawerContainer,
@@ -80,7 +80,6 @@ describe('reactive layer config', () => {
   describe('useLayer', () => {
     it('should update content props from getter without re-open', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const recordId = ref('a')
       let dialog!: LayerInstance
 
@@ -213,7 +212,7 @@ describe('reactive layer config', () => {
 
       const Host = defineComponent({
         setup() {
-          dialog = useLayer(makeContent())
+          dialog = useLayer(Content)
           onMounted(() => dialog.open({ props: { message: 'x' } }))
           return () => h('motion-host')
         },
@@ -278,7 +277,7 @@ describe('reactive layer config', () => {
 
       const Host = defineComponent({
         setup() {
-          dialog = useLayer(makeContent())
+          dialog = useLayer(Content)
           onMounted(() => dialog.open({ props: { message: message.value } }))
           return () => h('motion-host')
         },
@@ -305,7 +304,7 @@ describe('reactive layer config', () => {
 
       const Host = defineComponent({
         setup() {
-          parent = useLayer(makeContent(), () => ({
+          parent = useLayer(Content, () => ({
             props: { message: `id-1-${locale.value}` },
           }))
           child = parent.clone(() => ({

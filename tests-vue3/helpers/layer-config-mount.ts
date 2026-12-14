@@ -2,7 +2,7 @@ import { defineComponent, h, onMounted, type Component } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createLayer, type LayerConfigContent, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from './dom'
-import { makeContent } from '../fixtures/components'
+import { Content } from '../fixtures/components'
 
 type UseLayer = ReturnType<typeof createLayer>
 
@@ -14,13 +14,13 @@ export async function mountOpenLayer(
     open?: (dialog: LayerInstance) => void
   } = {},
 ): Promise<{ dialog: LayerInstance; wrapper: VueWrapper }> {
-  const Content = options.Content ?? makeContent()
+  const content = options.Content ?? Content
   let dialog!: LayerInstance
 
   const wrapper = mount(
     defineComponent({
       setup() {
-        dialog = useLayer(Content, options.useConfig)
+        dialog = useLayer(content, options.useConfig)
         onMounted(() => {
           if (options.open) options.open(dialog)
           else dialog.open()

@@ -28,6 +28,8 @@ tests-vue2/                # workspace; vue@2.7 + vue-layerx: workspace:*
 
 Do **not** share fixtures/helpers that import the library across unit / vue3 / vue2 (src vs dist, or Vue major mismatch). Pure DOM helpers may be duplicated.
 
+Components used by more than one case in the same suite are single-file components compiled by that suite's Vitest plugin (`@vitejs/plugin-vue` in `tests-vue3`, `@vitejs/plugin-vue2` in `tests-vue2`). Name the component after the condition those cases share. `tests-vue2` and `tests-vue3` do not import each other's `.vue` files. Hosts that only call `bindHost()` stay `h()`.
+
 ## Import Rules
 
 | Tier | Allowed imports |
@@ -183,7 +185,7 @@ Coverage 的集成趟**不是**包消费验证：仅把 `vue-layerx` alias 到 `
 ## Adding New Tests
 
 1. Decide user perspective (caller vs content author) for integration; use module boundary for unit.
-2. Integration: reuse fixtures from `tests-vue3/fixtures`, `tests-vue3vapor/fixtures`, or `tests-vue2/fixtures`; unit: reuse `@tests/fixtures/components`.
+2. Integration: reuse a `.vue` fixture from the same suite (`tests-vue3/fixtures`, `tests-vue2/fixtures`, or `tests-vue3vapor/fixtures`) when another case already needs that condition. Unit: reuse `@tests/fixtures/components`.
 3. Use the local `helpers/dom` for DOM cleanup, SSR stubs, and async flushing.
 4. Name new cases with the **should … when …** pattern.
 5. Group related cases with nested `describe` blocks rather than long flat lists.

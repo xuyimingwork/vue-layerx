@@ -2,13 +2,13 @@ import { nextTick } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises, withoutDom } from '../helpers/dom'
-import { Container, makeContent, queryBodyDialog } from '../fixtures/components'
+import { Container, Content, queryBodyDialog } from '../fixtures/components'
 
 describe('SSR', () => {
   it('should not throw when factory open is called without DOM', () => {
     withoutDom(() => {
       const useLayer = createLayer(Container)
-      const instance = useLayer(makeContent())
+      const instance = useLayer(Content)
       expect(() => instance.open()).not.toThrow()
       expect(instance.visible).toBe(true)
       instance.unmount()
@@ -20,7 +20,7 @@ describe('SSR', () => {
     vi.stubGlobal('document', undefined)
 
     const useLayer = createLayer(Container)
-    const instance = useLayer(makeContent())
+    const instance = useLayer(Content)
     try {
       expect(() => instance.open()).not.toThrow()
       expect(instance.visible).toBe(true)

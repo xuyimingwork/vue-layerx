@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 import {
-  makeMarkerContainer,
-  makeMarkerContent,
+  MarkerContainerA,
+  MarkerContainerB,
+  MarkerContentA,
 } from '../fixtures/components'
 
 type MarkerExposed = { marker: 'A' | 'B' }
@@ -16,9 +17,9 @@ type MarkerExposed = { marker: 'A' | 'B' }
  */
 describe('container ref race', () => {
   it('should keep dialog.container pointing at B after swap while visible', async () => {
-    const ContainerA = makeMarkerContainer('A')
-    const ContainerB = makeMarkerContainer('B')
-    const Content = makeMarkerContent('A')
+    const ContainerA = MarkerContainerA
+    const ContainerB = MarkerContainerB
+    const Content = MarkerContentA
     const useLayer = createLayer(ContainerA)
     let dialog!: LayerInstance
 

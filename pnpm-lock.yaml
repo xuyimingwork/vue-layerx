@@ -14,6 +14,12 @@ importers:
       '@types/markdown-it':
         specifier: ^14.2.0
         version: 14.2.0
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.6
+        version: 6.0.7(vite@6.4.3)(vue@3.5.34)
+      '@vitejs/plugin-vue2':
+        specifier: ^2.3.3
+        version: 2.3.4(vite@6.4.3)(vue@3.5.34)
       '@vitest/coverage-v8':
         specifier: ^3.2.4
         version: 3.2.4(vitest@3.2.4)
@@ -71,6 +77,9 @@ importers:
       vue-i18n:
         specifier: ^11.4.25
         version: 11.4.25(vue@3.5.34)
+      vue-template-compiler:
+        specifier: ^2.7.16
+        version: 2.7.16
       vue2:
         specifier: npm:vue@^2.7.16
         version: /vue@2.7.16
@@ -149,6 +158,9 @@ importers:
         specifier: workspace:*
         version: link:..
     devDependencies:
+      '@vitejs/plugin-vue2':
+        specifier: ^2.3.3
+        version: 2.3.4(vite@6.4.3)(vue@2.7.16)
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
@@ -158,6 +170,9 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.4(jsdom@26.1.0)
+      vue-template-compiler:
+        specifier: ^2.7.16
+        version: 2.7.16
 
   tests-vue3:
     dependencies:
@@ -168,31 +183,12 @@ importers:
         specifier: workspace:*
         version: link:..
     devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.6
+        version: 6.0.7(vite@8.0.13)(vue@3.5.34)
       '@vue/test-utils':
         specifier: ^2.4.6
         version: 2.4.10(@vue/compiler-dom@3.5.34)(vue@3.5.34)
-      jsdom:
-        specifier: ^26.1.0
-        version: 26.1.0
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(jsdom@26.1.0)
-
-  tests-vue3_6:
-    dependencies:
-      vue:
-        specifier: ^3.6.0-rc.17
-        version: 3.6.0-rc.17(typescript@5.8.3)
-      vue-layerx:
-        specifier: workspace:*
-        version: link:..
-    devDependencies:
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.10(@vue/compiler-dom@3.5.34)(vue@3.6.0-rc.17)
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
@@ -1937,6 +1933,17 @@ packages:
       vue: 2.7.16
     dev: true
 
+  /@vitejs/plugin-vue2@2.3.4(vite@6.4.3)(vue@3.5.34):
+    resolution: {integrity: sha512-LgqtRRedJb1KdmgcllwGX0gtlPvOvtR6pITXmqxGwQhBZaAysg0Hd7wvj3sjCsj4+PENWsqS7O+ceYSOgJ+H9g==}
+    engines: {node: ^14.18.0 || >= 16.0.0}
+    peerDependencies:
+      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
+      vue: ^2.7.0-0
+    dependencies:
+      vite: 6.4.3
+      vue: 3.5.34(typescript@5.9.3)
+    dev: true
+
   /@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.34):
     resolution: {integrity: sha512-7Yx/SXSOcQq5HiiV3orevHUFn+pmMB4cgbEkDYgnkUWb0WfeQ/wa2yFv6D5ICiCQOVpjA7vYDXrC7AGO8yjDHA==}
     engines: {node: ^18.0.0 || >=20.0.0}
@@ -1945,6 +1952,18 @@ packages:
       vue: ^3.2.25
     dependencies:
       vite: 5.4.21
+      vue: 3.5.34(typescript@5.9.3)
+    dev: true
+
+  /@vitejs/plugin-vue@6.0.7(vite@6.4.3)(vue@3.5.34):
+    resolution: {integrity: sha512-km+p+XdSz9Sxm5rqUbqcSfZYaAniKxWBj1KURl+Jr7UaPvvX7BmaWMdP69I5rrFDeQGyxAG7NXdc57vz+snhWg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+      vue: ^3.2.25
+    dependencies:
+      '@rolldown/pluginutils': 1.0.1
+      vite: 6.4.3
       vue: 3.5.34(typescript@5.9.3)
     dev: true
 

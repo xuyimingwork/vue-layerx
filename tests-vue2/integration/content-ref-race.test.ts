@@ -3,29 +3,30 @@ import { describe, expect, it } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises, mountSetup } from '../helpers/dom'
 import {
-  PersistentSlotContainer,
-  makeMarkerContent,
+  HiddenKeepsDefaultSlot,
+  MarkerContentA,
+  MarkerContentB,
 } from '../fixtures/components'
 
 type MarkerExposed = { marker: 'A' | 'B' }
 
 /**
- * PersistentSlotContainer keeps nested content mounted while closed; close→open
+ * HiddenKeepsDefaultSlot keeps nested content mounted while closed; close→open
  * bumps openId. Vue 2 mounts B before unmounting A; both would share a function
  * ref → late null from A clears the live instance.
  *
  * Asserts correct behavior (`content` → B). Stale ref(null) is gated by content life.
  */
-describe('content ref race (PersistentSlotContainer, Vue 2.7)', () => {
+describe('content ref race (HiddenKeepsDefaultSlot, Vue 2.7)', () => {
   it(
     'should keep dialog.content pointing at B after keyed close→open remount',
     async () => {
-      const ContentA = makeMarkerContent('A')
-      const ContentB = makeMarkerContent('B')
+      const ContentA = MarkerContentA
+      const ContentB = MarkerContentB
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
       const host = mountSetup(() => {
-        dialog = createLayer(PersistentSlotContainer)()
+        dialog = createLayer(HiddenKeepsDefaultSlot)()
       })
 
       dialog.open({
@@ -62,13 +63,13 @@ describe('content ref race (PersistentSlotContainer, Vue 2.7)', () => {
   it(
     'should keep user props.ref pointing at B after keyed close→open remount',
     async () => {
-      const ContentA = makeMarkerContent('A')
-      const ContentB = makeMarkerContent('B')
+      const ContentA = MarkerContentA
+      const ContentB = MarkerContentB
       const userContent = ref<MarkerExposed | null>(null)
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
       const host = mountSetup(() => {
-        dialog = createLayer(PersistentSlotContainer)()
+        dialog = createLayer(HiddenKeepsDefaultSlot)()
       })
 
       dialog.open({
@@ -112,12 +113,12 @@ describe('content ref race (PersistentSlotContainer, Vue 2.7)', () => {
   it(
     'should still close via container model after keyed content remount',
     async () => {
-      const ContentA = makeMarkerContent('A')
-      const ContentB = makeMarkerContent('B')
+      const ContentA = MarkerContentA
+      const ContentB = MarkerContentB
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
       const host = mountSetup(() => {
-        dialog = createLayer(PersistentSlotContainer)()
+        dialog = createLayer(HiddenKeepsDefaultSlot)()
       })
 
       dialog.open({

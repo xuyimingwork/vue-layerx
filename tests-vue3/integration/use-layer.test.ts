@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-import { Container, makeContent, queryBodyDialog } from '../fixtures/components'
+import { Container, Content, queryBodyDialog } from '../fixtures/components'
 
 describe('useLayer', () => {
   describe('open and close', () => {
@@ -32,7 +32,6 @@ describe('useLayer', () => {
 
     it('should mount content to body when open is called with content', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -52,7 +51,6 @@ describe('useLayer', () => {
 
     it('should unmount dialog when close is called', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -75,7 +73,6 @@ describe('useLayer', () => {
 
     it('should keep mount container when close is called before host unmounts', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -108,7 +105,6 @@ describe('useLayer', () => {
 
     it('should reopen with updated props when open is called after close', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -208,7 +204,6 @@ describe('useLayer', () => {
 
     it('should dispose portal when bind host unmounts', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -235,7 +230,6 @@ describe('useLayer', () => {
   describe('instance isolation', () => {
     it('should allow parallel open with independent DOM and visible state', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const first = useLayer(Content)
       const second = useLayer(Content)
 
@@ -268,7 +262,6 @@ describe('useLayer', () => {
   describe('closeOn', () => {
     it('should close layer when use-tier closeOn event is emitted', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -291,7 +284,6 @@ describe('useLayer', () => {
 
     it('should close layer when open-tier closeOn is set without use-tier closeOn', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -344,7 +336,6 @@ describe('useLayer', () => {
 
     it('should set content to null when layer is closed', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -419,7 +410,6 @@ describe('useLayer', () => {
     it('should warn and ignore string ref on use tier', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({
@@ -443,7 +433,6 @@ describe('useLayer', () => {
     it('should warn and ignore invalid props.ref values on use tier', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       let dialog!: LayerInstance
 
       const Host = defineComponent({

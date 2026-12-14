@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createLayer, LayerConfirmError } from 'vue-layerx'
 import { flushPromises, mountSetup } from '../helpers/dom'
-import { Container, makeContent, queryBodyDialog } from '../fixtures/components'
+import { Container, Content, queryBodyDialog } from '../fixtures/components'
 
 describe('LayerInstance.confirm (Vue 2.7)', () => {
   it('should resolve when closeOn confirmed content emit fires', async () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent(), {
+      dialog = createLayer(Container)(Content, {
         closeOn: { done: { when: 'always', confirmed: true } },
       })
     })
@@ -31,7 +31,7 @@ describe('LayerInstance.confirm (Vue 2.7)', () => {
   it('should reject with code close when closeOn confirmed is false', async () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent(), {
+      dialog = createLayer(Container)(Content, {
         closeOn: { cancel: { when: 'always', confirmed: false } },
       })
     })
@@ -59,7 +59,7 @@ describe('LayerInstance.confirm (Vue 2.7)', () => {
   it('should resolve via close({ confirmed: true })', async () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent())
+      dialog = createLayer(Container)(Content)
     })
 
     const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -80,7 +80,7 @@ describe('LayerInstance.confirm (Vue 2.7)', () => {
   it('should reject with code close when close is called without confirmed', async () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
     const host = mountSetup(() => {
-      dialog = createLayer(Container)(makeContent())
+      dialog = createLayer(Container)(Content)
     })
 
     const promise = dialog.confirm({ props: { message: 'ask' } })

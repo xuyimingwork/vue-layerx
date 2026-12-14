@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 import {
-  PersistentSlotContainer,
-  makeMarkerContent,
+  HiddenKeepsDefaultSlot,
+  MarkerContentA,
+  MarkerContentB,
 } from '../fixtures/components'
 
 type MarkerExposed = { marker: 'A' | 'B' }
@@ -14,11 +15,11 @@ type MarkerExposed = { marker: 'A' | 'B' }
  * Same scenario / correct expectation as tests-vue2 content-ref-race.
  * Vue 3 Teleport path usually does not hit the late-null ordering here.
  */
-describe('content ref race (PersistentSlotContainer)', () => {
+describe('content ref race (HiddenKeepsDefaultSlot)', () => {
   it('should keep dialog.content pointing at B after keyed close→open remount', async () => {
-    const useLayer = createLayer(PersistentSlotContainer)
-    const ContentA = makeMarkerContent('A')
-    const ContentB = makeMarkerContent('B')
+    const useLayer = createLayer(HiddenKeepsDefaultSlot)
+    const ContentA = MarkerContentA
+    const ContentB = MarkerContentB
     let dialog!: LayerInstance
 
     const Host = defineComponent({
@@ -60,9 +61,9 @@ describe('content ref race (PersistentSlotContainer)', () => {
    * its model close must still tear the layer down (split generations).
    */
   it('should still close via container model after keyed content remount', async () => {
-    const useLayer = createLayer(PersistentSlotContainer)
-    const ContentA = makeMarkerContent('A')
-    const ContentB = makeMarkerContent('B')
+    const useLayer = createLayer(HiddenKeepsDefaultSlot)
+    const ContentA = MarkerContentA
+    const ContentB = MarkerContentB
     let dialog!: LayerInstance
 
     const Host = defineComponent({

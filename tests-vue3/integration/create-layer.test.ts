@@ -3,26 +3,14 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
-import { Container, makeContent, queryBodyDialog } from '../fixtures/components'
-
-const DrawerContainer = defineComponent({
-  name: 'DrawerContainer',
-  props: { modelValue: Boolean, size: String },
-  emits: ['update:modelValue'],
-  setup(props, { slots }) {
-    return () =>
-      props.modelValue
-        ? h('motion-drawer', { 'data-size': props.size }, slots.default?.())
-        : null
-  },
-})
+import { Container, Content, queryBodyDialog } from '../fixtures/components'
+import { DrawerContainer } from '../fixtures/layer-config'
 
 async function mountOpenLayer(
   createConfig: Parameters<typeof createLayer>[1] = {},
   open: (dialog: LayerInstance) => void = (dialog) => dialog.open(),
 ) {
   const useLayer = createLayer(Container, createConfig)
-  const Content = makeContent()
   let dialog!: LayerInstance
 
   const Host = defineComponent({
@@ -41,7 +29,7 @@ async function mountOpenLayer(
 describe('createLayer', () => {
   it('should return useLayer that yields a LayerInstance with open, close, and clone', () => {
     const useLayer = createLayer(Container)
-    const instance = useLayer(makeContent())
+    const instance = useLayer(Content)
 
     expect(typeof useLayer).toBe('function')
     expect(typeof instance.open).toBe('function')

@@ -12,11 +12,13 @@ import { createLayer, defineLayer, LayerTemplate, type LayerInstance } from 'vue
 import { flushPromises, mountWithRouter } from '../helpers/dom'
 import {
   Container,
-  makeContent,
-  makeInjectProbeContainer,
-  makeInjectProbeWidget,
-  makeRouterProbeContainer,
-  makeRouterProbeWidget,
+  ContainerInjectKey,
+  Content,
+  InjectProbeContainer,
+  InjectProbeWidget,
+  RouterProbeContainer,
+  RouterProbeWidget,
+  TemplateInjectKey,
   queryBodyDialog,
 } from '../fixtures/components'
 
@@ -24,7 +26,7 @@ describe('LayerInstance.bindHost', () => {
   describe('API', () => {
     it('should warn when bindHost is called outside setup', () => {
       const useLayer = createLayer(Container)
-      const dialog = useLayer(makeContent())
+      const dialog = useLayer(Content)
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
       dialog.bindHost()
@@ -85,7 +87,7 @@ describe('LayerInstance.bindHost', () => {
 
       const Host = defineComponent({
         setup() {
-          dialog = useLayer(makeContent())
+          dialog = useLayer(Content)
           dialog.bindHost()
           return () => h('same-host')
         },
@@ -358,15 +360,13 @@ describe('LayerInstance.bindHost', () => {
     describe('Container', () => {
       describe('provide/inject', () => {
         it('should inject value provided by host into Container', async () => {
-          const HOST_KEY = Symbol('container-host-key')
-          const ProbeContainer = makeInjectProbeContainer(HOST_KEY)
-          const useLayer = createLayer(ProbeContainer)
+          const useLayer = createLayer(InjectProbeContainer)
           let dialog!: LayerInstance
 
           const Host = defineComponent({
             setup() {
-              provide(HOST_KEY, 'from-host')
-              dialog = useLayer(makeContent())
+              provide(ContainerInjectKey, 'from-host')
+              dialog = useLayer(Content)
               onMounted(() => dialog.open({ props: { message: 'hi' } }))
               return () => h('motion-host')
             },
@@ -381,14 +381,12 @@ describe('LayerInstance.bindHost', () => {
         })
 
         it('should inject value from ancestor provider into Container', async () => {
-          const CONFIG_KEY = Symbol('container-config-key')
-          const ProbeContainer = makeInjectProbeContainer(CONFIG_KEY)
-          const useLayer = createLayer(ProbeContainer)
+          const useLayer = createLayer(InjectProbeContainer)
           let dialog!: LayerInstance
 
           const Host = defineComponent({
             setup() {
-              dialog = useLayer(makeContent())
+              dialog = useLayer(Content)
               onMounted(() => dialog.open({ props: { message: 'hi' } }))
               return () => h('motion-host')
             },
@@ -396,7 +394,7 @@ describe('LayerInstance.bindHost', () => {
 
           const Root = defineComponent({
             setup() {
-              provide(CONFIG_KEY, 'zh-cn')
+              provide(ContainerInjectKey, 'zh-cn')
               return () => h(Host)
             },
           })
@@ -410,13 +408,12 @@ describe('LayerInstance.bindHost', () => {
 
       describe('globalProperties', () => {
         it('should read host $router from Container', async () => {
-          const ProbeContainer = makeRouterProbeContainer()
-          const useLayer = createLayer(ProbeContainer)
+          const useLayer = createLayer(RouterProbeContainer)
           let dialog!: LayerInstance
 
           const Host = defineComponent({
             setup() {
-              dialog = useLayer(makeContent())
+              dialog = useLayer(Content)
               onMounted(() => dialog.open({ props: { message: 'hi' } }))
               return () => h('motion-host')
             },
@@ -435,8 +432,7 @@ describe('LayerInstance.bindHost', () => {
     describe('LayerTemplate', () => {
       describe('provide/inject', () => {
         it('should inject value provided by host into LayerTemplate slot content', async () => {
-          const HOST_KEY = Symbol('template-host-key')
-          const Footer = makeInjectProbeWidget(HOST_KEY)
+          const Footer = InjectProbeWidget
           const useLayer = createLayer(Container)
           let dialog!: LayerInstance
 
@@ -453,7 +449,7 @@ describe('LayerInstance.bindHost', () => {
 
           const Host = defineComponent({
             setup() {
-              provide(HOST_KEY, 'from-host')
+              provide(TemplateInjectKey, 'from-host')
               dialog = useLayer(Content)
               onMounted(() => dialog.open())
               return () => h('motion-host')
@@ -469,8 +465,7 @@ describe('LayerInstance.bindHost', () => {
         })
 
         it('should inject value from ancestor provider into LayerTemplate slot content', async () => {
-          const CONFIG_KEY = Symbol('template-config-key')
-          const Footer = makeInjectProbeWidget(CONFIG_KEY)
+          const Footer = InjectProbeWidget
           const useLayer = createLayer(Container)
           let dialog!: LayerInstance
 
@@ -495,7 +490,7 @@ describe('LayerInstance.bindHost', () => {
 
           const Root = defineComponent({
             setup() {
-              provide(CONFIG_KEY, 'zh-cn')
+              provide(TemplateInjectKey, 'zh-cn')
               return () => h(Host)
             },
           })
@@ -509,7 +504,7 @@ describe('LayerInstance.bindHost', () => {
 
       describe('globalProperties', () => {
         it('should read host $router from LayerTemplate slot content', async () => {
-          const Footer = makeRouterProbeWidget()
+          const Footer = RouterProbeWidget
           const useLayer = createLayer(Container)
           let dialog!: LayerInstance
 

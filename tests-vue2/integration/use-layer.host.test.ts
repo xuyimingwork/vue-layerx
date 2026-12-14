@@ -8,19 +8,21 @@ import {
   withStubRouter,
 } from '../helpers/dom'
 import {
+  CONTAINER_INJECT_KEY,
   Container,
-  makeContent,
-  makeInjectProbeContainer,
-  makeInjectProbeWidget,
-  makeRouterProbeContainer,
-  makeRouterProbeWidget,
+  Content,
+  InjectProbeContainer,
+  InjectProbeWidget,
+  RouterProbeContainer,
+  RouterProbeWidget,
+  TEMPLATE_INJECT_KEY,
   queryBodyDialog,
 } from '../fixtures/components'
 
 describe('LayerInstance.bindHost (Vue 2.7)', () => {
   describe('API', () => {
     it('should warn when bindHost is called outside setup', () => {
-      const dialog = createLayer(Container)(makeContent())
+      const dialog = createLayer(Container)(Content)
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
       dialog.bindHost()
@@ -181,12 +183,10 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
     describe('Container', () => {
       describe('provide/inject', () => {
         it('should inject value provided by host into Container', async () => {
-          const KEY = 'container-host-key'
-          const ProbeContainer = makeInjectProbeContainer(KEY)
           const Host = defineComponent({
-            provide: { [KEY]: 'from-host' },
+            provide: { [CONTAINER_INJECT_KEY]: 'from-host' },
             setup() {
-              const dialog = createLayer(ProbeContainer)(makeContent())
+              const dialog = createLayer(InjectProbeContainer)(Content)
               dialog.open({ props: { message: 'hi' } })
               return () => h('div', { class: 'test-host' })
             },
@@ -205,10 +205,8 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
         it('should read $router from Container in a typical host setup', async () => {
           const router = withStubRouter()
           try {
-            const ProbeContainer = makeRouterProbeContainer()
-
             const host = mountSetup(() => {
-              createLayer(ProbeContainer)(makeContent()).open({ props: { message: 'hi' } })
+              createLayer(RouterProbeContainer)(Content).open({ props: { message: 'hi' } })
             })
             await flushPromises()
 
@@ -226,8 +224,7 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
     describe('LayerTemplate', () => {
       describe('provide/inject', () => {
         it('should inject value provided by host into LayerTemplate slot content', async () => {
-          const KEY = 'template-host-key'
-          const Footer = makeInjectProbeWidget(KEY)
+          const Footer = InjectProbeWidget
           let dialog!: LayerInstance
 
           const Content = defineComponent({
@@ -242,7 +239,7 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
           })
 
           const Host = defineComponent({
-            provide: { [KEY]: 'from-host' },
+            provide: { [TEMPLATE_INJECT_KEY]: 'from-host' },
             setup() {
               dialog = createLayer(Container)(Content)
               dialog.open()
@@ -263,7 +260,7 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
         it('should read $router from LayerTemplate slot content in a typical host setup', async () => {
           const router = withStubRouter()
           try {
-            const Footer = makeRouterProbeWidget()
+            const Footer = RouterProbeWidget
 
             const Content = defineComponent({
               name: 'TemplateRouterContent',

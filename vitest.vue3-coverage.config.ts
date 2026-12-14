@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -9,6 +10,15 @@ const root = fileURLToPath(new URL('.', import.meta.url))
  * Dist/integration gate remains `pnpm test:integration:vue3` (tests-vue3/vitest.config.ts).
  */
 export default defineConfig({
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith('motion-'),
+        },
+      },
+    }),
+  ],
   resolve: {
     alias: {
       'vue-layerx': path.resolve(root, 'src/index.ts'),

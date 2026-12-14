@@ -1,11 +1,13 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue2'
 import { defineConfig } from 'vitest/config'
 
 const pkgRoot = fileURLToPath(new URL('.', import.meta.url))
 
 /** Dist gate: resolve vue-layerx via package exports; pin vue to 2.7. */
 export default defineConfig({
+  plugins: [vue()],
   resolve: {
     alias: {
       // Root `vue2` npm alias → this package's vue@2.7 (same file as `vue`)

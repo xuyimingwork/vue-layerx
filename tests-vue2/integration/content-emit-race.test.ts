@@ -2,10 +2,10 @@ import { defineComponent, h, onBeforeUnmount } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises, mountSetup } from '../helpers/dom'
-import { PersistentSlotContainer } from '../fixtures/components'
+import { HiddenKeepsDefaultSlot } from '../fixtures/components'
 
 /**
- * PersistentSlotContainer keeps nested content mounted while closed; close→open
+ * HiddenKeepsDefaultSlot keeps nested content mounted while closed; close→open
  * bumps openId. Vue 2 mounts B before unmounting A.
  *
  * A's beforeUnmount still owns its vnode listeners; emitting there is correct
@@ -28,7 +28,7 @@ function makeEmitOnUnmountContent(marker: 'A' | 'B') {
   })
 }
 
-describe('content emit race (PersistentSlotContainer, Vue 2.7)', () => {
+describe('content emit race (HiddenKeepsDefaultSlot, Vue 2.7)', () => {
   it(
     'should keep layer open when old content emits closeOn during keyed remount',
     async () => {
@@ -37,7 +37,7 @@ describe('content emit race (PersistentSlotContainer, Vue 2.7)', () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
       const host = mountSetup(() => {
-        dialog = createLayer(PersistentSlotContainer)()
+        dialog = createLayer(HiddenKeepsDefaultSlot)()
       })
 
       dialog.open({
@@ -78,7 +78,7 @@ describe('content emit race (PersistentSlotContainer, Vue 2.7)', () => {
     let dialog!: ReturnType<ReturnType<typeof createLayer>>
 
     const host = mountSetup(() => {
-      dialog = createLayer(PersistentSlotContainer)()
+      dialog = createLayer(HiddenKeepsDefaultSlot)()
     })
 
     dialog.open({

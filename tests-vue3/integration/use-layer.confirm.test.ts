@@ -10,7 +10,7 @@ import { flushPromises } from '../helpers/dom'
 import { closeViaModel } from '../helpers/layer-config-mount'
 import {
   Container,
-  makeContent,
+  Content,
   makeContentWithDefineLayer,
   queryBodyDialog,
 } from '../fixtures/components'
@@ -69,7 +69,6 @@ describe('LayerInstance.confirm', () => {
   describe('resolve and reject', () => {
     it('should resolve when closeOn confirmed content emit fires', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) =>
         ul(Content, {
           closeOn: { done: { when: 'always', confirmed: true } },
@@ -118,7 +117,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject with code close when closeOn confirmed is false', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) =>
         ul(Content, {
           closeOn: { cancel: { when: 'always', confirmed: false } },
@@ -146,7 +144,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject with code close when array-sugar closeOn event is emitted', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) =>
         ul(Content, { closeOn: ['cancel'] }),
       )
@@ -166,7 +163,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should resolve via close({ confirmed: true })', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -185,7 +181,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject with code close when close is called without confirmed', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -202,7 +197,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject with source container when container model updates to false', async () => {
       const useLayer = createLayer(ModelContainer)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -226,7 +220,6 @@ describe('LayerInstance.confirm', () => {
   describe('mutual exclusion', () => {
     it('should reject busy when already open', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       dialog.open({ props: { message: 'open' } })
@@ -238,7 +231,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject busy when confirming again', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const first = dialog.confirm({ props: { message: 'ask' } })
@@ -251,7 +243,6 @@ describe('LayerInstance.confirm', () => {
     it('should ignore open while confirming', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'a' } })
@@ -270,7 +261,6 @@ describe('LayerInstance.confirm', () => {
   describe('lifecycle', () => {
     it('should reject with source unmount when host unmounts while confirming', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -286,7 +276,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should reject with source unmount when unmount is called while confirming', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -302,7 +291,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should allow confirm again after previous confirm settles', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) =>
         ul(Content, {
           closeOn: { done: { when: 'always', confirmed: true } },
@@ -329,7 +317,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should allow open after previous confirm settles', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask' } })
@@ -369,7 +356,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should resolve when open-tier patches closeOn confirmed over use-tier array sugar', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog, wrapper } = mountConfirmHost(useLayer, (ul) =>
         ul(Content, { closeOn: ['done'] }),
       )
@@ -392,7 +378,6 @@ describe('LayerInstance.confirm', () => {
 
     it('should mount confirm open config props before settle', async () => {
       const useLayer = createLayer(Container)
-      const Content = makeContent()
       const { dialog } = mountConfirmHost(useLayer, (ul) => ul(Content))
 
       const promise = dialog.confirm({ props: { message: 'ask-me' } })
