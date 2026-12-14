@@ -1,4 +1,5 @@
-import { h, type Component, type Ref, type VNode } from 'vue'
+import * as Vue from 'vue'
+import { h, type Component, type Ref, type VNode, getCurrentInstance } from 'vue'
 import type { LayerBound, LayerBoundNode } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent, toPlatformSlots, toPlatformVNodeData } from './platform'
@@ -31,7 +32,7 @@ function createLayerViewVNode({
     ? createContentVNode({ key: contentId, content })
     : null
 
-  return h(container.component as Component, {
+  return h(resolveDynamicComponent(container.component) as Component, {
     ...toPlatformVNodeData(container.props as Record<string | symbol, unknown>),
     ...toPlatformSlots({
       ...container.slots,
@@ -51,7 +52,7 @@ function createContentVNode({
     ...content.props,
     key,
   })
-  return h(content.component as Component, {
+  return h(resolveDynamicComponent(content.component) as Component, {
     ...toPlatformVNodeData(flat),
     ...toPlatformSlots(content.slots ?? {}),
   })
@@ -74,3 +75,25 @@ export function useLayerViewRender(
     })
   }
 }
+
+const camelizeRE = /-(\w)/g
+const camelize = (str: string) =>
+  str.replace(camelizeRE, (_, c) => (c ? c.toUpperCase() : ''))
+const capitalize = (str: string) =>
+  str.charAt(0).toUpperCase() + str.slice(1)
+
+function resolveDynamicComponent(comp: unknown): any {
+  if (typeof comp !== 'string') return comp
+
+  const vm = (getCurrentInstance() as any)?.proxy
+  const assets = vm?.$options?.components || (Vue as any).options?.components
+
+  if (assets) {
+    const camelized = camelize(comp)
+    const res = assets[comp] || assets[camelized] || assets[capitalize(camelized)]
+    if (res) return res
+  }
+
+  return comp
+}
+

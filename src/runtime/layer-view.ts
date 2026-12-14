@@ -5,6 +5,7 @@ import {
   reactive,
   ref,
   watch,
+  type Component,
   type ComputedRef,
   type PropType,
 } from 'vue'
@@ -167,39 +168,45 @@ function provideLayerViewBridge(defineStore: LayerViewStoreWithTemplate) {
   })
 }
 
-export const LayerView = defineComponent({
-  name: 'LayerView',
-  props: {
-    visible: {
-      type: Boolean,
-      required: true,
+/** One LayerView per mount, with the host's locally registered components. */
+export function createLayerView(options?: {
+  components?: Record<string, Component>
+}) {
+  return defineComponent({
+    name: 'LayerView',
+    components: options?.components ?? {},
+    props: {
+      visible: {
+        type: Boolean,
+        required: true,
+      },
+      store: {
+        type: Object as PropType<LayerInstanceStoreWithTemplate>,
+        required: true,
+      },
     },
-    store: {
-      type: Object as PropType<LayerInstanceStoreWithTemplate>,
-      required: true,
+    emits: {
+      'update:visible': (_visible: boolean, _payload?: LayerClosePayload) => true,
     },
-  },
-  emits: {
-    'update:visible': (_visible: boolean, _payload?: LayerClosePayload) => true,
-  },
-  setup(props, { emit }) {
-    const visible = computed(() => props.visible)
-    const defineStore = withLayerStore(reactive({}), 'define')
+    setup(props, { emit }) {
+      const visible = computed(() => props.visible)
+      const defineStore = withLayerStore(reactive({}), 'define')
 
-    const openId = useOpenId(visible)
+      const openId = useOpenId(visible)
 
-    provideLayerViewBridge(defineStore)
+      provideLayerViewBridge(defineStore)
 
-    const bound = useLayerBound({
-      store: props.store,
-      defineStore,
-      visible,
-      onUpdateVisible: (value, payload) => emit('update:visible', value, payload),
-    })
-    useWarnMissingContainer(visible, bound)
+      const bound = useLayerBound({
+        store: props.store,
+        defineStore,
+        visible,
+        onUpdateVisible: (value, payload) => emit('update:visible', value, payload),
+      })
+      useWarnMissingContainer(visible, bound)
 
-    const render = useLayerViewRender(bound, visible)
-    // contentId arg: today = openId only (not a full content-identity scheme).
-    return () => render(openId.value)
-  },
-})
+      const render = useLayerViewRender(bound, visible)
+      // contentId arg: today = openId only (not a full content-identity scheme).
+      return () => render(openId.value)
+    },
+  })
+}

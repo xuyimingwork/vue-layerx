@@ -14,7 +14,7 @@ import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent, toPlatformSlots, toPlatformVNodeData } from './platform'
 
-const { h, Teleport } = Vue
+const { h, Teleport, resolveDynamicComponent } = Vue
 
 function useParkingElement(): HTMLUnknownElement {
   const el = document.createElement('layer-content-parking')
@@ -60,7 +60,7 @@ function createLayerViewContentVNode({
     key,
   })
   return h(
-    content.component as Component,
+    resolveDynamicComponent(content.component) as Component,
     toPlatformVNodeData(props),
     toPlatformSlots(content.slots ?? {}),
   )
@@ -92,7 +92,7 @@ function createLayerViewVNode({
 
   return [
     h(
-      container.component as Component,
+      resolveDynamicComponent(container.component) as Component,
       noContainer
         ? {}
         : toPlatformVNodeData(container.props as Record<string | symbol, unknown>),

@@ -7,10 +7,11 @@ import {
 import type { LayerInstanceStoreWithTemplate } from '@/types/store'
 import type { LayerClosePayload } from '@/types/confirm'
 import type { LayerHost } from '@/types/instance'
-import { LayerView } from '@/runtime/layer-view'
+import { createLayerView } from '@/runtime/layer-view'
 import { warn } from '@/shared/warn'
 import {
   createPlatformRoot,
+  getHostComponents,
   toPlatformVNodeData,
   type PlatformRootHandle,
 } from '@/compat'
@@ -49,6 +50,9 @@ export function createLayerApp(options: {
     name: `LayerApp${++uid}`,
     setup() {
       platform!.setup()
+      const LayerView = createLayerView({
+        components: getHostComponents(host.value),
+      })
       return () =>
         h(
           LayerView,

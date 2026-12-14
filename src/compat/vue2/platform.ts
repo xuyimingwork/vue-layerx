@@ -1,5 +1,6 @@
 import * as VueNS from 'vue'
 import { h as createElement, type Component, type VNode } from 'vue'
+import type { LayerHost } from '@/compat/types'
 import { LAYER_CONTENT } from '@/shared/layer-content'
 
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
@@ -161,4 +162,15 @@ export function isLayerContent(
   const data = (instance as { $vnode?: { data?: Record<PropertyKey, unknown> } }).$vnode
     ?.data
   return data?.[LAYER_CONTENT] === true
+}
+
+/**
+ * Host `$options.components`, returned by reference.
+ * Global components live on that object's prototype.
+ */
+export function getHostComponents(
+  host: LayerHost | null,
+): Record<string, Component> | undefined {
+  if (!host) return
+  return (host as { $options?: { components?: Record<string, Component> } }).$options?.components
 }

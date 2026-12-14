@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, shallowRef, Teleport, type Ref, type VNode } from 'vue'
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  nextTick,
+  shallowRef,
+  Teleport,
+  type Ref,
+  type VNode,
+} from 'vue'
 import { mount } from '@vue/test-utils'
 import { MinimalContainer } from '@tests/fixtures/components'
 import type { LayerBound } from '@/types'
@@ -223,5 +232,161 @@ describe('useLayerViewRender (Vue 3)', () => {
     const symbolKeys = Object.getOwnPropertySymbols(props)
     expect(symbolKeys.some((key) => props[key] === true)).toBe(true)
     unmount()
+  })
+
+  describe('string component names', () => {
+    const NamedShell = defineComponent({
+      name: 'NamedShell',
+      setup(_, { slots }) {
+        return () => slots.default?.() ?? null
+      },
+    })
+
+    const NamedContent = defineComponent({
+      name: 'NamedContent',
+      setup() {
+        return () => null
+      },
+    })
+
+    const LocalShell = defineComponent({
+      name: 'LocalShell',
+      setup() {
+        return () => null
+      },
+    })
+
+    async function renderNamed(
+      containerName: string,
+      contentName: string,
+    ): Promise<{ container: VNode; content: VNode; unmount: () => void }> {
+      const bound = shallowRef({
+        container: {
+          component: containerName,
+          props: {},
+          slots: {},
+        },
+        content: {
+          component: contentName,
+          props: { message: 'hi' },
+          slots: {},
+        },
+      } as LayerBound)
+      let tree!: ReturnType<RenderFn>
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            const render = useLayerViewRender(bound, shallowRef(true))
+            return () => {
+              tree = render(1)
+              return null
+            }
+          },
+        }),
+        {
+          global: {
+            components: { NamedShell, NamedContent },
+          },
+        },
+      )
+      const target = document.createElement('div')
+      setAnchor(asArrayTree(tree)[0], target)
+      await nextTick()
+      const [container, teleport] = asArrayTree(tree)
+      const content = (teleport?.children as VNode[])?.[0]
+      expect(content).toBeTruthy()
+      return {
+        container,
+        content: content!,
+        unmount: () => wrapper.unmount(),
+      }
+    }
+
+    it('should resolve Pascal, camel, and kebab names from the app registry', async () => {
+      const pairs = [
+        ['NamedShell', 'NamedContent'],
+        ['namedShell', 'namedContent'],
+        ['named-shell', 'named-content'],
+      ] as const
+
+      for (const [containerName, contentName] of pairs) {
+        const { container, content, unmount } = await renderNamed(
+          containerName,
+          contentName,
+        )
+        expect(container.type).toBe(NamedShell)
+        expect(content.type).toBe(NamedContent)
+        unmount()
+      }
+    })
+
+    it('should keep an unregistered string as an element tag', () => {
+      const bound = shallowRef({
+        container: {
+          component: 'MissingShell',
+          props: {},
+          slots: {},
+        },
+      } as LayerBound)
+      let containerType: unknown
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            const render = useLayerViewRender(bound, shallowRef(true))
+            return () => {
+              containerType = asArrayTree(render())[0].type
+              return null
+            }
+          },
+        }),
+        { global: { components: { NamedShell } } },
+      )
+      expect(containerType).toBe('MissingShell')
+      wrapper.unmount()
+    })
+
+    it('should leave a string unresolved when that component is registered only on the parent', () => {
+      const bound = shallowRef({
+        container: {
+          component: 'LocalShell',
+          props: {},
+          slots: {},
+        },
+        content: {
+          component: 'LocalShell',
+          props: {},
+          slots: {},
+        },
+      } as LayerBound)
+      let pageComponents: Record<string, unknown> | undefined
+      let containerType: unknown
+
+      const Renderer = defineComponent({
+        name: 'LayerRenderer',
+        setup() {
+          const render = useLayerViewRender(bound, shallowRef(true))
+          return () => {
+            containerType = asArrayTree(render())[0].type
+            return null
+          }
+        },
+      })
+
+      const Page = defineComponent({
+        name: 'OpenerPage',
+        components: { LocalShell },
+        setup() {
+          pageComponents = (
+            getCurrentInstance()?.type as { components?: Record<string, unknown> }
+          ).components
+          return () => h(Renderer)
+        },
+      })
+
+      const wrapper = mount(Page)
+      expect(pageComponents?.LocalShell).toBe(LocalShell)
+      expect(containerType).toBe('LocalShell')
+      wrapper.unmount()
+    })
   })
 })

@@ -1,4 +1,5 @@
-import type { VNode } from 'vue'
+import type { Component, VNode } from 'vue'
+import type { LayerHost } from '@/compat/types'
 import { LAYER_CONTENT } from '@/shared/layer-content'
 
 export { h } from 'vue'
@@ -49,4 +50,12 @@ export function isLayerContent(
   const vnodeProps = (instance as { vnode?: { props?: Record<PropertyKey, unknown> } }).vnode
     ?.props
   return vnodeProps?.[LAYER_CONTENT] === true
+}
+
+/** Local components on the host internal instance. Globals stay on `appContext`. */
+export function getHostComponents(
+  host: LayerHost | null,
+): Record<string, Component> | undefined {
+  if (!host) return
+  return (host as { components?: Record<string, Component> | null }).components as any
 }
