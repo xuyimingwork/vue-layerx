@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, type Component } from 'vue'
+import { computed } from 'vue'
 import { ElButton, ElTag } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
 import { useDialog } from '@/core/layers'
@@ -33,11 +33,11 @@ const layer = defineLayer(() => ({
 }))
 
 /**
- * 避免 Content.vue import 自身造成循环依赖：
- * 用当前组件定义再 useDialog，每次 setup 得到独立 instance，可继续叠层。
+ * 用组件名打开自身，避开 import 自己造成的循环依赖。
+ * 和 template 里写 <UserDetail> 一样，按 name / 文件名解析到当前组件。
+ * 每一层 setup 得到独立 instance，可继续叠层。
  */
-const Self = getCurrentInstance()!.type as Component
-const friendDialog = useDialog(Self)
+const friendDialog = useDialog('UserDetail')
 
 function openFriend(friendId: UserId) {
   friendDialog.open({

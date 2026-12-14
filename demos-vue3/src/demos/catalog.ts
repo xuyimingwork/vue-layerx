@@ -97,8 +97,8 @@ export const demoGroups: DemoGroup[] = [
         level: 3,
         title: '自引用嵌套详情',
         description:
-          '页内 UserDetail → 点好友开弹层 → 弹层内再点好友叠一层。content 用 getCurrentInstance().type + useDialog(Self) 避开循环依赖，每层独立 instance。',
-        tags: ['getCurrentInstance', 'useDialog(Self)', '嵌套 open', '页内复用'],
+          '页内 UserDetail → 点好友开弹层 → 弹层内再点好友叠一层。content 用 useDialog(\'UserDetail\') 按组件名解析自身，避开循环依赖，每层独立 instance。',
+        tags: ['useDialog(\'UserDetail\')', '组件名', '嵌套 open', '页内复用'],
         component: NestedSelfDemo,
         files: filesFor('13-nested-self'),
       },

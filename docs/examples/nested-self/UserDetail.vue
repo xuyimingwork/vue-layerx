@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, type Component } from 'vue'
+import { computed } from 'vue'
 import { ElButton, ElTag } from 'element-plus'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
 import { useI18n } from 'vue-i18n'
@@ -38,9 +38,8 @@ const layer = defineLayer(() => ({
   content: { closeOn: ['close'] },
 }))
 
-/** 用当前组件定义再 useDialog，避开自引用循环依赖；每层独立 instance */
-const Self = getCurrentInstance()!.type as Component
-const friendDialog = useDialog(Self)
+/** 用组件名再 useDialog，避开自引用循环依赖；每层独立 instance */
+const friendDialog = useDialog('UserDetail')
 
 function openFriend(friendId: UserId) {
   friendDialog.open({

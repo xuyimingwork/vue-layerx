@@ -19,11 +19,10 @@ import MessagesSource from '@docs/examples/nested-self/messages.ts?raw'
   ]"
 />
 
-内容里若要 `useDialog(自己)`，直接 `import` 自身会循环依赖。一种写法是：
+内容里若要再开一层自己，直接 `import` 自身会循环依赖。组件名字符串和 template 里写 `<UserDetail>` 一样，会解析到当前组件：
 
 ```ts
-const Self = getCurrentInstance()!.type as Component
-const friendDialog = useDialog(Self)
+const friendDialog = useDialog('UserDetail')
 ```
 
-这是进阶技巧，不是日常必写模式。
+这是进阶技巧，不是日常必写模式。组件没有 `name` 时，这个字符串不会指向自己。

@@ -19,11 +19,10 @@ Friend profiles, related orders, drilling down an org tree—the **same** `UserD
   ]"
 />
 
-If a content component wants to call `useDialog(Self)`, directly importing itself causes a circular dependency. One way around it is:
+If a content component wants to open another layer of itself, importing itself causes a circular dependency. A component name string resolves the same way as writing `<UserDetail>` in that component's template:
 
 ```ts
-const Self = getCurrentInstance()!.type as Component
-const friendDialog = useDialog(Self)
+const friendDialog = useDialog('UserDetail')
 ```
 
-This is an advanced technique, not something needed in everyday usage.
+This is an advanced technique, not something needed in everyday usage. Without an explicit `name`, the string does not point at the current component.
