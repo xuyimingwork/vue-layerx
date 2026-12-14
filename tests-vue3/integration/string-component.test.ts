@@ -7,7 +7,7 @@ import {
   type Component,
 } from 'vue'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 
@@ -121,6 +121,7 @@ describe('string component names (Vue 3)', () => {
   })
 
   it('should not resolve host-local string names inside container, content, or nested components', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const HostLocalMark = defineComponent({
       name: 'HostLocalMark',
       setup() {
@@ -197,6 +198,7 @@ describe('string component names (Vue 3)', () => {
     for (const name of ['shell', 'shell-child', 'content', 'content-child']) {
       expect(shell?.contains(probe(name)!)).toBe(true)
     }
+    warn.mockRestore()
     wrapper.unmount()
   })
 

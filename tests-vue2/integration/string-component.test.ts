@@ -1,5 +1,5 @@
 import Vue, { defineComponent, h, onMounted } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
 
@@ -134,6 +134,7 @@ describe('string component names (Vue 2.7)', () => {
   })
 
   it('should not resolve host-local string names inside container, content, or nested components', async () => {
+    const warn = vi.spyOn(console, 'error').mockImplementation(() => {})
     const HostLocalMark = defineComponent({
       name: 'HostLocalMark',
       setup() {
@@ -210,6 +211,7 @@ describe('string component names (Vue 2.7)', () => {
         expect(shell?.contains(probe(name)!)).toBe(true)
       }
     } finally {
+      warn.mockRestore()
       host.destroy()
     }
   })
