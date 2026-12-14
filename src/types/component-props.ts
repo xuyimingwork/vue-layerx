@@ -11,8 +11,11 @@ export type Simplify<T> = { [K in keyof T]: T[K] } & {}
  * Component-like value for `createLayer` / `useLayer`.
  * Not Vue's `Component`: under one package `.d.ts`, Vue 2.7 and Vue 3 `Component`
  * are not mutually assignable (`SetupContext.listeners` vs `expose`).
+ * A string is a component name resolved from the host's local registry
+ * (including the host itself) or the app globals.
  */
 export type AnyComponent =
+  | string
   | (abstract new (...args: any) => any)
   | Record<string, any>
   | ((...args: any[]) => any)

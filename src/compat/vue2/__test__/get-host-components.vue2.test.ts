@@ -34,4 +34,29 @@ describe('getHostComponents (Vue 2.7)', () => {
     expect(components?.Local).toBe(Local)
     vm.$destroy()
   })
+
+  it('already includes the host constructor under its name', () => {
+    const Page = defineComponent({
+      name: 'PageSelf',
+      components: { Local },
+      setup() {
+        return () => h('div')
+      },
+    })
+    const Root = defineComponent({
+      setup() {
+        return () => h(Page)
+      },
+    })
+
+    const vm = new Vue(Root as never)
+    vm.$mount()
+    const page = vm.$children[0]
+    const components = getHostComponents(page as unknown as LayerHost)
+
+    expect(components).toBe(page.$options.components)
+    expect(components?.Local).toBe(Local)
+    expect(components?.PageSelf).toBe((page as { constructor?: unknown }).constructor)
+    vm.$destroy()
+  })
 })
