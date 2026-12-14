@@ -1,4 +1,4 @@
-import Vue, { defineComponent, h } from 'vue'
+import Vue, { defineComponent, h, onMounted } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { createLayer } from 'vue-layerx'
 import { flushPromises } from '../helpers/dom'
@@ -298,5 +298,124 @@ describe('string component names (Vue 2.7)', () => {
       host.destroy()
       delete globalComponents().HostGlobalMark
     }
+  })
+
+  describe('host component name', () => {
+    const SelfShell = defineComponent({
+      name: 'SelfShell',
+      props: { value: Boolean },
+      setup(props, { slots }) {
+        return () =>
+          props.value
+            ? h('motion-dialog', { class: 'self-shell' }, [
+                slots.default?.(undefined as never),
+              ])
+            : null
+      },
+    })
+
+    function defineSelf(name: string) {
+      return defineComponent({
+        name,
+        props: {
+          label: String,
+          depth: { type: Number, default: 0 },
+        },
+        setup(props) {
+          const dialog = createLayer(SelfShell)('SelfDetail' as never)
+          return () =>
+            h(
+              'div',
+              {
+                class: 'self-detail',
+                attrs: { 'data-depth': String(props.depth || 0) },
+              },
+              [
+                h('span', { class: 'self-label' }, props.label || ''),
+                h(
+                  'button',
+                  {
+                    class: 'self-open',
+                    on: {
+                      click: () =>
+                        dialog.open({
+                          props: {
+                            label: `${props.label}>next`,
+                            depth: (props.depth || 0) + 1,
+                          },
+                        }),
+                    },
+                  },
+                  'open',
+                ),
+              ],
+            )
+        },
+      })
+    }
+
+    it('should stack another instance of the host when opened by its name', async () => {
+      const Self = defineSelf('SelfDetail')
+      const host = mountHost({
+        setup() {
+          return () => h(Self, { props: { label: 'root', depth: 0 } })
+        },
+      })
+
+      try {
+        expect(document.querySelectorAll('.self-detail')).toHaveLength(1)
+        expect(document.querySelector('.self-shell')).toBeNull()
+
+        document.querySelector<HTMLButtonElement>('.self-open')!.click()
+        await flushPromises()
+
+        const firstShell = document.querySelector('.self-shell')
+        expect(firstShell?.querySelector('.self-label')?.textContent).toBe('root>next')
+        expect(firstShell?.querySelector('.self-detail')?.getAttribute('data-depth')).toBe('1')
+        expect(document.querySelector('selfdetail')).toBeNull()
+
+        firstShell!.querySelector<HTMLButtonElement>('.self-open')!.click()
+        await flushPromises()
+
+        const depths = Array.from(document.querySelectorAll('.self-detail')).map((el) =>
+          el.getAttribute('data-depth'),
+        )
+        expect(depths).toEqual(['0', '1', '2'])
+        expect(document.querySelectorAll('.self-shell')).toHaveLength(2)
+      } finally {
+        host.destroy()
+      }
+    })
+
+    it('should resolve camel and kebab forms of the host name', async () => {
+      for (const componentName of ['selfDetail', 'self-detail'] as const) {
+        const Opener = defineComponent({
+          name: 'SelfDetail',
+          props: { autoOpen: Boolean },
+          setup(props) {
+            const dialog = createLayer(SelfShell)(componentName as never)
+            if (props.autoOpen) {
+              onMounted(() => dialog.open({ props: { autoOpen: false } }))
+            }
+            return () => h('span', { class: 'self-mark' }, 'self')
+          },
+        })
+        const host = mountHost({
+          setup() {
+            return () => h(Opener, { props: { autoOpen: true } })
+          },
+        })
+        try {
+          await flushPromises()
+          const shell = document.querySelector('.self-shell')
+          expect(shell?.querySelectorAll('.self-mark')).toHaveLength(1)
+          expect(shell?.textContent).toBe('self')
+          expect(document.querySelector('selfdetail, self-detail')).toBeNull()
+        } finally {
+          host.destroy()
+        }
+      }
+    })
+
   })
 })

@@ -1,4 +1,11 @@
-import { defineComponent, getCurrentInstance, h, resolveComponent, type Component } from 'vue'
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  onMounted,
+  resolveComponent,
+  type Component,
+} from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createLayer, type LayerInstance } from 'vue-layerx'
@@ -272,5 +279,167 @@ describe('string component names (Vue 3)', () => {
       expect(shell?.contains(el!)).toBe(place !== 'page')
     }
     wrapper.unmount()
+  })
+
+  describe('host component name', () => {
+    const SelfShell = defineComponent({
+      name: 'SelfShell',
+      props: { modelValue: Boolean },
+      emits: ['update:modelValue'],
+      setup(props, { slots }) {
+        return () =>
+          props.modelValue
+            ? h('motion-dialog', { class: 'self-shell' }, slots.default?.())
+            : null
+      },
+    })
+
+    function defineSelf(name: string) {
+      return defineComponent({
+        name,
+        props: {
+          label: String,
+          depth: { type: Number, default: 0 },
+        },
+        setup(props) {
+          const dialog = createLayer(SelfShell)('SelfDetail')
+          return () =>
+            h(
+              'div',
+              { class: 'self-detail', 'data-depth': String(props.depth ?? 0) },
+              [
+                h('span', { class: 'self-label' }, props.label ?? ''),
+                h(
+                  'button',
+                  {
+                    class: 'self-open',
+                    onClick: () =>
+                      dialog.open({
+                        props: {
+                          label: `${props.label}>next`,
+                          depth: (props.depth ?? 0) + 1,
+                        },
+                      }),
+                  },
+                  'open',
+                ),
+              ],
+            )
+        },
+      })
+    }
+
+    it('should stack another instance of the host when opened by its name', async () => {
+      const Self = defineSelf('SelfDetail')
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => h(Self, { label: 'root', depth: 0 })
+          },
+        }),
+        { attachTo: document.body },
+      )
+
+      expect(document.querySelectorAll('.self-detail')).toHaveLength(1)
+      expect(document.querySelector('.self-shell')).toBeNull()
+
+      document.querySelector<HTMLButtonElement>('.self-open')!.click()
+      await flushPromises()
+
+      const firstShell = document.querySelector('.self-shell')
+      expect(firstShell?.querySelector('.self-label')?.textContent).toBe('root>next')
+      expect(firstShell?.querySelector('.self-detail')?.getAttribute('data-depth')).toBe('1')
+      expect(document.querySelector('selfdetail')).toBeNull()
+
+      firstShell!.querySelector<HTMLButtonElement>('.self-open')!.click()
+      await flushPromises()
+
+      const depths = [...document.querySelectorAll('.self-detail')].map((el) =>
+        el.getAttribute('data-depth'),
+      )
+      expect(depths).toEqual(['0', '1', '2'])
+      expect(document.querySelectorAll('.self-shell')).toHaveLength(2)
+      wrapper.unmount()
+    })
+
+    it('should resolve camel and kebab forms of the host name', async () => {
+      for (const componentName of ['selfDetail', 'self-detail'] as const) {
+        const Opener = defineComponent({
+          name: 'SelfDetail',
+          props: { autoOpen: Boolean },
+          setup(props) {
+            const dialog = createLayer(SelfShell)(componentName)
+            if (props.autoOpen) onMounted(() => dialog.open({ props: { autoOpen: false } }))
+            return () => h('span', { class: 'self-mark' }, 'self')
+          },
+        })
+        const wrapper = mount(Opener, {
+          props: { autoOpen: true },
+          attachTo: document.body,
+        })
+        await flushPromises()
+        const shell = document.querySelector('.self-shell')
+        expect(shell?.querySelectorAll('.self-mark')).toHaveLength(1)
+        expect(shell?.textContent).toBe('self')
+        expect(document.querySelector('selfdetail, self-detail')).toBeNull()
+        wrapper.unmount()
+        document.body.innerHTML = ''
+      }
+    })
+
+    it('should prefer the host component over a global registration of the same name', async () => {
+      const GlobalSelf = defineComponent({
+        name: 'GlobalSelf',
+        setup() {
+          return () => h('span', { class: 'global-self' }, 'global')
+        },
+      })
+      const Self = defineSelf('SelfDetail')
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            return () => h(Self, { label: 'local', depth: 0 })
+          },
+        }),
+        {
+          attachTo: document.body,
+          global: { components: { SelfDetail: GlobalSelf } },
+        },
+      )
+
+      document.querySelector<HTMLButtonElement>('.self-open')!.click()
+      await flushPromises()
+
+      const shell = document.querySelector('.self-shell')
+      expect(shell?.querySelector('.self-label')?.textContent).toBe('local>next')
+      expect(shell?.querySelector('.global-self')).toBeNull()
+      wrapper.unmount()
+    })
+
+    it('should not resolve a parent component name from a child host', async () => {
+      const Child = defineComponent({
+        name: 'ChildHost',
+        setup() {
+          const dialog = createLayer(SelfShell)('SelfDetail')
+          onMounted(() => dialog.open({ props: { label: 'nope', depth: 1 } }))
+          return () => h('div', { class: 'child-host' })
+        },
+      })
+      const Parent = defineComponent({
+        name: 'SelfDetail',
+        setup() {
+          return () => h(Child)
+        },
+      })
+
+      const wrapper = mount(Parent, { attachTo: document.body })
+      await flushPromises()
+
+      const shell = document.querySelector('.self-shell')
+      expect(shell).toBeTruthy()
+      expect(shell?.querySelector('.self-label')).toBeNull()
+      expect(shell?.querySelector('selfdetail')).toBeTruthy()
+      wrapper.unmount()
+    })
   })
 })
