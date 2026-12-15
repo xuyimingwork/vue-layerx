@@ -271,7 +271,7 @@ const bindHost = ({ silent = false } = {}) => {
 
 ### 挂载与 SSR
 
-layer 默认挂载至 `document.body`（或由 layer 组件 `appendToBody` 等 props 决定）。**SSR 兼容**：可在 SSR 应用中 import / 初始化；`createLayerApp` 在无 DOM 时跳过 portal 挂载；模块单例 `bindHost()` 须在客户端 setup 同步调用，`open()` 可在 `onMounted` 或用户交互后调用，服务端不输出弹层 HTML。
+layer 默认挂载至 `document.body`（或由 layer 组件 `appendToBody` 等 props 决定）。**SSR 兼容**：可在 SSR 应用中 import / 初始化；`open()` 没有调用时机限制，`createLayerApp` 在无 DOM 时跳过 portal 挂载且不抛错，客户端重新执行 setup 后才会挂上；模块单例 `bindHost()` 须在客户端 setup 同步调用；服务端不输出弹层 HTML。
 
 ---
 

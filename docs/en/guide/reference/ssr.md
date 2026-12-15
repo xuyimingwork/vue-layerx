@@ -4,9 +4,9 @@
 
 `vue-layerx` can be safely installed and imported in Nuxt, Vite SSR, and similar projects. Layers themselves are **client-side UI**:
 
-- When there is no DOM on the server, layers are not mounted.
-- Call `open()` after `onMounted` or inside user interaction handlers (e.g. click events).
-- Call `bindHost()` for module singletons inside client-side `setup`.
+- `open()` has no call-timing restriction. With no DOM it only updates open state: the layer is not mounted, and the call does not throw.
+- The client runs `setup` again, so the same `open()` mounts the layer once a DOM exists.
+- Call `bindHost()` for module singletons synchronously inside client-side `setup`.
 - Server-rendered HTML will **not** include layer content.
 
 ## Usage Limitations
