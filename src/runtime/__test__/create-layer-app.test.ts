@@ -77,7 +77,7 @@ describe('createLayerApp', () => {
     expect(() => layerApp.unmount()).not.toThrow()
   })
 
-  it('should remove prepared el when createPlatformRoot throws', async () => {
+  it('should remove prepared el and rethrow when createPlatformRoot throws', async () => {
     const spy = vi
       .spyOn(compat, 'createPlatformRoot')
       .mockImplementation(() => {
@@ -87,17 +87,17 @@ describe('createLayerApp', () => {
     const before = document.body.childElementCount
     const { state, layerApp } = createTestApp()
 
-    state.visible = true
-    await nextTick()
+    try {
+      state.visible = true
+      await expect(nextTick()).rejects.toThrow('platform fail')
 
-    expect(document.body.childElementCount).toBe(before)
-    expect(layerApp.mounted).toBe(false)
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('createLayerApp: mount failed'),
-    )
-
-    spy.mockRestore()
-    warn.mockRestore()
+      expect(document.body.childElementCount).toBe(before)
+      expect(layerApp.mounted).toBe(false)
+      expect(state.visible).toBe(true)
+    } finally {
+      spy.mockRestore()
+      warn.mockRestore()
+    }
   })
 
   it('should warn when visible but adapter drops container.component', async () => {

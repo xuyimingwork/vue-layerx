@@ -8,7 +8,6 @@ import type { LayerInstanceStoreWithTemplate } from '@/types/store'
 import type { LayerClosePayload } from '@/types/confirm'
 import type { LayerHost } from '@/types/instance'
 import { createLayerView } from '@/runtime/layer-view'
-import { warn } from '@/shared/warn'
 import {
   createPlatformRoot,
   getHostComponents,
@@ -81,11 +80,7 @@ export function createLayerApp(options: {
       platform.mount(el!)
     } catch (err) {
       unmount()
-      warn(
-        `createLayerApp: mount failed${
-          err instanceof Error ? `: ${err.message}` : ''
-        }`,
-      )
+      throw err
     }
   }
 
