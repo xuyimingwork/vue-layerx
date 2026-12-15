@@ -7,6 +7,8 @@ import { useDialog } from '../shared/layers'
 import messages from './messages'
 import { getUser, type UserId } from './users'
 
+defineOptions({ name: 'UserDetail' })
+
 const { t } = useI18n({ messages })
 
 const props = withDefaults(
@@ -38,7 +40,7 @@ const layer = defineLayer(() => ({
   content: { closeOn: ['close'] },
 }))
 
-/** 用组件名再 useDialog，避开自引用循环依赖；每层独立 instance */
+/** defineOptions 的 name 与字符串一致，避开自引用循环依赖；每层独立 instance */
 const friendDialog = useDialog('UserDetail')
 
 function openFriend(friendId: UserId) {

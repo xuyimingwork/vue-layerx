@@ -16,7 +16,9 @@ function openAliceInDialog() {
 <template>
   <div class="nested-self">
     <p class="nested-self__intro">
-      同一 <code>UserDetail</code>：页内嵌入、弹层打开、弹层内再开一层。content 用组件名
+      同一 <code>UserDetail</code>：页内嵌入、弹层打开、弹层内再开一层。content 用
+      <code>defineOptions({ name: 'UserDetail' })</code>
+      声明名字，再
       <code>useDialog('UserDetail')</code>
       避开自引用循环依赖；每一层 setup 各自持有独立 instance，可继续叠好友详情。
     </p>

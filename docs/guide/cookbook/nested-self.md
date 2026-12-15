@@ -19,10 +19,14 @@ import MessagesSource from '@docs/examples/nested-self/messages.ts?raw'
   ]"
 />
 
-内容里若要再开一层自己，直接 `import` 自身会循环依赖。组件名字符串和 template 里写 `<UserDetail>` 一样，会解析到当前组件：
+内容里若要再开一层自己，直接 `import` 自身会循环依赖。在 `<script setup>` 里用 `defineOptions` 声明 `name`，再用同一个组件名字符串打开。字符串和 template 里写 `<UserDetail>` 一样，会解析到当前组件：
 
-```ts
+```vue
+<script setup>
+defineOptions({ name: 'UserDetail' })
+
 const friendDialog = useDialog('UserDetail')
+</script>
 ```
 
-这是进阶技巧，不是日常必写模式。组件没有 `name` 时，这个字符串不会指向自己。
+这是进阶技巧，不是日常必写模式。`name` 要和传入的字符串一致。

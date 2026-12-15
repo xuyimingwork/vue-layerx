@@ -5,6 +5,8 @@ import { defineLayer, LayerTemplate } from 'vue-layerx'
 import { useDialog } from '@/core/layers'
 import { getUser, type UserId } from './users'
 
+defineOptions({ name: 'UserDetail' })
+
 const props = withDefaults(
   defineProps<{
     userId: UserId
@@ -33,8 +35,8 @@ const layer = defineLayer(() => ({
 }))
 
 /**
- * 用组件名打开自身，避开 import 自己造成的循环依赖。
- * 和 template 里写 <UserDetail> 一样，按 name / 文件名解析到当前组件。
+ * defineOptions 声明 name 后，用同名字符串打开自身，避开 import 自己造成的循环依赖。
+ * 和 template 里写 <UserDetail> 一样，按 name 解析到当前组件。
  * 每一层 setup 得到独立 instance，可继续叠层。
  */
 const friendDialog = useDialog('UserDetail')

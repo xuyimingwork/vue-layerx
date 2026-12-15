@@ -19,10 +19,14 @@ Friend profiles, related orders, drilling down an org tree—the **same** `UserD
   ]"
 />
 
-If a content component wants to open another layer of itself, importing itself causes a circular dependency. A component name string resolves the same way as writing `<UserDetail>` in that component's template:
+If a content component wants to open another layer of itself, importing itself causes a circular dependency. In `<script setup>`, declare the `name` with `defineOptions`, then open it with that same component name string. The string resolves the same way as writing `<UserDetail>` in that component's template:
 
-```ts
+```vue
+<script setup>
+defineOptions({ name: 'UserDetail' })
+
 const friendDialog = useDialog('UserDetail')
+</script>
 ```
 
-This is an advanced technique, not something needed in everyday usage. Without an explicit `name`, the string does not point at the current component.
+This is an advanced technique, not something needed in everyday usage. `name` must match the string you pass in.
