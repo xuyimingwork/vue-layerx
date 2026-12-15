@@ -87,4 +87,15 @@ describe('useLayerViewRender (Vue 2.7 tree)', () => {
     expect(data?.on?.['update:modelValue']).toBe(onUpdate)
     expect(data?.key).toBe(2)
   })
+
+  it('should return null when the bound has no container component', () => {
+    expect(renderBound(shallowRef({}))).toBeNull()
+    expect(
+      renderBound(
+        shallowRef({
+          container: { props: {}, slots: {} },
+        } as LayerBound),
+      ),
+    ).toBeNull()
+  })
 })
