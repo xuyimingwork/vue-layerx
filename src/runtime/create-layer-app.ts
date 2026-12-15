@@ -75,10 +75,17 @@ export function createLayerApp(options: {
     if (platform) return
     prepare()
     try {
-      // Assign before mount: LayerApp setup() reads `platform` synchronously.
       platform = createPlatformRoot({ root: LayerApp, host: host.value })
       platform.mount(el!)
     } catch (err) {
+      // Roll back the portal (`el` / `platform`) and rethrow the mount error.
+      // Do not call `close()` or reset Instance state (`visible`, pending confirm):
+      // a mount failure is an infrastructure error, not a session close.
+      // Automatically settling confirm here would conflate the two and require
+      // callers to handle a new failure outcome. Mount failures are also generally
+      // unexpected errors to fix, not transient failures to retry automatically.
+      // `visible` is independent of `mounted` (e.g. in SSR), so the session
+      // remains active until explicitly closed or unmounted.
       unmount()
       throw err
     }
