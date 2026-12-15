@@ -48,3 +48,28 @@ for (const type of ['json', 'json-summary', 'lcov', 'html', 'text', 'text-summar
 }
 
 console.log(`[merge-coverage] wrote reports under ${path.relative(root, outDir)}/`)
+
+/** CI gate on the merged report. Per-suite runs stay below this; only the merge is gated. */
+const GATES = [
+  { key: 'statements', op: '>=', min: 100 },
+  { key: 'functions', op: '>=', min: 100 },
+  { key: 'lines', op: '>=', min: 100 },
+  { key: 'branches', op: '>=', min: 97 },
+]
+
+const summary = map.getCoverageSummary().toJSON()
+const failures = []
+for (const gate of GATES) {
+  const pct = summary[gate.key].pct
+  const requireLabel = `${gate.op} ${gate.min}%`
+  const ok = typeof pct === 'number' && (gate.op === '>' ? pct > gate.min : pct >= gate.min)
+  console.log(
+    `[merge-coverage] ${gate.key.padEnd(11)} ${String(pct).padStart(6)}%  require ${requireLabel}${ok ? '' : '  FAIL'}`,
+  )
+  if (!ok) failures.push(`${gate.key} ${pct}% (require ${requireLabel})`)
+}
+
+if (failures.length > 0) {
+  console.error(`[merge-coverage] CI coverage gate failed:\n${failures.map((line) => `  - ${line}`).join('\n')}`)
+  process.exit(1)
+}
