@@ -4,7 +4,7 @@ import type { LayerClosePayload } from '@/types/confirm'
 import { DEFAULT_CONTAINER_MODEL, toModelUpdateProp } from '@/compat'
 
 type AnyFn = (...args: unknown[]) => unknown
-type CloseFn = (payload?: LayerClosePayload) => void
+type CloseFn = (payload: LayerClosePayload) => void
 
 /** Call user handler (if any), then always run `after` in `finally`. */
 function withFinally(fn: AnyFn | undefined, after: AnyFn): AnyFn {
@@ -26,7 +26,7 @@ export function bindContainerModel(
   containerProps: LayerProps,
   visible: boolean,
   model: string,
-  close: (payload?: LayerClosePayload) => void,
+  close: (payload: LayerClosePayload) => void,
 ): LayerProps {
   const key = toModelUpdateProp(model)
   const event = toEvent(key)
@@ -48,7 +48,7 @@ export function bindContainerModel(
 export function bindCloseOn(
   contentProps: LayerProps,
   closeOn: CloseOn | undefined,
-  close: (payload?: LayerClosePayload) => void,
+  close: (payload: LayerClosePayload) => void,
 ): LayerProps {
   if (!closeOn || Object.keys(closeOn).length === 0) return contentProps
   const listeners: LayerProps = {}

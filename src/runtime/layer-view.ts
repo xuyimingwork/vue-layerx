@@ -38,12 +38,12 @@ function useLayerBound({
   store,
   defineStore,
   visible,
-  onUpdateVisible,
+  close,
 }: {
   store: LayerInstanceStoreWithTemplate
   defineStore: LayerViewStoreWithTemplate
   visible: ComputedRef<boolean>
-  onUpdateVisible: (value: boolean, payload?: LayerClosePayload) => void
+  close: (payload: LayerClosePayload) => void
 }): ComputedRef<LayerBound> {
   const containerLife = useLayerNodeLife()
   const contentLife = useLayerNodeLife()
@@ -75,16 +75,16 @@ function useLayerBound({
     const container = containerLife.bind()
     const content = contentLife.bind()
 
-    const close = (payload?: LayerClosePayload) => {
-      if (payload?.source === 'container' && container.expired) return
-      if (payload?.source === 'content' && content.expired) return
-      onUpdateVisible(false, payload)
+    const _close = (payload: LayerClosePayload) => {
+      if (payload.source === 'container' && container.expired) return
+      if (payload.source === 'content' && content.expired) return
+      close(payload)
     }
 
     return bindLayer({
       fragment: withRefs.value,
       visible: visible.value,
-      close,
+      close: _close,
       toContainerProps: container.toProps,
       toContentProps: content.toProps,
     })
@@ -186,7 +186,7 @@ export function createLayerView(options?: {
       },
     },
     emits: {
-      'update:visible': (_visible: boolean, _payload?: LayerClosePayload) => true,
+      close: (_payload: LayerClosePayload) => true,
     },
     setup(props, { emit }) {
       const visible = computed(() => props.visible)
@@ -200,7 +200,7 @@ export function createLayerView(options?: {
         store: props.store,
         defineStore,
         visible,
-        onUpdateVisible: (value, payload) => emit('update:visible', value, payload),
+        close: (payload) => emit('close', payload),
       })
       useWarnMissingContainer(visible, bound)
 

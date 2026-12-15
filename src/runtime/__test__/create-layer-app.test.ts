@@ -36,8 +36,7 @@ function createTestApp() {
     store,
     state,
     host,
-    onUpdateVisible: (value, payload) => {
-      if (value) return
+    close: (payload) => {
       close(payload)
     },
   })
@@ -121,8 +120,7 @@ describe('createLayerApp', () => {
       store,
       state,
       host,
-      onUpdateVisible: (value) => {
-        if (value) return
+      close: () => {
         state.visible = false
       },
     })
@@ -348,8 +346,7 @@ describe('createLayerApp / SSR', () => {
       store,
       state,
       host,
-      onUpdateVisible: (value) => {
-        if (value) return
+      close: () => {
         state.visible = false
       },
     })

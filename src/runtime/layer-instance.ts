@@ -85,11 +85,11 @@ export function createLayerInstance({
     state.visible = true
   }
 
-  const close = (payload: LayerClosePayload = {}) => {
+  const close = (payload: LayerClosePayload) => {
     if (confirming) {
       const args = payload.args ?? []
       const result: LayerConfirmResult = {
-        source: payload.source!,
+        source: payload.source,
         event: payload.event,
         args,
         data: args[0],
@@ -105,11 +105,7 @@ export function createLayerInstance({
     store,
     state,
     host,
-    onUpdateVisible: (value, payload) => {
-      /* v8 ignore next -- @preserve */
-      if (value) return
-      close(payload)
-    },
+    close,
   })
 
   const dispose = () => {

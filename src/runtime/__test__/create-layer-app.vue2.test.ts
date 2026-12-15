@@ -36,8 +36,7 @@ function createTestApp() {
     store,
     state,
     host,
-    onUpdateVisible: (value) => {
-      if (value) return
+    close: () => {
       state.visible = false
     },
   })

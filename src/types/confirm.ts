@@ -20,12 +20,12 @@ export interface LayerCloseOptions {
 }
 
 /**
- * Internal close payload (bind / emit second arg / dispose).
+ * Internal close payload (argument of `close`: bind / LayerView / dispose).
  * Not part of the public package surface.
  */
 export type LayerClosePayload = {
   confirmed?: boolean
-  source?: LayerConfirmSource
+  source: LayerConfirmSource
   event?: string
   args?: unknown[]
 }

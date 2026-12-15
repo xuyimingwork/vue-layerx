@@ -39,9 +39,9 @@ export function createLayerApp(options: {
   store: LayerInstanceStoreWithTemplate
   state: LayerAppState
   host: ShallowRef<LayerHost | null>
-  onUpdateVisible: (value: boolean, payload?: LayerClosePayload) => void
+  close: (payload: LayerClosePayload) => void
 }): LayerAppHandle {
-  const { store, state, host, onUpdateVisible } = options
+  const { store, state, host, close } = options
 
   let el: HTMLElement | null = null
   let platform: PlatformRootHandle | null = null
@@ -59,11 +59,7 @@ export function createLayerApp(options: {
           toPlatformVNodeData({
             visible: state.visible,
             store,
-            'onUpdate:visible': (value: boolean, payload?: LayerClosePayload) => {
-              /* v8 ignore next -- @preserve */
-              if (value) return
-              onUpdateVisible(false, payload)
-            },
+            onClose: close,
           }) as never,
         )
     },
