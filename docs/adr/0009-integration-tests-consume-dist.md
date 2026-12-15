@@ -132,7 +132,6 @@ pnpm test:coverage:merge               # → coverage/（istanbul merge）
 实现时必须改，避免贡献者仍按旧规则写 `@/index` 集成：
 
 - [TESTING.md](../../TESTING.md)：路径改为 `tests-vue3`；import 规则改为 `vue-layerx`；写明 fixture 划分、「集成前须 build」、coverage 双跑。
-- [DESIGN.md](../../DESIGN.md)：测试布局与目录说明同步。
 - [README.md](../../README.md)（及贡献说明若有）：「集成消费 dist」与推荐命令（集成前须 build；CI/`prepublishOnly` 可并行）。
 
 ### 7. 与 ADR 0008 的边界与顺序
@@ -162,7 +161,7 @@ pnpm test:coverage:merge               # → coverage/（istanbul merge）
 - 集成失败更能代表「用户装包后」的行为；顺带锁住 `exports` / 公开 `.d.ts`。
 - 根包测试更快、职责更清晰（只 unit）；源码覆盖率由 unit + 集成 alias 趟合并得到，与 dist 门禁解耦。
 - 依赖库的 fixture 在 unit / 集成各有一份（或 unit 更薄），接受少量重复，换隔离正确性。
-- 迁移有一次性成本：搬用例、拆 fixture、改 import、改 CI / scripts、workspace 与 TESTING/DESIGN/README。
+- 迁移有一次性成本：搬用例、拆 fixture、改 import、改 CI / scripts、workspace 与 TESTING/README。
 - **阻塞** ADR 0008 的实现开工条件之一：本篇落地后，Vue 2 线可同构增加 `tests-vue2`（`vue@2.7` + `@vue/test-utils@1` + `vue-layerx: workspace:*`），无需再讨论「集成测源码还是测包」。
 
 ---
@@ -177,4 +176,4 @@ pnpm test:coverage:merge               # → coverage/（istanbul merge）
 - [x] coverage：unit + 集成 alias 趟可合并；CI 无 100% threshold
 - [x] 根 `pnpm test` / `pnpm test:unit` 仅 unit 且仍绿
 - [x] `pnpm --filter <tests-vue3> test` 在 build 后全绿
-- [x] `TESTING.md` / `DESIGN.md` / `README.md` 已按上列决策改完
+- [x] `TESTING.md` / `README.md` 已按上列决策改完

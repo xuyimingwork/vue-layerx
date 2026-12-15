@@ -24,7 +24,7 @@ UserDialog（逻辑组合体）= BaseDialog + UserForm
 h(container, { modelValue: visible, … }, { default: () => h(content) })
 ```
 
-merge 优先级：`open > use > define > create`（[`DESIGN.md`](../../DESIGN.md)）。
+merge 优先级：`open > use > define > create`（[深入配置体系](../guide/extra/layer-config-system.md)）。
 
 ---
 
@@ -170,7 +170,7 @@ merge → adapt（可把 container.component 换成 LayerNoContainer）
 
 ## 参考
 
-- [DESIGN.md](../../DESIGN.md)
+- [渐进式迁移](../guide/basics/usage.md#渐进式迁移)
 - [`src/shared/layer-no-container.ts`](../../src/shared/layer-no-container.ts)
 - [`src/runtime/layer-view.ts`](../../src/runtime/layer-view.ts)
 - [ADR 0002](./0002-open-use-override-container-component.md)

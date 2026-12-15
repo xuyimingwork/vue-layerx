@@ -3,7 +3,7 @@
 - **状态**：Accepted（维持白名单；未知字段非公共契约；扩展机制待定）
 - **日期**：2026-07-14
 - **定稿**：2026-07-15
-- **关联**：[ADR 0003](./0003-reactive-layer-config.md)（`adapter` 挂 `store.create`）；[DESIGN.md](../../DESIGN.md) merge → adapt → bind
+- **关联**：[ADR 0003](./0003-reactive-layer-config.md)（`adapter` 挂 `store.create`；merge → adapt → refs → bind）
 
 ---
 
@@ -158,5 +158,4 @@ interface LayerConfigFragment {
 ## 参考
 
 - [ADR 0003 §5 adapter → store.create](./0003-reactive-layer-config.md)
-- [DESIGN.md 核心管线](../../DESIGN.md)
 - [`src/config/fragment.ts`](../../src/config/fragment.ts) / [`node.ts`](../../src/config/node.ts) / [`bind.ts`](../../src/config/bind.ts)

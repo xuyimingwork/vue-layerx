@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-08-04
-- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D0.14（同包一份 `.d.ts`）；[ADR 0011](./0011-dollar-open-content-props-sugar.md)（`$open` / `$confirm`）；[`DESIGN.md`](../../DESIGN.md)「类型提示」
+- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D0.14（同包一份 `.d.ts`）；[ADR 0011](./0011-dollar-open-content-props-sugar.md)（`$open` / `$confirm`）；[API](../guide/reference/api.md)
 
 ---
 

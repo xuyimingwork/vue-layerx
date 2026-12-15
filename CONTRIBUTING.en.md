@@ -68,10 +68,19 @@ demos-vue2/     Vue 2.7 demos
 docs/           docs site and ADRs (usage chapters live in docs/shared)
 ```
 
+`src/` is layered along the data flow. An upper layer may import a lower one:
+
+- `types` depends only on Vue's types
+- `shared` depends only on `types`
+- `compat` depends only on `types` and `shared` (Vue 2.7 / 3 forks stay in `src/compat/vue2` and `src/compat/vue3`)
+- `config` may depend on `types`, `shared`, and `compat`, and does not import `runtime` or `api`
+- `runtime` does not import `api`
+- `api` is the outermost layer and may import every layer above
+
 ## Tests
 
 - Unit tests live next to the source in `src/**/__test__/`.
 - Integration tests are organized by public API, one file each, and **only consume `dist`**.
 - Name test cases `should … when …`.
 
-See [TESTING.md](./TESTING.md) for details and [DESIGN.md](./DESIGN.md) for design background.
+See [TESTING.md](./TESTING.md) for details. Design decisions are in the [ADRs](./docs/adr/README.md).

@@ -68,10 +68,19 @@ demos-vue2/     Vue 2.7 示例
 docs/           文档站与 ADR（用法三章源在 docs/shared）
 ```
 
+`src/` 按数据流分层，只允许上层引用下层：
+
+- `types` 只依赖 Vue 的类型
+- `shared` 只依赖 `types`
+- `compat` 只依赖 `types` 与 `shared`（Vue 2.7 / 3 的分端实现留在 `src/compat/vue2` 与 `src/compat/vue3`）
+- `config` 可依赖 `types`、`shared`、`compat`，不引用 `runtime`、`api`
+- `runtime` 不引用 `api`
+- `api` 在最外层，可以引用以上各层
+
 ## 测试
 
 - 单元测试写在源码旁的 `src/**/__test__/`。
 - 集成测试按公开 API 分文件，**只消费 `dist`**。
 - 用例命名使用 `should … when …`。
 
-详见 [TESTING.md](./TESTING.md)；设计背景见 [DESIGN.md](./DESIGN.md)。
+详见 [TESTING.md](./TESTING.md)。设计取舍见 [ADR](./docs/adr/README.md)。

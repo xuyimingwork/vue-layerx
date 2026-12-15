@@ -3,7 +3,8 @@
 - **状态**：Accepted（已实现）
 - **日期**：2026-07-14
 - **修订**：2026-12-09 — 补充禁 `open(() => …)` 的理由（声明点 vs 交互点；临时 ref/computed 的 owner）；补充「仅配置根 live、字段级 Ref 非 live」的辨析（语义 vs `toReactive` 附带行为）
-- **关联**：[DESIGN.md](../../DESIGN.md) merge / store 管线；[ADR 0004](./0004-merge-unknown-fields.md)（未知字段白名单与 adapter 入参）
+- **修订**：2026-12-15 — 管线顺序补上 adapter 之后、bind 之前并入 `refs`
+- **关联**：[ADR 0004](./0004-merge-unknown-fields.md)（未知字段白名单与 adapter 入参）；用户侧合并顺序见 [深入配置体系](../guide/extra/layer-config-system.md)
 
 ---
 
@@ -79,10 +80,11 @@ useLayer(Form, { props: { id: selectedId } }) // selectedId 为 Ref —— 不�
 MaybeRefOrGetter
   → computed(() => toFragment*(toValue(source)) …)  // create 桶可附带 adapter
   → create 直接放入 store；use / define 经 setup(key, computed) 成为该 key 的活跃记录
-  → LayerView 读 store.* getter → merge → 取出 adapter → adapt → bind → h()
+  → LayerView 读 store.* getter → merge → 取出 adapter → adapt → 并入 refs → bind → h()
 ```
 
 - **不**用 `watch` + 赋值同步；依赖收集由 computed 承担。
+- `refs` 在 adapter 之后、bind 之前并入 fragment。`props.ref` 串联时，框架内部 ref 先于各层用户 ref。
 - 热更新只重 merge / 更 props；**不**因配置变化 bump content key（倒计时 title 不拆 content）。
 - `component` 字段随整包 `toValue` 更新。已打开时组件身份变了靠 vnode 类型 remount content（当前不涨 `openId`）；其它字段仍对齐「已打开再 `open` 只更配置」。`contentId`（render 侧 content `key`）与 `openId`（打开计数）是两套概念；LayerView 目前把 `openId` 当作 `contentId` 传入。
 
@@ -205,7 +207,7 @@ const adapted = adapter ? adapter(fragment) : fragment
 ## 后果
 
 - **兼容**：现有 plain 入参行为保持；仅扩展可传入 ref/getter/`computed`。
-- **文档**：DESIGN / API 需写明各 API live vs `open` 快照，以及 clone 偏覆盖继承父 live。
+- **文档**：各 API live vs `open` 快照见 [深入配置体系](../guide/extra/layer-config-system.md)；clone 偏覆盖、继承父 live 以本文 §3 为准。
 - **测试**：倒计时 title 不 remount；空参 `open` + `use` getter；`createLayer` getter；clone 覆盖 `id` 后 `locale` 仍跟父；LayerTemplate 仍只写 `*:template`；嵌套 `Ref` 在 open/use/create/define 均透传且改 `.value` 不推 props（防 `toReactive` 误 live）。
 
 ---
@@ -219,6 +221,7 @@ const adapted = adapter ? adapter(fragment) : fragment
 | `open` | 仅 plain 快照（禁 getter：交互点不挂订阅 / 避免无稳定 owner 的临时响应式；见 §4） |
 | 实现 | store 挂 computed，一路派生，无 watch 写回 |
 | `adapter` | 写入 `store.create`，merge 后取出再 adapt；不单独传 prop |
+| `refs` | adapter 之后、bind 之前并入；internal ref 先于用户 `props.ref` |
 | `*:template` 桶 | 每代一份 plain slots，经 `setup()` 挂到 getter；不整体赋值 |
 | clone 对父 `use` | live fold；clone source 可 live；strip 父 `props.ref` |
 | 配置变化与 content remount | 不 bump content key；组件身份变化靠类型 remount；`openId` 仅 false→true |
@@ -227,5 +230,5 @@ const adapted = adapter ? adapter(fragment) : fragment
 
 ## 参考
 
-- [DESIGN.md](../../DESIGN.md) — merge 管线、`open` 快照语义（本文扩展 define/use/create/clone 为 live）
+- [深入配置体系](../guide/extra/layer-config-system.md) — 用户侧合并顺序；本文把 define / use / create / clone 定为 live，`open` 保持快照
 - Vue `MaybeRefOrGetter` / `toValue` / `reactive` 自动解包

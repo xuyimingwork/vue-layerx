@@ -9,7 +9,7 @@
 
 ## 背景
 
-[`DESIGN.md`](../../DESIGN.md) 已约定 **`open` 可覆盖 `container.component`**（merge 最高 tier，仍走该实例工厂的 `adapter`），并标注为 **进阶能力**。
+**`open` 可覆盖 `container.component`**（merge 最高 tier，仍走该实例工厂的 `adapter`），属进阶能力。用法见 [Adapter](../guide/basics/adapter.md)。
 
 [ADR 0001](./0001-legacy-monolith-progressive-adoption.md) 定稿：存量单体通过把 `container.component` 换成 **`LayerNoContainer`**（透明容器 + props 投影；常见于项目 **adapter** 按 content 组件切换）；也允许在 `use` / `open` 显式传入。
 
@@ -89,6 +89,6 @@ adapter 可改回或再次改写 `use` / `open` 写入的 `container.component`�
 
 ## 参考
 
-- [DESIGN.md](../../DESIGN.md)
+- [Adapter](../guide/basics/adapter.md)
 - [ADR 0001](./0001-legacy-monolith-progressive-adoption.md)
 - 集成测试：`tests-vue3/integration/layer-config.test.ts`（`component override`）

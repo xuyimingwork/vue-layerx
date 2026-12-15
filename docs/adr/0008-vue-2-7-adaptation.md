@@ -2,7 +2,8 @@
 
 - **状态**：Accepted（**已实现**；前置 [ADR 0009](./0009-integration-tests-consume-dist.md) 已完成）
 - **日期**：2026-07-28
-- **关联**：[DESIGN.md](../../DESIGN.md) 兼容性；[ADR 0001](./0001-legacy-monolith-progressive-adoption.md)；[ADR 0002](./0002-open-use-override-container-component.md)；[ADR 0003](./0003-reactive-layer-config.md)；[ADR 0009](./0009-integration-tests-consume-dist.md)（Vue 3 集成迁独立包 / 只消费 dist，**须先完成**）
+- **修订**：2026-12-15 — D2.3 的 content key 规则改指 [ADR 0003](./0003-reactive-layer-config.md)，不再在本文重述一套 key 算法
+- **关联**：[Vue 2.7 兼容](../guide/start/vue2.md)；[ADR 0001](./0001-legacy-monolith-progressive-adoption.md)；[ADR 0002](./0002-open-use-override-container-component.md)；[ADR 0003](./0003-reactive-layer-config.md)；[ADR 0009](./0009-integration-tests-consume-dist.md)（Vue 3 集成迁独立包 / 只消费 dist，**须先完成**）
 
 ---
 
@@ -362,16 +363,16 @@ Vue 3：NoContainer 仍走 Teleport 树，把 `container.props`（含 model）�
 
 #### D2.3 `contentId` / key 策略
 
-Vue 3：`contentId` 在打开（`visible` false→true）或已打开时 `content.component` 变化时递增，作 content 的 `key`。props / 配置变化不递增。换容器靠 Teleport park，**不**另涨 key。
+content 的 vnode `key` 与 Vue 3 相同，规则见 [ADR 0003](./0003-reactive-layer-config.md)。本篇只决定 2.7 不另造 key 空间：不加 `containerKey`；换容器重刷靠父组件 type 变化的自然 diff（Vue 3 靠 Teleport park）。
 
 | 选项 | 内容 |
 |------|------|
-| A | 2.7：`key = contentId` 只在 visible false→true 递增；换容器另用 `containerKey` 迫使整树重建 |
+| A | 2.7：key 只在 visible false→true 递增；换容器另用 `containerKey` 迫使整树重建 |
 | B | 换容器与重新 open 共用同一 key 空间（任一变化都 ++） |
 | C | 不做稳定 key，依赖 Vue 2 默认原地 patch（**不推荐**，换容器可能状态错乱） |
-| D | **与 Vue 3 相同**：仅 `contentId`（打开，或已打开时组件身份变化，才 ++）；**不**为换容器加 `containerKey`——换容器重刷靠父组件 type 变化的自然 diff |
+| D | **与 Vue 3 相同**（content key 见 ADR 0003）；不为换容器加 `containerKey`。换容器重刷靠父组件 type 变化的自然 diff |
 
-- **决策**：**D**（与现行一致）— `contentId` 逻辑对齐 `layer-view.ts`；不为 2.7 单独发明 key 空间。
+- **决策**：**D** — Vue 2.7 与 Vue 3 共用同一套 content key（ADR 0003），不为 2.7 单独发明 key 空间，不加 `containerKey`。
 
 #### D2.4 容器 `default` 插槽被 UI 库吃掉 / 不渲染
 
@@ -808,7 +809,7 @@ D1.5 D（D0.17：一篇 Vue 2 兼容说明；无 playground）
 D1.6 A（D0.17：best-effort / 最大努力，无 SLA）
 D2.1 A（D0.5：NoContainer 全投影，与 Vue 3 语义一致）
 D2.2 D（与 Vue 3 同语义；无 Teleport → 换 container 自然 remount）
-D2.3 D（contentId 同 Vue 3：打开或已打开时组件身份变化才 ++；无 containerKey）
+D2.3 D（content key 同 Vue 3，见 ADR 0003；无 containerKey）
 D2.4 与 Vue 3 相同（D0.16：无 fallback；假定容器渲染 default）
 D2.5 A（D0.18：无额外 wrapper）
 D2.6 A（D0.18：对外 VNode 函数；compat 侧转 slots）

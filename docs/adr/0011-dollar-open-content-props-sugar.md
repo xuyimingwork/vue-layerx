@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-07-31
-- **关联**：[DESIGN.md](../../DESIGN.md) `useX` / `open` 与 `LayerConfigContent`；[`LayerInstance`](../../src/types/instance.ts)；[ADR 0012](./0012-typed-content-container-props.md)（props 泛型）
+- **关联**：[API · LayerInstance](../guide/reference/api.md#layerinstance)；[`LayerInstance`](../../src/types/instance.ts)；[ADR 0012](./0012-typed-content-container-props.md)（props 泛型）
 
 ---
 
@@ -106,7 +106,7 @@ instance.$confirm(contentProps?)
 
 - **下版本实现清单**：`LayerInstance` 增加 `$open` / `$confirm`；运行时委托；测试（等价性、无参、与 `confirm` busy 行为一致）；指南 / API / 最佳实践改默认示例。 → **已完成**
 - **API 审查**：若有人提议 `$open({ props, container })` 或让 `$open` 接受完整 config → 违背本决策。
-- **DESIGN.md**（落地时）：在 `LayerInstance` / `open` 节增补 `$open` / `$confirm` 一行等价说明。 → **已完成**
+- **API**（落地时）：在 LayerInstance 写明 `$open(props)` ≡ `open({ props })`、`$confirm(props)` ≡ `confirm({ props })`。 → **已完成**（见 [API · LayerInstance](../guide/reference/api.md#layerinstance)）
 
 ---
 

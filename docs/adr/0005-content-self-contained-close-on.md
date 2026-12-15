@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-07-17
-- **关联**：[DESIGN.md](../../DESIGN.md) `defineLayer` / `closeOn`；[`LayerDefine`](../../src/types/instance.ts) vs [`LayerInstance`](../../src/types/instance.ts)
+- **关联**：[`LayerDefine`](../../src/types/instance.ts) vs [`LayerInstance`](../../src/types/instance.ts)；用户指南 [关闭弹窗](../guide/basics/usage.md#关闭弹窗)、[CloseOnRaw](../guide/reference/api.md#closeonraw)
 
 ---
 
@@ -44,7 +44,7 @@ vue-layerx 使用 content 的方式，应与**其它任何父组件**使用 cont
 content.emit('success')  →  closeOn 接线  →  LayerInstance.close()
 ```
 
-`closeOn` 声明「哪些 emit 触发 close」，在 bind 阶段写成 content 的 `onXxx`（见 DESIGN.md）。关层始终在 content **之外**完成。
+`closeOn` 声明「哪些 emit 触发 close」，在 bind 阶段写成 content 的 `onXxx`（见 [关闭弹窗](../guide/basics/usage.md#关闭弹窗)）。关层始终在 content **之外**完成。
 
 心智模型：先把 content 当普通组件（事件契约自洽），再声明弹层如何**依据事件反应**；`UserForm` + `defineLayer` ≈ 以前的 `UserDialog`。弹层反应不了时，优先补事件或事件数据，而不是给 content `close()`。`closeOn.when` 是事件发生后对载荷的**同步**判断（见用户指南 [关闭弹窗](../guide/basics/usage.md#关闭弹窗)）；异步离开确认不在此列（[ADR 0010](./0010-no-framework-before-close.md)）。
 
@@ -111,7 +111,7 @@ vue-layerx 要引导的是相反方向：**content 实现为通用组件**，弹
 
 - API 审查：给 `defineLayer` / content 增加关层捷径 = 违背本决策。
 - 「提交后关层」= content `emit` + 任一 tier 的 `closeOn`；「外部强制关」= `LayerInstance.close()`。
-- DESIGN.md：`closeOn` 与 `LayerDefine` **能力**无关（无 `close`），但 define tier **可贡献**默认 `closeOn`。
+- `closeOn` 与 `LayerDefine` **能力**无关（无 `close`），但 define tier **可贡献**默认 `closeOn`。
 
 ---
 

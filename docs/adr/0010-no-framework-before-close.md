@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（刻意不做）
 - **日期**：2026-07-31
-- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（content 不调 `close`；关层经 emit + `closeOn`）；[DESIGN.md](../../DESIGN.md)「关闭行为」中 `beforeClose` 透传说明；实践 [容器与内容的设计哲学](../guide/extra/split-container-content.md)、[综合案例](../guide/cookbook/form-workflow.md)
+- **关联**：[ADR 0005](./0005-content-self-contained-close-on.md)（content 不调 `close`；关层经 emit + `closeOn`）；实践 [容器与内容的设计哲学](../guide/extra/split-container-content.md)、[综合案例](../guide/cookbook/form-workflow.md)
 
 ---
 
@@ -16,7 +16,7 @@
 | 容器 UI | X / 遮罩 / ESC；壳上「取消」若走容器关层管线 | `container` |
 | 命令式 | `LayerInstance.close()` | `instance` |
 
-容器组件（如 Element Plus `ElDialog`）自带 `beforeClose`：在**容器自己的**关闭流程里拦截。vue-layerx 将其视为 **container.props**，merge 后透传，**框架不介入**，与 `closeOn` 无关（见 DESIGN.md）。
+容器组件（如 Element Plus `ElDialog`）自带 `beforeClose`：在**容器自己的**关闭流程里拦截。vue-layerx 将其视为 **container.props**，merge 后透传，**框架不介入**，与 `closeOn` 无关。
 
 产品常有「未保存离开要确认」。容易想到：框架是否应提供类似 `onBeforeRouteLeave` 的 **layer 级** `onBeforeClose` / `beforeLeave`，统一罩住所有 `close` 路径？
 
@@ -87,7 +87,7 @@
 
 - API 审查：新增 layer 级 `onBeforeClose` / `beforeLeave` / inject `close` 式离开闸 = 违背本决策（除非将来另开 ADR 推翻）。
 - 文档 / 实践：综合案例示范 `BaseDialog` + `handleClose`、内容 `defineLayer` 配 `beforeClose`、成功走 `emit` + `closeOn`。
-- DESIGN：维持「`beforeClose` 透传、框架不介入、与 `closeOn` 无关」；本 ADR 解释**为何不升级为框架守卫**。
+- 维持「`beforeClose` 透传、框架不介入、与 `closeOn` 无关」；本 ADR 解释**为何不升级为框架守卫**。
 
 ---
 

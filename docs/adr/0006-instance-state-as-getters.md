@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-07-22
-- **关联**：[DESIGN.md](../../DESIGN.md) `LayerInstance`；[`LayerInstance`](../../src/types/instance.ts)；[ADR 0005](./0005-content-self-contained-close-on.md)（实例 vs define 分工）
+- **关联**：[API · LayerInstance](../guide/reference/api.md#layerinstance)；[`LayerInstance`](../../src/types/instance.ts)；[ADR 0005](./0005-content-self-contained-close-on.md)（实例 vs define 分工）
 
 ---
 
