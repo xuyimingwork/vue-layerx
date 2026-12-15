@@ -62,7 +62,7 @@ function createLayerViewContentVNode({
   return h(
     resolveDynamicComponent(content.component) as Component,
     toPlatformVNodeData(props),
-    toPlatformSlots(content.slots ?? {}),
+    toPlatformSlots(content.slots),
   )
 }
 

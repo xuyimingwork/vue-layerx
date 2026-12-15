@@ -40,7 +40,7 @@ let uid = 0
 const LayerSlotFragment = defineComponent({
   name: 'LayerSlotFragment',
   setup(_, { slots }) {
-    return () => toComponentRoot(slots.default?.() ?? null)
+    return () => toComponentRoot(slots.default?.())
   },
 })
 

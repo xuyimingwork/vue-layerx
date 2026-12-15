@@ -1,4 +1,3 @@
-import * as Vue from 'vue'
 import { h, type Component, type Ref, type VNode, getCurrentInstance } from 'vue'
 import type { LayerBound, LayerBoundNode } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
@@ -54,7 +53,7 @@ function createContentVNode({
   })
   return h(resolveDynamicComponent(content.component) as Component, {
     ...toPlatformVNodeData(flat),
-    ...toPlatformSlots(content.slots ?? {}),
+    ...toPlatformSlots(content.slots),
   })
 }
 
@@ -78,7 +77,7 @@ export function useLayerViewRender(
 
 const camelizeRE = /-(\w)/g
 const camelize = (str: string) =>
-  str.replace(camelizeRE, (_, c) => (c ? c.toUpperCase() : ''))
+  str.replace(camelizeRE, (_, c: string) => c.toUpperCase())
 const capitalize = (str: string) =>
   str.charAt(0).toUpperCase() + str.slice(1)
 
@@ -86,7 +85,8 @@ function resolveDynamicComponent(comp: unknown): any {
   if (typeof comp !== 'string') return comp
 
   const vm = (getCurrentInstance() as any)?.proxy
-  const assets = vm?.$options?.components || (Vue as any).options?.components
+  // Globals live on this object's prototype, so a truthy local map is enough.
+  const assets = vm?.$options?.components
 
   if (assets) {
     const camelized = camelize(comp)
