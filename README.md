@@ -64,7 +64,7 @@ dialog.$open()
 - 支持 Vue 3.3+（含 [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)）& [2.7](https://xuyimingwork.github.io/vue-layerx/guide/start/vue2)
 - 支持服务端渲染（SSR）
 - 支持 Vue DevTools 查看
-- 零第三方依赖
+- 无额外运行时依赖（仅 peer：`vue`）
 - 完整 TypeScript 类型支持
 - [100% 测试覆盖](https://xuyimingwork.github.io/vue-layerx/guide/reference/testing)
 
@@ -181,7 +181,7 @@ const dialog = useDialog('UserForm')
 
 > 解析规则见 [useLayer](#uselayer)。自引用避免循环依赖见 [嵌套同款详情](https://xuyimingwork.github.io/vue-layerx/guide/cookbook/nested-self)。
 
-#### 3. 在任意场景调用实例方法
+#### 3. 随处调用实例方法
 
 ```ts
 // src/views/UserList.vue setup 或 template
@@ -196,6 +196,8 @@ dialog.open({ props: { id: 1 } })
 // 关闭弹窗
 dialog.close()
 ```
+
+> 可在实例预期生命周期内任意处调用这些方法。实例会绑定到 Host 组件，由 Host 持有其上下文与生命周期。跨组件或跨路由共享实例时，见 [上下文与生命周期](https://xuyimingwork.github.io/vue-layerx/guide/basics/context-lifecycle)。
 
 > 打开状态下再次 `$open` / `open` 会**整体替换**上一次的 open 配置：`$open({ id: 1 })` 后 `$open({ mode: 'create' })`，`id` 参数会被覆盖。
 

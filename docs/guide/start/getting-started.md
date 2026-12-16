@@ -10,7 +10,7 @@ pnpm add vue-layerx
 npm install vue-layerx
 ```
 
-需要 Vue `^3.3.0` 或 `^2.7.0`。同一套 API，Vue 2.7 差异见 [Vue 2.7](/guide/start/vue2)。
+需要 Vue `^3.3.0` 或 `^2.7.0`。公开 API 相同；少量运行时默认值不同（如容器 `model`）。见 [Vue 2.7](/guide/start/vue2)。
 
 ## 三步上手
 

@@ -44,7 +44,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 
 vue-layerx runs **{{ stats.total }}** test cases across multiple tiers to guarantee **{{ pct(stats.coverage.lines) }}** source line coverage.
 
-> {{ loc(stats.loc?.source) }} lines of source SLOC vs. {{ loc(stats.loc?.test) }} lines of test SLOC—a test-to-source ratio of {{ ratio(stats.loc?.testPerSource) }}:1, well above the typical 1:1–1.5:1 open-source average, ensuring high reliability.<el-tooltip content="Source / test lines are industry-standard SLOC (non-blank, non-comment lines: src library code vs. src/**/__test__ + tests*)" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC definition"><Warning /></el-icon></el-tooltip>
+> {{ loc(stats.loc?.source) }} lines of source SLOC vs. {{ loc(stats.loc?.test) }} lines of test SLOC—a test-to-source ratio of {{ ratio(stats.loc?.testPerSource) }}:1, well above the typical 1:1–1.5:1 open-source average, demonstrating a substantial investment in behavioral and type-level verification.<el-tooltip content="Source / test lines are industry-standard SLOC (non-blank, non-comment lines: src library code vs. src/**/__test__ + tests*)" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC definition"><Warning /></el-icon></el-tooltip>
 
 Every release and every CI run executes the full test pipeline:
 

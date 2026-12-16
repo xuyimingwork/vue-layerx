@@ -44,7 +44,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 
 vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保障源码测试覆盖率达到 **{{ pct(stats.coverage.lines) }}**。
 
-> 源码有效代码 {{ loc(stats.loc?.source) }} 行，测试有效代码 {{ loc(stats.loc?.test) }} 行，测试与源码比达到 {{ ratio(stats.loc?.testPerSource) }}:1，远超常规开源项目 1:1 ~ 1.5:1 的平均水平，确保项目的高可靠性。<el-tooltip content="源码 / 测试行数为行业惯例的 SLOC（去掉空行与注释后的有效行；src 库代码 vs src/**/__test__ + tests*）" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC 口径说明"><Warning /></el-icon></el-tooltip>
+> 源码有效代码 {{ loc(stats.loc?.source) }} 行，测试有效代码 {{ loc(stats.loc?.test) }} 行，测试与源码比达到 {{ ratio(stats.loc?.testPerSource) }}:1，远超常规开源项目 1:1 ~ 1.5:1 的平均水平，体现对行为与类型层验证的持续投入。<el-tooltip content="源码 / 测试行数为行业惯例的 SLOC（去掉空行与注释后的有效行；src 库代码 vs src/**/__test__ + tests*）" placement="top"><el-icon class="meta-tip-icon" tabindex="0" aria-label="SLOC 口径说明"><Warning /></el-icon></el-tooltip>
 
 每个版本发布、每一次 CI，都会完整跑一遍测试流水线：
 

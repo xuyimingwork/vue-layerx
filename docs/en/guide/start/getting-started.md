@@ -10,7 +10,7 @@ pnpm add vue-layerx
 npm install vue-layerx
 ```
 
-Requires Vue `^3.3.0` or `^2.7.0`. Same API for both; see [Vue 2.7](/en/guide/start/vue2) for minor differences.
+Requires Vue `^3.3.0` or `^2.7.0`. The public API is the same for both; a few runtime defaults differ (e.g. container `model`). See [Vue 2.7](/en/guide/start/vue2).
 
 ## Three Steps to Start
 

@@ -71,7 +71,7 @@ const dialog = useDialog('UserForm')
 
 > Resolution rules: <ApiRef label="useLayer" slug="uselayer" />. For self-reference without circular imports, see [Nested Self-Referencing Detail](/en/guide/cookbook/nested-self).
 
-### 3. Call instance methods anywhere
+### 3. Call instance methods from anywhere
 
 ```ts
 // src/views/UserList.vue setup or template
@@ -86,6 +86,8 @@ dialog.open({ props: { id: 1 } })
 // Close the layer
 dialog.close()
 ```
+
+> Call these methods from anywhere within the instance's intended lifetime. The instance is bound to a Host component, which owns its context and lifecycle. See [Context & Lifecycle](/en/guide/basics/context-lifecycle) when sharing instances across components or routes.
 
 > Calling `$open` / `open` again while the layer is open **fully replaces** the previous open config: after `$open({ id: 1 })`, calling `$open({ mode: 'create' })` drops the `id` prop.
 

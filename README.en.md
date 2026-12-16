@@ -64,7 +64,7 @@ dialog.$open()
 - Supports Vue 3.3+ (including [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)) & [2.7](https://xuyimingwork.github.io/vue-layerx/en/guide/start/vue2)
 - Server-side rendering (SSR) support
 - Inspectable in Vue DevTools
-- Zero third-party dependencies
+- No additional runtime dependencies (`vue` is the only peer)
 - Full TypeScript type support
 - [100% test coverage](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/testing)
 
@@ -181,7 +181,7 @@ const dialog = useDialog('UserForm')
 
 > Resolution rules: [useLayer](#uselayer). For self-reference without circular imports, see [Nested Self-Referencing Detail](https://xuyimingwork.github.io/vue-layerx/en/guide/cookbook/nested-self).
 
-#### 3. Call instance methods anywhere
+#### 3. Call instance methods from anywhere
 
 ```ts
 // src/views/UserList.vue setup or template
@@ -196,6 +196,8 @@ dialog.open({ props: { id: 1 } })
 // Close the layer
 dialog.close()
 ```
+
+> Call these methods from anywhere within the instance's intended lifetime. The instance is bound to a Host component, which owns its context and lifecycle. See [Context & Lifecycle](https://xuyimingwork.github.io/vue-layerx/en/guide/basics/context-lifecycle) when sharing instances across components or routes.
 
 > Calling `$open` / `open` again while the layer is open **fully replaces** the previous open config: after `$open({ id: 1 })`, calling `$open({ mode: 'create' })` drops the `id` prop.
 
