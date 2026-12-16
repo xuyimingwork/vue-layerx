@@ -7,19 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
 ### Added
 
-- **`llms.txt` / `llms-full.txt`** — 随 npm 包与文档站发布（索引、全文与英文 guide `.md` 页）。源为 `docs/shared/guide-toc.json` + `llms-header.md` + `llms-pitfalls-*.md`；`llms.txt` 为索引摘要（Key facts + 心智模型 + 简要 pitfalls），`llms-full.txt` 含完整 ❌/✅ 样例与清洗后的英文指南正文（剥离 `DemoBlock` / `DemoTry` / `ApiRef` 等页面标记）；头部含生成时间戳；产物 gitignored，由 `docs:sync` / `docs:build` / `prepublishOnly` 生成。
-- **`LayerInstance.confirming`** — 只读 getter：`confirm` / `$confirm` 会话进行中为 `true`，普通 `open` 为 `false`；可用于模板 / `computed` / `watch(() => dialog.confirming)`（ADR 0015）。为 `true` 时 `open` / `$open` 仍会被忽略，`confirm` / `$confirm` 仍 reject `busy`。
-- **字符串组件名** — `container` / `content` 的 `component` 可写已注册组件名。解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。Vue 2.7 与 Vue 3 行为一致。
+- **`LayerInstance.confirming`** — 只读 getter：处于 `confirm` / `$confirm` 会话时为 `true`，普通 `open` 为 `false`。可直接用于模板、`computed` 或 `watch(() => dialog.confirming)`（ADR 0015）。为 `true` 时，`open` / `$open` 仍会被忽略；再次 `confirm` / `$confirm` 仍会 reject `busy`。
+- **字符串组件名** — `container` / `content` 的 `component` 可写已注册的组件名，解析方式与调用处模板写 `<Xxx>` 一致（本地 + 全局；Pascal / camel / kebab）。未注册则当作元素标签。本地注册只在 Host 侧解析；容器 / 内容内部仍依赖全局注册。Vue 2.7 与 Vue 3 行为一致。
+- **`llms.txt` / `llms-full.txt`** — 随 npm 包与文档站发布，方便编码助手检索。`llms.txt` 为索引摘要（Key facts、心智模型、简要 pitfalls）；`llms-full.txt` 含完整 ❌/✅ 样例与清洗后的英文指南。源在 `docs/shared/`；产物 gitignored，由 `docs:sync` / `docs:build` / `prepublishOnly` 生成。
 
 ### Changed
 
-- **LayerView 关闭通道** — 内部关闭事件由 `update:visible` 改为 `close(payload)`。容器 v-model 仍由 `bindContainerModel` 翻译，无公开 API 变化。
+- **LayerView 关闭通道** — 内部关闭事件由 `update:visible` 改为 `close(payload)`。容器 v-model 仍由 `bindContainerModel` 翻译，公开 API 不变。
+
+### Fixed
+
+- **`createLayerApp` 挂载失败** — 清理残留 DOM 后改为重新抛出原错误，调用方能感知失败（不再只 warn、看起来像无事发生）。
 
 ### Notes
 
-- 无公开 API breaking（`confirming` 为新增只读属性；已注册的字符串组件名会解析为组件，未注册的仍是元素标签；LayerView 的 `close` 事件为内部通道）
+- Install: `pnpm add vue-layerx@1.3.0` or `vue-layerx@latest`
+- 无公开 API breaking（`confirming` 为新增只读属性；已注册的字符串名解析为组件，未注册的仍是标签；LayerView 的 `close` 为内部通道）
 
 ## [1.2.10] - 2026-12-09
 
@@ -427,7 +434,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.10...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.9...v1.2.10
 [1.2.9]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...v1.2.9
 [1.2.8]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.7...v1.2.8
