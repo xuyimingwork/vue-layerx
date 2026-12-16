@@ -4,7 +4,8 @@
  *
  * - llms.txt: llmstxt.org index (header + brief pitfalls + curated links)
  * - llms-full.txt: English guide pages inlined for offline agents (detailed pitfalls);
- *   pages with llmsFull:false in guide-toc.json stay in the index only
+ *   pages with llms:false in guide-toc.json are omitted from both;
+ *   pages with llmsFull:false stay in the index only
  *
  * Usage:
  *   node scripts/gen-llms-txt.mjs              # local: include generated banner
@@ -74,9 +75,11 @@ function buildLlmsTxt() {
     '',
   ]
   for (const section of toc.sections) {
+    const pages = section.pages.filter((page) => page.llms !== false)
+    if (!pages.length) continue
     const heading = section.llmsSection || section.title.en
     parts.push(`## ${heading}`, '')
-    for (const page of section.pages) {
+    for (const page of pages) {
       const href = `${DOCS_URL}/en/guide/${page.path}.md`
       const note = page.note ? `: ${page.note}` : ''
       parts.push(`- [${page.title.en}](${href})${note}`)
@@ -112,7 +115,9 @@ function buildLlmsFullTxt() {
   ]
 
   for (const section of toc.sections) {
-    const pages = section.pages.filter((page) => page.llmsFull !== false)
+    const pages = section.pages.filter(
+      (page) => page.llms !== false && page.llmsFull !== false,
+    )
     if (!pages.length) continue
     parts.push(`## ${section.llmsSection || section.title.en}`, '')
     for (const page of pages) {
