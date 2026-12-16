@@ -36,7 +36,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 <blockquote v-if="generatedLabel">
   <p>
     本页数据生成于 {{ generatedLabel }}<template v-if="commitUrl">（<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>）</template><el-tooltip
-      content="本页数字在文档站构建时重新实测（pnpm docs:stats），用例数与覆盖率口径与发布前的 prepublishOnly 一致。"
+      content="本页数字由 CI 从 Vitest JSON / 合并覆盖率聚合写入（pnpm docs:stats:aggregate），Deploy Pages 只消费该 artifact；本地可用 pnpm docs:stats 实测。"
       placement="top"
     ><el-icon class="meta-tip-icon" tabindex="0" aria-label="数据口径说明"><Warning /></el-icon></el-tooltip>
   </p>
@@ -52,9 +52,11 @@ vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保�
 2. **集成测试**——先 `build` 出产物（`dist`），再以 Vue 3、Vue 3.6 Vapor、Vue 2.7 各自的**独立项目**模拟真实用户，只通过公开 API 消费该产物（含类型测试）。
 
 <p v-if="stats.placeholder" class="stats-placeholder">
-  本地若尚未跑过 <code>pnpm docs:stats</code>，这里是占位数据。正式站点由
+  本地若尚未跑过 <code>pnpm docs:stats</code>，这里是占位数据。正式站点数字来自
+  <a href="https://github.com/xuyimingwork/vue-layerx/actions/workflows/ci.yml">CI</a>
+  聚合后的 artifact，由
   <a href="https://github.com/xuyimingwork/vue-layerx/actions/workflows/deploy-pages.yml">Deploy Pages</a>
-  构建时写入实测结果。
+  消费。
 </p>
 
 ## 用例数
@@ -85,8 +87,9 @@ vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保�
 ## 本地怎么跑
 
 ```bash
-pnpm test:ci          # 与 CI 同流水线（类型检查 + 集成 + 合并覆盖率）
-pnpm docs:stats       # 实测并刷新本页数据
+pnpm test:ci              # 与 CI 同流水线（类型检查 + 集成 + 合并覆盖率）
+pnpm docs:stats           # 本地实测并刷新本页数据
+pnpm docs:stats:aggregate # 仅从已有 Vitest JSON / coverage 聚合（CI 用法）
 ```
 
 贡献者向的目录约定、分层规则见仓库根目录 [TESTING.md](https://github.com/xuyimingwork/vue-layerx/blob/main/TESTING.md)。

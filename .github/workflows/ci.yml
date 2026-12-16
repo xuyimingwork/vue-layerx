@@ -28,6 +28,16 @@ jobs:
       - run: pnpm docs:sync:check
       - run: pnpm test:ci
 
+      - name: Aggregate docs test stats
+        run: pnpm docs:stats:aggregate
+
+      - name: Upload test-stats artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-stats
+          path: docs/data/test-stats.json
+          if-no-files-found: error
+
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v7

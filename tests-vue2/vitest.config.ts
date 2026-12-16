@@ -20,9 +20,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./setup.ts'],
     include: ['./integration/**/*.test.ts'],
-    reporters: ['default', 'junit'],
+    reporters: ['default', 'junit', 'json'],
     outputFile: {
       junit: '../reports/vue2.junit.xml',
+      json: '../reports/test-stats/vue2.json',
     },
     typecheck: {
       enabled: true,

@@ -3,6 +3,7 @@
  *
  * Usage:
  *   node scripts/collect-test-stats.mjs              # run suites, write real stats
+ *   node scripts/collect-test-stats.mjs --aggregate   # read existing reports only (CI)
  *   node scripts/collect-test-stats.mjs --placeholder # write stub if missing (docs:dev)
  *
  * Output: docs/data/test-stats.json
@@ -25,6 +26,7 @@ const outFile = join(outDir, 'test-stats.json')
 const reportsDir = join(root, 'reports/test-stats')
 
 const placeholder = process.argv.includes('--placeholder')
+const aggregateOnly = process.argv.includes('--aggregate')
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git'])
 
@@ -220,59 +222,46 @@ function readLoc() {
   return { source, test, testPerSource }
 }
 
-mkdirSync(reportsDir, { recursive: true })
-
 const unitReport = join(reportsDir, 'unit.json')
 const vue3Report = join(reportsDir, 'vue3.json')
 const vue3vaporReport = join(reportsDir, 'vue3vapor.json')
 const vue2Report = join(reportsDir, 'vue2.json')
 
-// Dist integration needs a fresh build; coverage:all also rebuilds attribution against src.
-run('build', 'pnpm', ['build'])
+if (!aggregateOnly) {
+  mkdirSync(reportsDir, { recursive: true })
 
-run('unit (json)', 'pnpm', [
-  'exec',
-  'vitest',
-  'run',
-  '--reporter=default',
-  '--reporter=json',
-  `--outputFile=${unitReport}`,
-])
+  // Dist integration needs a fresh build; coverage:all also rebuilds attribution against src.
+  // Vitest configs already write reports/test-stats/*.json via the json reporter.
+  run('build', 'pnpm', ['build'])
 
-run('vue3 integration (json)', 'pnpm', [
-  '--filter',
-  'tests-vue3',
-  'exec',
-  'vitest',
-  'run',
-  '--reporter=default',
-  '--reporter=json',
-  `--outputFile=${vue3Report}`,
-])
+  run('unit (json)', 'pnpm', ['exec', 'vitest', 'run'])
 
-run('vue3vapor integration (json)', 'pnpm', [
-  '--filter',
-  'tests-vue3vapor',
-  'exec',
-  'vitest',
-  'run',
-  '--reporter=default',
-  '--reporter=json',
-  `--outputFile=${vue3vaporReport}`,
-])
+  run('vue3 integration (json)', 'pnpm', [
+    '--filter',
+    'tests-vue3',
+    'exec',
+    'vitest',
+    'run',
+  ])
 
-run('vue2 integration (json)', 'pnpm', [
-  '--filter',
-  'tests-vue2',
-  'exec',
-  'vitest',
-  'run',
-  '--reporter=default',
-  '--reporter=json',
-  `--outputFile=${vue2Report}`,
-])
+  run('vue3vapor integration (json)', 'pnpm', [
+    '--filter',
+    'tests-vue3vapor',
+    'exec',
+    'vitest',
+    'run',
+  ])
 
-run('coverage:all', 'pnpm', ['test:coverage:all'])
+  run('vue2 integration (json)', 'pnpm', [
+    '--filter',
+    'tests-vue2',
+    'exec',
+    'vitest',
+    'run',
+  ])
+
+  run('coverage:all', 'pnpm', ['test:coverage:all'])
+}
 
 const suites = {
   unit: readVitestJson(unitReport),

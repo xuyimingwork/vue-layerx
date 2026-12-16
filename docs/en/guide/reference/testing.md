@@ -36,7 +36,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 <blockquote v-if="generatedLabel">
   <p>
     Generated at {{ generatedLabel }}<template v-if="commitUrl"> (<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>)</template><el-tooltip
-      content="Numbers on this page are measured fresh during docs builds (pnpm docs:stats); test counts and coverage match prepublishOnly."
+      content="Numbers are aggregated in CI from Vitest JSON + merged coverage (pnpm docs:stats:aggregate); Deploy Pages only consumes that artifact. Locally, run pnpm docs:stats to remeasure."
       placement="top"
     ><el-icon class="meta-tip-icon" tabindex="0" aria-label="Measurement details"><Warning /></el-icon></el-tooltip>
   </p>
@@ -52,7 +52,9 @@ Every release and every CI run executes the full test pipeline:
 2. **Integration tests** — `build` the package (`dist`) first, then consume only the public API from separate **standalone Vue 3, Vue 3.6 Vapor, and Vue 2.7 projects** simulating real users (including type tests).
 
 <p v-if="stats.placeholder" class="stats-placeholder">
-  If you haven't run <code>pnpm docs:stats</code> locally, these are placeholder numbers. The live site writes measured results during
+  If you haven't run <code>pnpm docs:stats</code> locally, these are placeholder numbers. The live site uses the
+  <a href="https://github.com/xuyimingwork/vue-layerx/actions/workflows/ci.yml">CI</a>
+  aggregated artifact, consumed by
   <a href="https://github.com/xuyimingwork/vue-layerx/actions/workflows/deploy-pages.yml">Deploy Pages</a>.
 </p>
 
@@ -84,8 +86,9 @@ See [Codecov](https://codecov.io/gh/xuyimingwork/vue-layerx) for file-level cove
 ## Running Locally
 
 ```bash
-pnpm test:ci          # Same pipeline as CI (typecheck + integration + merged coverage)
-pnpm docs:stats       # Measure and refresh data on this page
+pnpm test:ci              # Same pipeline as CI (typecheck + integration + merged coverage)
+pnpm docs:stats           # Remeasure and refresh data on this page (local)
+pnpm docs:stats:aggregate # Aggregate from existing Vitest JSON / coverage only (CI)
 ```
 
 For contributor directory conventions and tier rules, see [TESTING.md](https://github.com/xuyimingwork/vue-layerx/blob/main/TESTING.md).
