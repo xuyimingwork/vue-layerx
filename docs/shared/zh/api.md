@@ -36,7 +36,7 @@ function useLayer(Content?, config?): LayerInstance
 | `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定；也可传已注册组件名 | `Component \| string` | — |
 | `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |
 
-> 也可传字符串组件名，解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。`createLayer` 的 `Container` 与各配置里的 `component` 同理。
+> 也可传字符串组件名，解析方式与在调用处模板写 `<Xxx>` 一致（已绑定 **Host** 上的本地注册 + 全局；Pascal / camel / kebab）。尚未 `bindHost()` 时，`app.component(...)` 的全局组件不可用。未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。`createLayer` 的 `Container` 与各配置里的 `component` 同理。
 
 #### useLayer 返回值
 
@@ -91,7 +91,7 @@ function defineLayer(config?): LayerDefine
 | `confirm` | Promise 式打开；以 `confirmed: true` 关闭时 resolve，否则 reject `LayerConfirmError`；已打开或确认中时 reject `busy`。见 [LayerConfirmResult](#layerconfirmresult)、[LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |
 | `close` | 关闭弹窗；`confirmed` 决定 `confirm` 的结果，`args` 为携带的参数，见 [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |
 | `unmount` | 卸载弹窗 DOM；进行中的 `confirm` 会被 reject | `() => void` |
-| `clone` | 基于当前实例创建新实例：共享 `createLayer` 的配置，继承 `useLayer` 的配置（不含 `ref`）并合并 `config`；`config` 支持响应式 | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
+| `clone` | 基于当前实例创建新实例：共享 `createLayer` 的配置（含 create 层 `ref`），继承 `useLayer` 的配置但不含 use 层 `props.ref`，并合并 `config`；**不**继承源实例上 `<LayerTemplate :to>` 注册的插槽；`config` 支持响应式 | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
 | `bindHost` | 将实例绑定到当前 `setup` 所在组件，继承其 provide、`$router` 等上下文；用于模块级单例。`useLayer` / `clone` 在 `setup` 内调用时已自动绑定，重复绑定同一组件无副作用 | `() => void` |
 
 ### LayerTemplate

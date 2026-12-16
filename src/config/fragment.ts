@@ -103,7 +103,8 @@ function omitNodeRef<T extends LayerConfigNodeContainer | LayerConfigNodeContent
 }
 
 /**
- * Shallow copy fragment without `props.ref` on either side (clone does not inherit refs).
+ * Shallow copy fragment without `props.ref` on either side.
+ * Used by `clone()` on the use-tier fragment (create-tier refs stay on the shared create config).
  * Does not mutate input.
  */
 export function omitRefs(fragment: LayerConfigFragment): LayerConfigFragment {

@@ -13,6 +13,7 @@
 ## Usage Limitations
 
 - Module-level singletons must call `bindHost()` inside the `App` / `ConfigProvider` subtree (see [Context & Lifecycle](/en/guide/basics/context-lifecycle)).
+- String component names (e.g. `useDialog('UserForm')`) resolve against the bound Host. Module-level singletons that use string names must `bindHost()` before `open`, or globals from `app.component(...)` will not resolve.
 - `open({ ... })` only accepts plain objects; for reactive defaults that track external state, configure them in `createLayer` / `defineLayer` / `useDialog` (see [Usage · Basic Usage](/en/guide/basics/usage#basic-usage)).
 - `LayerTemplate`'s `name` must match the target slot name; otherwise it will not render (just like regular Vue slots).
 

@@ -72,7 +72,9 @@ export interface LayerInstance<
   /** Tear down portal / host binding for this instance. */
   unmount: () => void
   /**
-   * New instance sharing create-tier defaults; `config` merges as use-tier
+   * New instance sharing create-tier defaults (incl. create-tier refs);
+   * inherits use-tier config without use-tier `props.ref`; does not inherit
+   * `<LayerTemplate :to>` slots from the source. `config` merges as use-tier
    * (may be reactive). Auto-binds host when called inside setup.
    */
   clone: (

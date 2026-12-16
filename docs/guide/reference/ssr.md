@@ -13,6 +13,7 @@
 ## 使用上的限制
 
 - 模块顶层单例要在 App / ConfigProvider 子树里 `bindHost()`（见 [上下文与生命周期](/guide/basics/context-lifecycle)）
+- 字符串组件名（如 `useDialog('UserForm')`）依赖已绑定的 Host 上下文；模块级单例使用字符串组件名时须先 `bindHost()`，否则 `app.component(...)` 的全局组件无法解析
 - `open({ ... })` 只接受普通对象；要跟着数据变的默认值，写在 `createLayer` / `defineLayer` / `useDialog` 等处（见 [用法 · 基本用法](/guide/basics/usage#基本用法)）
 - `LayerTemplate` 的 `name` 必须和目标插槽一致；对不上就不会显示（和普通 Vue 插槽一样）  
 

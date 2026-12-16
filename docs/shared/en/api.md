@@ -36,7 +36,7 @@ function useLayer(Content?, config?): LayerInstance
 | `Content` | Layer content component; may be omitted and specified later via `open({ component })`; may also be a registered component name | `Component \| string` | — |
 | `config` | Default instance config; supports ref / getter / computed. See [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |
 
-> A string component name resolves the same way as writing `<Xxx>` in the call-site template (local registration + globals; Pascal / camel / kebab). Unregistered names render as element tags. Local registrations do not enter component resolution inside the container / content; global registrations do. The same applies to `createLayer`'s `Container` and any config `component` field.
+> A string component name resolves the same way as writing `<Xxx>` in the call-site template (local registration + globals on the bound **Host**; Pascal / camel / kebab). Without a Host (`bindHost()` not yet called), globals from `app.component(...)` are unavailable. Unregistered names render as element tags. Local registrations do not enter component resolution inside the container / content; global registrations do. The same applies to `createLayer`'s `Container` and any config `component` field.
 
 #### useLayer return value
 
@@ -91,7 +91,7 @@ The layer instance returned by `useLayer` / `clone`.
 | `confirm` | Promise-style open; resolves when closed with `confirmed: true`, otherwise rejects with `LayerConfirmError`; rejects with `busy` if already open or confirming. See [LayerConfirmResult](#layerconfirmresult), [LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |
 | `close` | Closes the layer; `confirmed` decides the `confirm` result and `args` are the carried arguments. See [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |
 | `unmount` | Unmounts the layer DOM; a pending `confirm` is rejected | `() => void` |
-| `clone` | Creates a new instance from the current one: shares the `createLayer` config, inherits the `useLayer` config (excluding `ref`) and merges `config`; `config` may be reactive | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
+| `clone` | Creates a new instance from the current one: shares the `createLayer` config (including create-tier `ref`), inherits the `useLayer` config excluding use-tier `props.ref`, and merges `config`; does **not** inherit `<LayerTemplate :to>` slots from the source; `config` may be reactive | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
 | `bindHost` | Binds the instance to the component whose `setup` is currently running, inheriting its provide, `$router`, and other context; intended for module-level singletons. `useLayer` / `clone` bind automatically when called inside `setup`; binding the same component again has no side effects | `() => void` |
 
 ### LayerTemplate
