@@ -53,11 +53,25 @@ function parseCommits(raw) {
 }
 
 /**
+ * Chronological index from oldest: feat: init → 001.
+ * Git log is newest-first, so reverse the position.
+ *
+ * @param {number} newestFirstIndex
+ * @param {number} total
+ * @returns {string}
+ */
+function formatCommitNo(newestFirstIndex, total) {
+  const n = total - newestFirstIndex
+  return String(n).padStart(3, '0')
+}
+
+/**
  * @param {Commit} commit
+ * @param {string} no
  * @returns {string[]}
  */
-function renderCommit(commit) {
-  const lines = [`### ${commit.subject || '(no subject)'}`, '']
+function renderCommit(commit, no) {
+  const lines = [`### ${no} ${commit.subject || '(no subject)'}`, '']
   if (commit.body) {
     lines.push(commit.body, '')
   }
@@ -76,7 +90,7 @@ function main() {
   const out = [
     '# Git Commits Bundle',
     '',
-    '> 由 `pnpm bundle:commits`（`scripts/bundle-commits.mjs`）生成：仅收录每次提交的 subject 与 body（已去掉 Co-authored-by）。',
+    '> 由 `pnpm bundle:commits`（`scripts/bundle-commits.mjs`）生成：仅收录每次提交的 subject 与 body（已去掉 Co-authored-by）。序号从最早提交起计（`feat: init` → `001`）。',
     '',
     `> generatedAt: ${new Date().toISOString()}`,
     '',
@@ -84,8 +98,9 @@ function main() {
     '',
   ]
 
-  for (const commit of commits) {
-    out.push(...renderCommit(commit))
+  const total = commits.length
+  for (let i = 0; i < commits.length; i++) {
+    out.push(...renderCommit(commits[i], formatCommitNo(i, total)))
   }
 
   mkdirSync(dirname(outFile), { recursive: true })
