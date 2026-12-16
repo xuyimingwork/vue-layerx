@@ -3,7 +3,8 @@
  * Artifacts are gitignored; produced by docs:sync, docs:build, and npm prepublishOnly.
  *
  * - llms.txt: llmstxt.org index (header + brief pitfalls + curated links)
- * - llms-full.txt: English guide pages inlined for offline agents (detailed pitfalls)
+ * - llms-full.txt: English guide pages inlined for offline agents (detailed pitfalls);
+ *   pages with llmsFull:false in guide-toc.json stay in the index only
  *
  * Usage:
  *   node scripts/gen-llms-txt.mjs              # local: include generated banner
@@ -111,8 +112,10 @@ function buildLlmsFullTxt() {
   ]
 
   for (const section of toc.sections) {
+    const pages = section.pages.filter((page) => page.llmsFull !== false)
+    if (!pages.length) continue
     parts.push(`## ${section.llmsSection || section.title.en}`, '')
-    for (const page of section.pages) {
+    for (const page of pages) {
       const file = join(root, 'docs/en/guide', `${page.path}.md`)
       if (!existsSync(file)) {
         throw new Error(`Missing English guide page: ${relative(root, file)}`)
