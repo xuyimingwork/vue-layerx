@@ -53,7 +53,7 @@
     "docs:dev": "pnpm docs:sync && pnpm docs:stats:ensure && vitepress dev docs",
     "docs:build": "pnpm docs:sync && pnpm docs:stats:ensure && vitepress build docs && node scripts/emit-docs-llms.mjs",
     "docs:preview": "vitepress preview docs",
-    "site:build": "pnpm docs:build && DEMOS_BASE=\"${DEMOS_VUE3_BASE:-/demos/vue3/}\" pnpm --filter demos-vue3 build && DEMOS_BASE=\"${DEMOS_VUE2_BASE:-/demos/vue2/}\" pnpm --filter demos-vue2 build && rm -rf docs/.vitepress/dist/demos && mkdir -p docs/.vitepress/dist/demos && cp -R demos-vue3/dist docs/.vitepress/dist/demos/vue3 && cp -R demos-vue2/dist docs/.vitepress/dist/demos/vue2",
+    "site:build": "pnpm build && pnpm docs:build && DEMOS_BASE=\"${DEMOS_VUE3_BASE:-/demos/vue3/}\" pnpm --filter demos-vue3 build && DEMOS_BASE=\"${DEMOS_VUE2_BASE:-/demos/vue2/}\" pnpm --filter demos-vue2 build && rm -rf docs/.vitepress/dist/demos && mkdir -p docs/.vitepress/dist/demos && cp -R demos-vue3/dist docs/.vitepress/dist/demos/vue3 && cp -R demos-vue2/dist docs/.vitepress/dist/demos/vue2",
     "readme:toc": "node scripts/gen-readme-toc.mjs",
     "bundle:src": "repomix --include \"src/**/*.ts\" --ignore \"**/__test__/**\" --style markdown --no-file-summary -o reports/bundle/src.md",
     "bundle:tests": "node scripts/bundle-test-structure.mjs",
