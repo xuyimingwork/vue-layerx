@@ -20,6 +20,10 @@ features:
   - icon: 🚀
     title: 一行代码唤起
     details: 告别 visible + 模板预埋。open() 传参即开，体验接近路由跳转。
+  - icon: ⏳
+    title: Promise 式等待结果
+    details: await dialog.$confirm()，像调用函数一样拿到确认 / 取消结果，告别事件回调拼装。
+    link: /guide/basics/usage#promise-式打开弹窗并等待结果
   - icon: ✂️
     title: 容器与内容彻底解耦
     details: 表单只写业务，Dialog / Drawer 只做外壳。同一内容可弹窗、可抽屉、可页内嵌入。

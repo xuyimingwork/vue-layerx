@@ -20,6 +20,10 @@ features:
   - icon: 🚀
     title: Open with one line
     details: No more visible + template placeholders. Pass parameters to open() and it works like route navigation.
+  - icon: ⏳
+    title: Await results with Promises
+    details: await dialog.$confirm() returns confirm / cancel like a function call—no event-callback glue.
+    link: /en/guide/basics/usage#open-with-a-promise-and-await-the-result
   - icon: ✂️
     title: Container and content fully decoupled
     details: Forms only contain business logic; Dialog / Drawer only act as the shell. The same content can be shown in a dialog, a drawer, or embedded in the page.
@@ -31,7 +35,8 @@ features:
     details: Adapts existing Dialog / Drawer components from Element Plus, Naive UI, Ant Design Vue and more, with zero external dependencies.
   - icon: 🔀
     title: Vue 3 and Vue 2.7
-    details: Same package, same API names.
+    details: Same package, same API names. Safe for Vue 2.7; see the compatibility notes for differences.
+    link: /en/guide/start/vue2
   - icon: ✅
     title: Engineering-grade quality
     details: 100% test coverage, SSR support, and full TypeScript type inference.

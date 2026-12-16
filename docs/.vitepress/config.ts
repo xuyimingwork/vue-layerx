@@ -13,6 +13,26 @@ const demosVue2Link = process.env.DOCS_BASE
   ? '/demos/vue2/'
   : 'http://localhost:5174'
 
+// VitePress normalizeLink skips withBase for known static extensions (.txt, .pdf, …).
+// Bake DOCS_BASE into those paths so home links stay `/llms.txt` like other routes.
+function withBaseForStaticAsset(link: string) {
+  if (base === '/' || !link.startsWith('/') || !/\.(?:txt|pdf)$/i.test(link)) {
+    return link
+  }
+  return `${base.replace(/\/$/, '')}${link}`
+}
+
+function rewriteHomeStaticLinks(frontmatter: Record<string, unknown>) {
+  const hero = frontmatter.hero as { actions?: { link?: string }[] } | undefined
+  for (const action of hero?.actions ?? []) {
+    if (action.link) action.link = withBaseForStaticAsset(action.link)
+  }
+  const features = frontmatter.features as { link?: string }[] | undefined
+  for (const feature of features ?? []) {
+    if (feature.link) feature.link = withBaseForStaticAsset(feature.link)
+  }
+}
+
 const sharedNav = [
   {
     text: 'Demos',
@@ -65,7 +85,12 @@ export default defineConfig({
     },
   },
   // /demos/* 由 site:build 在 docs 构建后拷入，VitePress 源树里不存在对应页面
-  ignoreDeadLinks: [/TESTING$/, /README$/, /^\/demos\//],
+  ignoreDeadLinks: [/TESTING$/, /README$/, /^\/demos\//, /^\/llms/],
+  transformPageData(pageData) {
+    if (pageData.relativePath === 'index.md' || pageData.relativePath === 'en/index.md') {
+      rewriteHomeStaticLinks(pageData.frontmatter)
+    }
+  },
   themeConfig: {
     nav: [
       {
