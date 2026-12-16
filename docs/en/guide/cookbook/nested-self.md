@@ -29,4 +29,4 @@ const friendDialog = useDialog('UserDetail')
 </script>
 ```
 
-This is an advanced technique, not something needed in everyday usage. `name` must match the string you pass in.
+This is an advanced technique, not something needed in everyday usage. `name` must match the string you pass in. For string component name resolution, see [useLayer](/en/guide/reference/api#uselayer).

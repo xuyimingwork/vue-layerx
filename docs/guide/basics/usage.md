@@ -63,6 +63,14 @@ const dialog = useDialog(UserForm, () => ({
 }))
 ```
 
+也可传已注册组件名（自引用、全局注册等）：
+
+```ts
+const dialog = useDialog('UserForm')
+```
+
+> 解析规则见 <ApiRef label="useLayer" slug="uselayer" />。自引用避免循环依赖见 [嵌套同款详情](/guide/cookbook/nested-self)。
+
 ### 3. 在任意场景调用实例方法
 
 ```ts

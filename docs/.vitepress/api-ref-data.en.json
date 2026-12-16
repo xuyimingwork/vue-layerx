@@ -5,7 +5,7 @@
   },
   "createlayer-parameters": {
     "title": "createLayer parameters",
-    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Container` | Layer container component; must support toggling visibility via `v-model` | `Component` | — |\n| `config` | Default container config; supports ref / getter / computed. See [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
+    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Container` | Layer container component; must support toggling visibility via `v-model`; may also be a registered component name (see note below) | `Component \\| string` | — |\n| `config` | Default container config; supports ref / getter / computed. See [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
   },
   "createlayer-return-value": {
     "title": "createLayer return value",
@@ -17,7 +17,7 @@
   },
   "uselayer-parameters": {
     "title": "useLayer parameters",
-    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Content` | Layer content component; may be omitted and specified later via `open({ component })` | `Component` | — |\n| `config` | Default instance config; supports ref / getter / computed. See [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |"
+    "markdown": "| Name | Description | Type | Default |\n| --- | --- | --- | --- |\n| `Content` | Layer content component; may be omitted and specified later via `open({ component })`; may also be a registered component name | `Component \\| string` | — |\n| `config` | Default instance config; supports ref / getter / computed. See [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |\n\n> A string component name resolves the same way as writing `<Xxx>` in the call-site template (local registration + globals; Pascal / camel / kebab). Unregistered names render as element tags. Local registrations do not enter component resolution inside the container / content; global registrations do. The same applies to `createLayer`'s `Container` and any config `component` field."
   },
   "uselayer-return-value": {
     "title": "useLayer return value",
@@ -73,15 +73,15 @@
   },
   "layerconfigcreate": {
     "title": "LayerConfigCreate",
-    "markdown": "Config for `createLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the container component, typed from `Container`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | Vue 3: `'modelValue'`; Vue 2.7: `'value'` |\n| `content` | Default content-side config; may include `component` / `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | Makes final changes to the config after merging and before rendering | `LayerAdapter`, i.e. `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` has no top-level `component` (it is given by `Container`)"
+    "markdown": "Config for `createLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the container component, typed from `Container`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | Vue 3: `'modelValue'`; Vue 2.7: `'value'` |\n| `content` | Default content-side config; may include `component` (string name allowed) / `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | Makes final changes to the config after merging and before rendering | `LayerAdapter`, i.e. `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` has no top-level `component` (it is given by `Container`)"
   },
   "layerconfiguse": {
     "title": "LayerConfigUse",
-    "markdown": "Config for `useLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the content component, typed from `Content`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the content component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | Which content component events close the layer. See [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | Container-side config; may include `component` / `props` / `slots` / `model`; `props` is typed from `Container` | `object` | — |\n\n> `LayerConfigUse` has no top-level `component` (it is given by `Content`)"
+    "markdown": "Config for `useLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `props` | Props passed to the content component, typed from `Content`; may include `ref` | `LayerPropsInput` | — |\n| `slots` | Slots delivered to the content component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | Which content component events close the layer. See [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | Container-side config; may include `component` (string name allowed) / `props` / `slots` / `model`; `props` is typed from `Container` | `object` | — |\n\n> `LayerConfigUse` has no top-level `component` (it is given by `Content`)"
   },
   "layerconfigcontainer": {
     "title": "LayerConfigContainer",
-    "markdown": "Config for `defineLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `component` | Replaces the container component, e.g. `LayerNoContainer` | `Component` | — |\n| `props` | Props passed to the container component | `object` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | — |\n| `content` | Content-side config; may include `props` / `slots` / `closeOn` | `object` | — |"
+    "markdown": "Config for `defineLayer`.\n\n| Property | Description | Type | Default |\n| --- | --- | --- | --- |\n| `component` | Replaces the container component, e.g. `LayerNoContainer`; may also be a registered component name | `Component \\| string` | — |\n| `props` | Props passed to the container component | `object` | — |\n| `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | The `v-model` prop name the container uses to control visibility | `string` | — |\n| `content` | Content-side config; may include `props` / `slots` / `closeOn` | `object` | — |"
   },
   "closeonraw": {
     "title": "CloseOnRaw",

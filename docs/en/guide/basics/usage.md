@@ -63,6 +63,14 @@ const dialog = useDialog(UserForm, () => ({
 }))
 ```
 
+You can also pass a registered component name (self-reference, global registration, etc.):
+
+```ts
+const dialog = useDialog('UserForm')
+```
+
+> Resolution rules: <ApiRef label="useLayer" slug="uselayer" />. For self-reference without circular imports, see [Nested Self-Referencing Detail](/en/guide/cookbook/nested-self).
+
 ### 3. Call instance methods anywhere
 
 ```ts

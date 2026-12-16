@@ -13,7 +13,7 @@ function createLayer(Container, config?): LayerHook
 
 | 参数名 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `Container` | 弹窗容器组件，需支持通过 `v-model` 控制显隐 | `Component` | — |
+| `Container` | 弹窗容器组件，需支持通过 `v-model` 控制显隐；也可传已注册组件名，见下方说明 | `Component \| string` | — |
 | `config` | 容器的默认配置，支持 ref / getter / computed，见 [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |
 
 ### createLayer 返回值
@@ -34,8 +34,10 @@ function useLayer(Content?, config?): LayerInstance
 
 | 参数名 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定 | `Component` | — |
+| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定；也可传已注册组件名 | `Component \| string` | — |
 | `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |
+
+> 也可传字符串组件名，解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。`createLayer` 的 `Container` 与各配置里的 `component` 同理。
 
 ### useLayer 返回值
 
@@ -148,7 +150,7 @@ function defineLayer(config?): LayerDefine
 | `props` | 传给容器组件的 props，类型由 `Container` 推导；可含 `ref` | `LayerPropsInput` | — |
 | `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \| VNode[] \| null>` | — |
 | `model` | 容器控制显隐的 `v-model` 属性名 | `string` | Vue 3：`'modelValue'`；Vue 2.7：`'value'` |
-| `content` | 内容侧默认配置，可含 `component` / `props` / `slots` / `closeOn` | `object` | — |
+| `content` | 内容侧默认配置，可含 `component`（可为字符串组件名）/ `props` / `slots` / `closeOn` | `object` | — |
 | `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |
 
 > `LayerConfigCreate` 顶层不含 `component`（由 `Container` 指定）
@@ -162,7 +164,7 @@ function defineLayer(config?): LayerDefine
 | `props` | 传给内容组件的 props，类型由 `Content` 推导；可含 `ref` | `LayerPropsInput` | — |
 | `slots` | 投递给内容组件的插槽 | `Record<string, (props?) => VNode \| VNode[] \| null>` | — |
 | `closeOn` | 内容组件触发哪些事件时关闭弹窗，见 [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |
-| `container` | 容器侧配置，可含 `component` / `props` / `slots` / `model`；`props` 类型由 `Container` 推导 | `object` | — |
+| `container` | 容器侧配置，可含 `component`（可为字符串组件名）/ `props` / `slots` / `model`；`props` 类型由 `Container` 推导 | `object` | — |
 
 > `LayerConfigUse` 顶层不含 `component`（由 `Content` 指定）
 
@@ -172,7 +174,7 @@ function defineLayer(config?): LayerDefine
 
 | 属性名 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `component` | 替换容器组件，如 `LayerNoContainer` | `Component` | — |
+| `component` | 替换容器组件，如 `LayerNoContainer`；也可传已注册组件名 | `Component \| string` | — |
 | `props` | 传给容器组件的 props | `object` | — |
 | `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \| VNode[] \| null>` | — |
 | `model` | 容器控制显隐的 `v-model` 属性名 | `string` | — |

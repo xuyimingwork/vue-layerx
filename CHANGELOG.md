@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`LayerInstance.confirming`** — 只读 getter：`confirm` / `$confirm` 会话进行中为 `true`，普通 `open` 为 `false`；可用于模板 / `computed` / `watch(() => dialog.confirming)`（ADR 0015）。为 `true` 时 `open` / `$open` 仍会被忽略，`confirm` / `$confirm` 仍 reject `busy`。
-- **字符串组件名** — `container` / `content` 的 `component` 可写已注册组件名（Pascal、camel、kebab）。从打开该层的宿主解析：宿主本地注册的组件，以及应用全局组件。未注册的字符串仍按元素标签渲染。宿主本地组件只挂到本次 LayerView，容器、内容及其子组件内部的 `resolveComponent` 看不到它们；全局组件在这些内部仍可解析。Vue 2.7 与 Vue 3 行为一致。
+- **字符串组件名** — `container` / `content` 的 `component` 可写已注册组件名。解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。Vue 2.7 与 Vue 3 行为一致。
 
 ### Changed
 

@@ -5,7 +5,7 @@
   },
   "createlayer-参数": {
     "title": "createLayer 参数",
-    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Container` | 弹窗容器组件，需支持通过 `v-model` 控制显隐 | `Component` | — |\n| `config` | 容器的默认配置，支持 ref / getter / computed，见 [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
+    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Container` | 弹窗容器组件，需支持通过 `v-model` 控制显隐；也可传已注册组件名，见下方说明 | `Component \\| string` | — |\n| `config` | 容器的默认配置，支持 ref / getter / computed，见 [LayerConfigCreate](#layerconfigcreate) | `MaybeRefOrGetter<LayerConfigCreate>` | `{}` |"
   },
   "createlayer-返回值": {
     "title": "createLayer 返回值",
@@ -17,7 +17,7 @@
   },
   "uselayer-参数": {
     "title": "useLayer 参数",
-    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定 | `Component` | — |\n| `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |"
+    "markdown": "| 参数名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定；也可传已注册组件名 | `Component \\| string` | — |\n| `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |\n\n> 也可传字符串组件名，解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。`createLayer` 的 `Container` 与各配置里的 `component` 同理。"
   },
   "uselayer-返回值": {
     "title": "useLayer 返回值",
@@ -73,15 +73,15 @@
   },
   "layerconfigcreate": {
     "title": "LayerConfigCreate",
-    "markdown": "`createLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给容器组件的 props，类型由 `Container` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | Vue 3：`'modelValue'`；Vue 2.7：`'value'` |\n| `content` | 内容侧默认配置，可含 `component` / `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` 顶层不含 `component`（由 `Container` 指定）"
+    "markdown": "`createLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给容器组件的 props，类型由 `Container` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | Vue 3：`'modelValue'`；Vue 2.7：`'value'` |\n| `content` | 内容侧默认配置，可含 `component`（可为字符串组件名）/ `props` / `slots` / `closeOn` | `object` | — |\n| `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |\n\n> `LayerConfigCreate` 顶层不含 `component`（由 `Container` 指定）"
   },
   "layerconfiguse": {
     "title": "LayerConfigUse",
-    "markdown": "`useLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给内容组件的 props，类型由 `Content` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给内容组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | 内容组件触发哪些事件时关闭弹窗，见 [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | 容器侧配置，可含 `component` / `props` / `slots` / `model`；`props` 类型由 `Container` 推导 | `object` | — |\n\n> `LayerConfigUse` 顶层不含 `component`（由 `Content` 指定）"
+    "markdown": "`useLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `props` | 传给内容组件的 props，类型由 `Content` 推导；可含 `ref` | `LayerPropsInput` | — |\n| `slots` | 投递给内容组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `closeOn` | 内容组件触发哪些事件时关闭弹窗，见 [CloseOnRaw](#closeonraw) | `CloseOnRaw` | — |\n| `container` | 容器侧配置，可含 `component`（可为字符串组件名）/ `props` / `slots` / `model`；`props` 类型由 `Container` 推导 | `object` | — |\n\n> `LayerConfigUse` 顶层不含 `component`（由 `Content` 指定）"
   },
   "layerconfigcontainer": {
     "title": "LayerConfigContainer",
-    "markdown": "`defineLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `component` | 替换容器组件，如 `LayerNoContainer` | `Component` | — |\n| `props` | 传给容器组件的 props | `object` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | — |\n| `content` | 内容侧配置，可含 `props` / `slots` / `closeOn` | `object` | — |"
+    "markdown": "`defineLayer` 的配置。\n\n| 属性名 | 说明 | 类型 | 默认值 |\n| --- | --- | --- | --- |\n| `component` | 替换容器组件，如 `LayerNoContainer`；也可传已注册组件名 | `Component \\| string` | — |\n| `props` | 传给容器组件的 props | `object` | — |\n| `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \\| VNode[] \\| null>` | — |\n| `model` | 容器控制显隐的 `v-model` 属性名 | `string` | — |\n| `content` | 内容侧配置，可含 `props` / `slots` / `closeOn` | `object` | — |"
   },
   "closeonraw": {
     "title": "CloseOnRaw",

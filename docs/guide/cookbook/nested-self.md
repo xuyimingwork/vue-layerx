@@ -29,4 +29,4 @@ const friendDialog = useDialog('UserDetail')
 </script>
 ```
 
-这是进阶技巧，不是日常必写模式。`name` 要和传入的字符串一致。
+这是进阶技巧，不是日常必写模式。`name` 要和传入的字符串一致。字符串组件名的解析规则见 [useLayer](/guide/reference/api#uselayer)。
