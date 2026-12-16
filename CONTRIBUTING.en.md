@@ -20,7 +20,7 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 - When changing public API or behavior, update:
   - `docs/shared/**` (single source for the three usage chapters, badges, guide TOC, and llms header; then run `pnpm docs:sync`)
   - Do not hand-edit the README injected chapters or generated `docs/guide/{examples,comparison,api}.md`
-  - When adding or removing guide pages, edit `docs/shared/guide-toc.json` (drives sidebar, `bundle:docs`, and the llms index); root `llms.txt` / `llms-full.txt` are gitignored build artifacts (written by `docs:sync` / docs build / npm publish)
+  - When adding or removing guide pages, edit `docs/shared/guide-toc.json` (drives sidebar, `bundle:docs`, and the llms index); agent preamble lives in `docs/shared/llms-header.md` + `llms-pitfalls-brief.md` / `llms-pitfalls-detail.md`; root `llms.txt` / `llms-full.txt` are gitignored build artifacts (written by `docs:sync` / docs build / npm publish)
   - Interactive examples live under `docs/examples/**`. In the examples chapter, place `<!-- demo: id -->` next to the matching `###` / `####` (or nearby paragraph); the site expands it to a “Try it” control on the nearest heading that opens a right-hand drawer. Each demo must prove the adjacent section claim (a perceptible difference) and be registered in `docs/.vitepress/theme/demo-registry.ts`. One section may have multiple entry points
   - the `Unreleased` section of `CHANGELOG.md`
 - Edit README badge chrome only in `docs/shared/readme-badges.md`.

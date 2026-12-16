@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`llms.txt` / `llms-full.txt`** — 随 npm 包与文档站发布（索引、全文与英文 guide `.md` 页）。源为 `docs/shared/guide-toc.json` + `llms-header.md`；产物 gitignored，由 `docs:sync` / `docs:build` / `prepublishOnly` 生成。
+- **`llms.txt` / `llms-full.txt`** — 随 npm 包与文档站发布（索引、全文与英文 guide `.md` 页）。源为 `docs/shared/guide-toc.json` + `llms-header.md` + `llms-pitfalls-*.md`；`llms.txt` 为索引摘要（Key facts + 心智模型 + 简要 pitfalls），`llms-full.txt` 含完整 ❌/✅ 样例与清洗后的英文指南正文（剥离 `DemoBlock` / `DemoTry` / `ApiRef` 等页面标记）；头部含生成时间戳；产物 gitignored，由 `docs:sync` / `docs:build` / `prepublishOnly` 生成。
 - **`LayerInstance.confirming`** — 只读 getter：`confirm` / `$confirm` 会话进行中为 `true`，普通 `open` 为 `false`；可用于模板 / `computed` / `watch(() => dialog.confirming)`（ADR 0015）。为 `true` 时 `open` / `$open` 仍会被忽略，`confirm` / `$confirm` 仍 reject `busy`。
 - **字符串组件名** — `container` / `content` 的 `component` 可写已注册组件名。解析方式与在调用处模板写 `<Xxx>` 一致（本地注册 + 全局；Pascal / camel / kebab）；未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。Vue 2.7 与 Vue 3 行为一致。
 

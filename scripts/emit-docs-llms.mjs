@@ -14,6 +14,8 @@ import { stripVitePressChrome } from './lib/llms-md.mjs'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'docs/.vitepress/dist')
 const toc = JSON.parse(readFileSync(join(root, 'docs/shared/guide-toc.json'), 'utf8'))
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const docsUrl = String(pkg.homepage || '').replace(/\/+$/, '')
 
 if (!existsSync(dist)) {
   throw new Error(`Missing ${relative(root, dist)}; run vitepress build first`)
@@ -37,7 +39,7 @@ for (const section of toc.sections) {
     }
     const out = join(dist, 'en/guide', `${page.path}.md`)
     mkdirSync(dirname(out), { recursive: true })
-    writeFileSync(out, stripVitePressChrome(readFileSync(src, 'utf8')), 'utf8')
+    writeFileSync(out, stripVitePressChrome(readFileSync(src, 'utf8'), { docsUrl }), 'utf8')
     pageCount++
   }
 }

@@ -6,7 +6,7 @@
  *
  * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
  * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
- * Guide sidebar / llms index come from docs/shared/guide-toc.json + llms-header.md.
+ * Guide sidebar / llms index come from docs/shared/guide-toc.json + llms-header.md + llms-pitfalls-*.md.
  *
  * Usage:
  *   node scripts/sync-shared-docs.mjs

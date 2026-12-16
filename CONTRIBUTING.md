@@ -20,7 +20,7 @@
 - 改动公开 API 或行为时，同步更新：
   - `docs/shared/**`（用法三章、徽章、guide 目录与 llms 头的唯一源；改完跑 `pnpm docs:sync`）
   - 不要手改 `README` 三章区、生成的 `docs/guide/{examples,comparison,api}.md`
-  - 增删指南页时改 `docs/shared/guide-toc.json`（同时驱动侧栏、`bundle:docs`、llms 索引）；根目录 `llms.txt` / `llms-full.txt` 为 gitignored 生成物（`docs:sync` / 文档构建 / npm 发布时写出）
+  - 增删指南页时改 `docs/shared/guide-toc.json`（同时驱动侧栏、`bundle:docs`、llms 索引）；Agent 前言改 `docs/shared/llms-header.md` + `llms-pitfalls-brief.md` / `llms-pitfalls-detail.md`；根目录 `llms.txt` / `llms-full.txt` 为 gitignored 生成物（`docs:sync` / 文档构建 / npm 发布时写出）
   - 文内交互示例改 `docs/examples/**`；用法章用 `<!-- demo: id -->`（可紧跟 `###` / `####` 或段落旁），站点会扩成最近标题旁「试一试」右侧抽屉。每个 demo 须证明相邻小节主张（可感知差分），并在 `docs/.vitepress/theme/demo-registry.ts` 登记；同一大节可拆多个入口
   - `CHANGELOG.md` 的 `Unreleased` 小节
 - README 徽章区只改 `docs/shared/readme-badges.md`。
