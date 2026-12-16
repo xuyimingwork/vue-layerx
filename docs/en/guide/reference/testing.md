@@ -74,12 +74,25 @@ Broken down by **what** is tested × **how** it is tested: runtime tests verify 
 
 Merged source coverage (reported to [Codecov](https://codecov.io/gh/xuyimingwork/vue-layerx)):
 
-| Metric | Coverage |
-|------|-------:|
-| Lines | {{ pct(stats.coverage.lines) }} |
-| Statements | {{ pct(stats.coverage.statements) }} |
-| Functions | {{ pct(stats.coverage.functions) }} |
-| Branches | {{ pct(stats.coverage.branches) }} |
+<table>
+  <thead>
+    <tr><th>Metric</th><th style="text-align: right">Coverage</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lines</td><td style="text-align: right">{{ pct(stats.coverage.lines) }}</td></tr>
+    <tr><td>Statements</td><td style="text-align: right">{{ pct(stats.coverage.statements) }}</td></tr>
+    <tr><td>Functions</td><td style="text-align: right">{{ pct(stats.coverage.functions) }}</td></tr>
+    <tr>
+      <td>Branches</td>
+      <td style="text-align: right">
+        {{ pct(stats.coverage.branches) }}<el-tooltip
+          content="Below 100% mainly from defensive fallback branches (filtered upstream, not hit on normal paths) and Source Map branch-mapping differences when merging Vue 2.7/3 reports."
+          placement="top"
+        ><el-icon class="meta-tip-icon" tabindex="0" aria-label="Branches coverage note"><Warning /></el-icon></el-tooltip>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 See [Codecov](https://codecov.io/gh/xuyimingwork/vue-layerx) for file-level coverage details.
 

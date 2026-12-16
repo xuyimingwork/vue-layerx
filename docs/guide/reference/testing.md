@@ -75,12 +75,25 @@ vue-layerx 通过不同层级合计 **{{ stats.total }}** 个测试用例，保�
 
 合并后的源码覆盖率（上报 [Codecov](https://codecov.io/gh/xuyimingwork/vue-layerx)）：
 
-| 指标 | 覆盖率 |
-|------|-------:|
-| Lines | {{ pct(stats.coverage.lines) }} |
-| Statements | {{ pct(stats.coverage.statements) }} |
-| Functions | {{ pct(stats.coverage.functions) }} |
-| Branches | {{ pct(stats.coverage.branches) }} |
+<table>
+  <thead>
+    <tr><th>指标</th><th style="text-align: right">覆盖率</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lines</td><td style="text-align: right">{{ pct(stats.coverage.lines) }}</td></tr>
+    <tr><td>Statements</td><td style="text-align: right">{{ pct(stats.coverage.statements) }}</td></tr>
+    <tr><td>Functions</td><td style="text-align: right">{{ pct(stats.coverage.functions) }}</td></tr>
+    <tr>
+      <td>Branches</td>
+      <td style="text-align: right">
+        {{ pct(stats.coverage.branches) }}<el-tooltip
+          content="未满 100% 主要来自防御性兜底分支（上层已过滤，正常路径不触发），以及 Vue 2.7/3 合并时的 Source Map 分支映射差。"
+          placement="top"
+        ><el-icon class="meta-tip-icon" tabindex="0" aria-label="Branches 口径说明"><Warning /></el-icon></el-tooltip>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 文件级覆盖率明细见 [Codecov](https://codecov.io/gh/xuyimingwork/vue-layerx)。
 
