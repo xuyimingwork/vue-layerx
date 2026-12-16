@@ -1104,6 +1104,7 @@ function defineLayer(config?): LayerDefine
 - [为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)：命令式调用为什么仍然是状态驱动的
 - [容器与内容的设计哲学](https://xuyimingwork.github.io/vue-layerx/guide/extra/split-container-content)：为什么容器与内容要分开，而不是内置弹窗
 - [深入配置体系](https://xuyimingwork.github.io/vue-layerx/guide/extra/layer-config-system)：多层配置的合并规则与响应式取舍
+- [llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt)：给编码 Agent 的文档索引与全文（npm 包根目录同步发布）
 
 ## 贡献
 

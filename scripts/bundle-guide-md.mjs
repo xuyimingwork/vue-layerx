@@ -1,11 +1,11 @@
 /**
- * Bundle guide sidebar markdown (开始 / 基础 / 进阶 / 实践) into one file,
+ * Bundle guide sidebar markdown into one file,
  * including example sources referenced by each page (and their local imports).
  *
  * Usage: pnpm bundle:docs
  * Output: reports/bundle/docs.md (gitignored via reports/)
  *
- * Keep SECTIONS in sync with docs/.vitepress/config.ts → sidebar['/guide/'].
+ * Sections come from docs/shared/guide-toc.json (same source as VitePress sidebar / llms.txt).
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
@@ -17,50 +17,16 @@ const docsGuide = join(docsDir, 'guide')
 const docsExamples = join(docsDir, 'examples')
 const outFile = join(root, 'reports/bundle/docs.md')
 
+const guideToc = JSON.parse(readFileSync(join(root, 'docs/shared/guide-toc.json'), 'utf8'))
+
 /** @type {{ title: string, pages: { title: string, link: string }[] }[]} */
-const SECTIONS = [
-  {
-    title: '上手',
-    pages: [
-      { title: '快速开始', link: '/guide/start/getting-started' },
-      { title: '与传统写法对比', link: '/guide/start/comparison' },
-      { title: 'Vue 2.7', link: '/guide/start/vue2' },
-    ],
-  },
-  {
-    title: '指南',
-    pages: [
-      { title: '用法', link: '/guide/basics/usage' },
-      { title: '上下文与生命周期', link: '/guide/basics/context-lifecycle' },
-      { title: 'Adapter', link: '/guide/basics/adapter' },
-    ],
-  },
-  {
-    title: '实践',
-    pages: [
-      { title: '操作区双宿主', link: '/guide/cookbook/action-dual-host' },
-      { title: '表单与审批', link: '/guide/cookbook/form-workflow' },
-      { title: '嵌套同款详情', link: '/guide/cookbook/nested-self' },
-      { title: '动态内容', link: '/guide/cookbook/dynamic-content' },
-    ],
-  },
-  {
-    title: '参考',
-    pages: [
-      { title: 'API', link: '/guide/reference/api' },
-      { title: 'SSR 与限制', link: '/guide/reference/ssr' },
-      { title: '测试与覆盖率', link: '/guide/reference/testing' },
-    ],
-  },
-  {
-    title: '其它',
-    pages: [
-      { title: '为什么是命令式弹窗', link: '/guide/extra/why-imperative' },
-      { title: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
-      { title: '深入配置体系', link: '/guide/extra/layer-config-system' },
-    ],
-  },
-]
+const SECTIONS = guideToc.sections.map((section) => ({
+  title: section.title.zh,
+  pages: section.pages.map((page) => ({
+    title: page.title.zh,
+    link: `/guide/${page.path}`,
+  })),
+}))
 
 const FENCE_LANG = {
   '.vue': 'vue',

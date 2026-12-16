@@ -7,6 +7,8 @@ docs/.vitepress/dist
 docs/changelog.md
 docs/en/changelog.md
 docs/data/test-stats.json
+llms.txt
+llms-full.txt
 reports/
 smoke/node_modules
 smoke/dist

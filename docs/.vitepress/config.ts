@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { resolve } from 'node:path'
 import playgroundLinks from '../shared/playground-links.json'
+import { guideSidebar } from './guide-sidebar'
 
 // 文档站地址以 package.json#homepage 为唯一配置源
 // 本地 dev/preview 用 '/'；CI 从 homepage 派生 DOCS_BASE 注入
@@ -58,49 +59,7 @@ export default defineConfig({
           ...sharedNav,
         ],
         sidebar: {
-          '/en/guide/': [
-            {
-              text: 'Start',
-              items: [
-                { text: 'Getting Started', link: '/en/guide/start/getting-started' },
-                { text: 'Comparison', link: '/en/guide/start/comparison' },
-                { text: 'Vue 2.7', link: '/en/guide/start/vue2' },
-              ],
-            },
-            {
-              text: 'Guide',
-              items: [
-                { text: 'Usage', link: '/en/guide/basics/usage' },
-                { text: 'Context & Lifecycle', link: '/en/guide/basics/context-lifecycle' },
-                { text: 'Adapter', link: '/en/guide/basics/adapter' },
-              ],
-            },
-            {
-              text: 'Cookbook',
-              items: [
-                { text: 'Dual-Host Action Area', link: '/en/guide/cookbook/action-dual-host' },
-                { text: 'Form & Approval Workflow', link: '/en/guide/cookbook/form-workflow' },
-                { text: 'Nested Self-Referencing Detail', link: '/en/guide/cookbook/nested-self' },
-                { text: 'Dynamic Content', link: '/en/guide/cookbook/dynamic-content' },
-              ],
-            },
-            {
-              text: 'Reference',
-              items: [
-                { text: 'API', link: '/en/guide/reference/api' },
-                { text: 'SSR & Limitations', link: '/en/guide/reference/ssr' },
-                { text: 'Testing & Coverage', link: '/en/guide/reference/testing' },
-              ],
-            },
-            {
-              text: 'More',
-              items: [
-                { text: 'Why Imperative Dialogs', link: '/en/guide/extra/why-imperative' },
-                { text: 'Container & Content Design Philosophy', link: '/en/guide/extra/split-container-content' },
-                { text: 'Deep Dive: Layer Config System', link: '/en/guide/extra/layer-config-system' },
-              ],
-            },
-          ],
+          '/en/guide/': guideSidebar('en', '/en/guide'),
         },
       },
     },
@@ -122,49 +81,7 @@ export default defineConfig({
       ...sharedNav,
     ],
     sidebar: {
-      '/guide/': [
-        {
-          text: '上手',
-          items: [
-            { text: '快速开始', link: '/guide/start/getting-started' },
-            { text: '与传统写法对比', link: '/guide/start/comparison' },
-            { text: 'Vue 2.7', link: '/guide/start/vue2' },
-          ],
-        },
-        {
-          text: '指南',
-          items: [
-            { text: '用法', link: '/guide/basics/usage' },
-            { text: '上下文与生命周期', link: '/guide/basics/context-lifecycle' },
-            { text: 'Adapter', link: '/guide/basics/adapter' },
-          ],
-        },
-        {
-          text: '实践',
-          items: [
-            { text: '操作区双宿主', link: '/guide/cookbook/action-dual-host' },
-            { text: '表单与审批', link: '/guide/cookbook/form-workflow' },
-            { text: '嵌套同款详情', link: '/guide/cookbook/nested-self' },
-            { text: '动态内容', link: '/guide/cookbook/dynamic-content' },
-          ],
-        },
-        {
-          text: '参考',
-          items: [
-            { text: 'API', link: '/guide/reference/api' },
-            { text: 'SSR 与限制', link: '/guide/reference/ssr' },
-            { text: '测试与覆盖率', link: '/guide/reference/testing' },
-          ],
-        },
-        {
-          text: '其它',
-          items: [
-            { text: '为什么是命令式弹窗', link: '/guide/extra/why-imperative' },
-            { text: '容器与内容的设计哲学', link: '/guide/extra/split-container-content' },
-            { text: '深入配置体系', link: '/guide/extra/layer-config-system' },
-          ],
-        },
-      ],
+      '/guide/': guideSidebar('zh', '/guide'),
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/xuyimingwork/vue-layerx' },

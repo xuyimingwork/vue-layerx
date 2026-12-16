@@ -1,10 +1,12 @@
 /**
  * Sync docs/shared → README(.en).md + docs(/en)/guide/{examples,comparison,api}.md
- * + ApiRef JSON for VitePress.
+ * + ApiRef JSON for VitePress + package-root llms.txt / llms-full.txt (gitignored;
+ *   also generated on npm prepublishOnly / docs:build).
  * Also writes gitignored docs(/en)/changelog.md from CHANGELOG.md (docs build only; skipped in --check).
  *
  * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
  * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
+ * Guide sidebar / llms index come from docs/shared/guide-toc.json + llms-header.md.
  *
  * Usage:
  *   node scripts/sync-shared-docs.mjs
@@ -424,18 +426,20 @@ if (!check) {
   }
 }
 
-if (!check) {
-  const toc = spawnSync(process.execPath, [join(root, 'scripts/gen-readme-toc.mjs')], {
+// gen-readme-toc: tracked → --check compares committed output
+// gen-llms-txt: gitignored → always generate (CI verifies the script succeeds)
+const postScripts = [
+  { script: 'scripts/gen-readme-toc.mjs', tracked: true },
+  { script: 'scripts/gen-llms-txt.mjs', tracked: false },
+]
+for (const { script, tracked } of postScripts) {
+  const args = [join(root, script)]
+  if (check && tracked) args.push('--check')
+  const result = spawnSync(process.execPath, args, {
     cwd: root,
     stdio: 'inherit',
   })
-  if (toc.status !== 0) process.exit(toc.status ?? 1)
-} else {
-  const toc = spawnSync(process.execPath, [join(root, 'scripts/gen-readme-toc.mjs'), '--check'], {
-    cwd: root,
-    stdio: 'inherit',
-  })
-  if (toc.status !== 0) process.exit(toc.status ?? 1)
+  if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
 if (check && stale) {

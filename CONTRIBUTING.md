@@ -18,8 +18,9 @@
 - 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。分端实现只放在 `src/compat/vue2` 与 `src/compat/vue3`。
 - 不引入运行时依赖。
 - 改动公开 API 或行为时，同步更新：
-  - `docs/shared/**`（用法三章与徽章的唯一源；改完跑 `pnpm docs:sync`）
-  - 不要手改 `README` 三章区或生成的 `docs/guide/{examples,comparison,api}.md`
+  - `docs/shared/**`（用法三章、徽章、guide 目录与 llms 头的唯一源；改完跑 `pnpm docs:sync`）
+  - 不要手改 `README` 三章区、生成的 `docs/guide/{examples,comparison,api}.md`
+  - 增删指南页时改 `docs/shared/guide-toc.json`（同时驱动侧栏、`bundle:docs`、llms 索引）；根目录 `llms.txt` / `llms-full.txt` 为 gitignored 生成物（`docs:sync` / 文档构建 / npm 发布时写出）
   - 文内交互示例改 `docs/examples/**`；用法章用 `<!-- demo: id -->`（可紧跟 `###` / `####` 或段落旁），站点会扩成最近标题旁「试一试」右侧抽屉。每个 demo 须证明相邻小节主张（可感知差分），并在 `docs/.vitepress/theme/demo-registry.ts` 登记；同一大节可拆多个入口
   - `CHANGELOG.md` 的 `Unreleased` 小节
 - README 徽章区只改 `docs/shared/readme-badges.md`。
@@ -50,9 +51,12 @@ pnpm test:ci                 # 与 CI 同门禁：typecheck ∥ integration:all 
 pnpm demos:vue3              # Vue 3 + Element Plus 示例（短名 demos）
 pnpm demos:vue2              # Vue 2.7 + Element UI 示例
 pnpm docs:dev                # 文档站（会先 docs:sync）
-pnpm docs:sync               # 从 docs/shared 生成 README 与用法页
-pnpm docs:sync:check         # CI：shared 与生成物是否一致
+pnpm docs:sync               # 从 docs/shared 生成 README、用法页、本地 llms.txt（gitignore）
+pnpm docs:sync:check         # CI：shared 与已追踪生成物是否一致（llms 仅校验可生成）
+pnpm docs:llms               # 仅生成包根 llms.txt / llms-full.txt（发布前也会跑）
+pnpm docs:build              # 构建文档站，并写入 dist 内 llms 资源（.md 页）
 ```
+
 
 提 PR 前请确保 `pnpm test:ci` 与 `pnpm docs:sync:check` 通过。
 

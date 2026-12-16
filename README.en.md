@@ -1104,6 +1104,7 @@ See the [docs](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/api)
 - [Why Imperative Dialogs](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/why-imperative): why imperative calls are still state-driven
 - [Container & Content Design Philosophy](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/split-container-content): why container and content are separated instead of built in
 - [Deep Dive: Layer Config System](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/layer-config-system): config merge rules and the trade-offs around reactivity
+- [llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt): documentation index and full text for coding agents (also shipped at the npm package root)
 
 ## Contributing
 
