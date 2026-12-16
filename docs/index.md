@@ -12,6 +12,9 @@ hero:
     - theme: alt
       text: 用法指南
       link: /guide/basics/usage
+    - theme: alt
+      text: AI / llms.txt
+      link: /llms.txt
 
 features:
   - icon: 🚀
@@ -33,4 +36,8 @@ features:
   - icon: ✅
     title: 工程级保障
     details: 测试覆盖 100%，支持 SSR；TypeScript 完整类型推导。
+  - icon: 🤖
+    title: AI / Agent 友好
+    details: 提供 llms.txt 索引与 llms-full.txt 全文，含心智模型与防错清单，编码 Agent 可直接消费。
+    link: /llms.txt
 ---

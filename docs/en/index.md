@@ -12,6 +12,9 @@ hero:
     - theme: alt
       text: Comparison
       link: /en/guide/start/comparison
+    - theme: alt
+      text: AI / llms.txt
+      link: /llms.txt
 
 features:
   - icon: 🚀
@@ -32,4 +35,8 @@ features:
   - icon: ✅
     title: Engineering-grade quality
     details: 100% test coverage, SSR support, and full TypeScript type inference.
+  - icon: 🤖
+    title: AI / Agent friendly
+    details: Ships llms.txt index and llms-full.txt with mental model and pitfalls so coding agents can consume the docs directly.
+    link: /llms.txt
 ---
