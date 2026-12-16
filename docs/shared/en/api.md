@@ -150,7 +150,7 @@ Config for `createLayer`.
 | `slots` | Slots delivered to the container component | `Record<string, (props?) => VNode \| VNode[] \| null>` | — |
 | `model` | The `v-model` prop name the container uses to control visibility | `string` | Vue 3: `'modelValue'`; Vue 2.7: `'value'` |
 | `content` | Default content-side config; may include `component` (string name allowed) / `props` / `slots` / `closeOn` | `object` | — |
-| `adapter` | Makes final changes to the config after merging and before rendering | `LayerAdapter`, i.e. `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |
+| `adapter` | Makes final changes to the config after merging and before rendering | `LayerAdapter`, i.e. `(fragment: LayerConfigFragmentAdapted) => LayerConfigFragmentAdapted` (`container.component` is required) | — |
 
 > `LayerConfigCreate` has no top-level `component` (it is given by `Container`)
 

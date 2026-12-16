@@ -16,6 +16,17 @@ Base URL: {{docsUrl}}/
 - Host unmounting fully unmounts the layer; `keep-alive` deactivation alone does not.
 - Open state and mount state are independent: an instance can be visible without a mounted portal, including during SSR or after a mount failure.
 
+### Where to put config (tier selection)
+
+Priority: `create` → `defineLayer` → `use` → `open` (later wins). Top-level bias: `create` / `defineLayer` top-level → **container**; `use` / `open` top-level → **content** (put the other side under `content:` / `container:`).
+
+- **`createLayer(Container, config)` (Infra / Global)**: UI-library shell defaults — e.g. `model: 'visible'` for Element UI, default `width`, `appendToBody`. Use `adapter` only for **enforced** global overrides that callers cannot bypass via later tiers.
+- **`defineLayer(config)` (Inside Content SFC)**: Content-intrinsic layer behavior — default `title` / `width` / `beforeClose` (dirty-check), and canonical `content: { closeOn: [...] }`. Keeps the content self-contained across call sites.
+- **`useX(Content, config)` (Page / Call-site)**: Page-level overrides — page-specific `title`, `mode` (create/edit), page listeners (`onSuccess`), or reactive defaults (`() => ({ ... })`).
+- **`open(config)` / `$open(props)` (Trigger action)**: One-shot interaction snapshots — selected-row `id`, initial form payload, or per-click overrides. Never pass reactive getters / refs here.
+
+Quick map: content-owned close protocol → `defineLayer({ content: { closeOn } })`; page title override → `useX(…, { container: { props: { title } } })`; row `id` → `open({ props: { id } })` / `$open({ id })`.
+
 ### Pitfalls (do NOT generate)
 
 - **Maintaining a separate `visible` ref, or treating `dialog.visible` as a `Ref`**:
@@ -44,7 +55,7 @@ Base URL: {{docsUrl}}/
   - ✅ Call synchronously at the top level of `setup()` in the component passed directly to `useX()`.
 
 - **Using `closeOn` object syntax without `when`**:
-  - ❌ `closeOn: [{ event: 'ok', confirmed: true }]`
+  - ❌ `closeOn: [{ event: 'ok', confirmed: true }]` (also a TypeScript error: `when` is required on object entries)
   - Why: Object entries require `when`; otherwise the rule is ignored (dev warning). Prefer string/`true` shorthands when always closing.
   - ✅ `closeOn: ['ok']` or `closeOn: [{ event: 'ok', when: 'always', confirmed: true }]`.
 

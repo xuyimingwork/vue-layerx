@@ -151,7 +151,7 @@ function defineLayer(config?): LayerDefine
 | `slots` | 投递给容器组件的插槽 | `Record<string, (props?) => VNode \| VNode[] \| null>` | — |
 | `model` | 容器控制显隐的 `v-model` 属性名 | `string` | Vue 3：`'modelValue'`；Vue 2.7：`'value'` |
 | `content` | 内容侧默认配置，可含 `component`（可为字符串组件名）/ `props` / `slots` / `closeOn` | `object` | — |
-| `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragment) => LayerConfigFragment` | — |
+| `adapter` | 配置合并完成后、渲染前对配置做最后修改 | `LayerAdapter`，即 `(fragment: LayerConfigFragmentAdapted) => LayerConfigFragmentAdapted`（`container.component` 必存在） | — |
 
 > `LayerConfigCreate` 顶层不含 `component`（由 `Container` 指定）
 
