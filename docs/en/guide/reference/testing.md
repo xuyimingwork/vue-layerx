@@ -36,7 +36,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 <blockquote v-if="generatedLabel">
   <p>
     Generated at {{ generatedLabel }}<template v-if="commitUrl"> (<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>)</template><el-tooltip
-      content="Live site: CI aggregates Vitest JSON + merged coverage into an artifact; Deploy Pages only consumes it. Locally, docs:dev/build refreshes from sources when present; coverage runs sync too. Full remeasure: pnpm docs:stats."
+      content="Page numbers are aggregated from Vitest JSON and merged coverage."
       placement="top"
     ><el-icon class="meta-tip-icon" tabindex="0" aria-label="Measurement details"><Warning /></el-icon></el-tooltip>
   </p>
