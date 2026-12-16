@@ -7,6 +7,7 @@
  *   coverage/integration/coverage-final.json
  *   coverage/integration-vue2/coverage-final.json
  */
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -72,4 +73,21 @@ for (const gate of GATES) {
 if (failures.length > 0) {
   console.error(`[merge-coverage] CI coverage gate failed:\n${failures.map((line) => `  - ${line}`).join('\n')}`)
   process.exit(1)
+}
+
+// Keep docs/data/test-stats.json coverage in sync when the file already exists
+// (docs:dev / docs:build also refresh via docs:stats:ensure).
+const statsFile = path.join(root, 'docs/data/test-stats.json')
+if (fs.existsSync(statsFile)) {
+  const refresh = spawnSync(process.execPath, ['scripts/collect-test-stats.mjs', '--placeholder'], {
+    cwd: root,
+    stdio: 'inherit',
+    env: process.env,
+    shell: false,
+  })
+  if (refresh.status !== 0) {
+    console.warn(
+      `[merge-coverage] docs stats refresh failed (exit ${refresh.status ?? 1}); coverage gate still passed`,
+    )
+  }
 }

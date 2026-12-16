@@ -4,7 +4,9 @@
  * Usage:
  *   node scripts/collect-test-stats.mjs              # run suites, write real stats
  *   node scripts/collect-test-stats.mjs --aggregate   # read existing reports only (CI)
- *   node scripts/collect-test-stats.mjs --placeholder # write stub if missing (docs:dev)
+ *   node scripts/collect-test-stats.mjs --placeholder # docs:dev / docs:build ensure:
+ *       full sources → aggregate; coverage + existing JSON → refresh coverage;
+ *       else keep existing / write stub if missing
  *
  * Output: docs/data/test-stats.json
  */
@@ -24,11 +26,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'docs/data')
 const outFile = join(outDir, 'test-stats.json')
 const reportsDir = join(root, 'reports/test-stats')
+const coverageSummaryFile = join(root, 'coverage/coverage-summary.json')
 
-const placeholder = process.argv.includes('--placeholder')
+const placeholderMode = process.argv.includes('--placeholder')
 const aggregateOnly = process.argv.includes('--aggregate')
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git'])
+
+const unitReport = join(reportsDir, 'unit.json')
+const vue3Report = join(reportsDir, 'vue3.json')
+const vue3vaporReport = join(reportsDir, 'vue3vapor.json')
+const vue2Report = join(reportsDir, 'vue2.json')
+const suiteReports = [unitReport, vue3Report, vue3vaporReport, vue2Report]
 
 function emptyTier() {
   return { runtime: 0, types: 0 }
@@ -67,13 +76,6 @@ function writeStats(stats) {
   mkdirSync(outDir, { recursive: true })
   writeFileSync(outFile, `${JSON.stringify(stats, null, 2)}\n`, 'utf8')
   console.log(`[collect-test-stats] wrote ${relative(root, outFile)}`)
-}
-
-if (placeholder) {
-  if (!existsSync(outFile)) {
-    writeStats(emptyStats(true))
-  }
-  process.exit(0)
 }
 
 function run(label, command, args) {
@@ -124,12 +126,11 @@ function tierTotal(tier) {
 }
 
 function readCoverage() {
-  const summaryFile = join(root, 'coverage/coverage-summary.json')
-  if (!existsSync(summaryFile)) {
-    console.error(`[collect-test-stats] missing ${relative(root, summaryFile)}`)
+  if (!existsSync(coverageSummaryFile)) {
+    console.error(`[collect-test-stats] missing ${relative(root, coverageSummaryFile)}`)
     process.exit(1)
   }
-  const summary = JSON.parse(readFileSync(summaryFile, 'utf8'))
+  const summary = JSON.parse(readFileSync(coverageSummaryFile, 'utf8'))
   const total = summary.total
   if (!total) {
     console.error('[collect-test-stats] coverage-summary.json missing total')
@@ -222,10 +223,73 @@ function readLoc() {
   return { source, test, testPerSource }
 }
 
-const unitReport = join(reportsDir, 'unit.json')
-const vue3Report = join(reportsDir, 'vue3.json')
-const vue3vaporReport = join(reportsDir, 'vue3vapor.json')
-const vue2Report = join(reportsDir, 'vue2.json')
+function hasAggregateInputs() {
+  return suiteReports.every((file) => existsSync(file)) && existsSync(coverageSummaryFile)
+}
+
+function writeAggregatedStats() {
+  const suites = {
+    unit: readVitestJson(unitReport),
+    vue3: readVitestJson(vue3Report),
+    vue3vapor: readVitestJson(vue3vaporReport),
+    vue2: readVitestJson(vue2Report),
+  }
+
+  const loc = readLoc()
+
+  const stats = {
+    generatedAt: new Date().toISOString(),
+    commit: readCommit(),
+    placeholder: false,
+    total:
+      tierTotal(suites.unit) +
+      tierTotal(suites.vue3) +
+      tierTotal(suites.vue3vapor) +
+      tierTotal(suites.vue2),
+    suites,
+    coverage: readCoverage(),
+    loc,
+  }
+
+  writeStats(stats)
+  console.log(
+    `[collect-test-stats] total=${stats.total}` +
+      ` (unit=${suites.unit.runtime}+${suites.unit.types}` +
+      `, vue3=${suites.vue3.runtime}+${suites.vue3.types}` +
+      `, vue3vapor=${suites.vue3vapor.runtime}+${suites.vue3vapor.types}` +
+      `, vue2=${suites.vue2.runtime}+${suites.vue2.types})` +
+      `; lines=${stats.coverage.lines}%` +
+      `; loc source=${loc.source} test=${loc.test} (${loc.testPerSource}:1)`,
+  )
+}
+
+/** Refresh coverage (+ loc / meta) on an existing stats file when suite JSONs are incomplete. */
+function refreshCoverageInStats() {
+  const stats = JSON.parse(readFileSync(outFile, 'utf8'))
+  stats.coverage = readCoverage()
+  stats.loc = readLoc()
+  stats.generatedAt = new Date().toISOString()
+  stats.commit = readCommit()
+  stats.placeholder = false
+  writeStats(stats)
+  console.log(
+    `[collect-test-stats] refreshed coverage from ${relative(root, coverageSummaryFile)}` +
+      ` (branches=${stats.coverage.branches}%)`,
+  )
+}
+
+if (placeholderMode) {
+  if (hasAggregateInputs()) {
+    writeAggregatedStats()
+  } else if (existsSync(coverageSummaryFile) && existsSync(outFile)) {
+    refreshCoverageInStats()
+  } else if (!existsSync(outFile)) {
+    writeStats(emptyStats(true))
+  } else {
+    console.log(`[collect-test-stats] kept ${relative(root, outFile)} (sources incomplete)`)
+  }
+  process.exit(0)
+}
 
 if (!aggregateOnly) {
   mkdirSync(reportsDir, { recursive: true })
@@ -263,36 +327,4 @@ if (!aggregateOnly) {
   run('coverage:all', 'pnpm', ['test:coverage:all'])
 }
 
-const suites = {
-  unit: readVitestJson(unitReport),
-  vue3: readVitestJson(vue3Report),
-  vue3vapor: readVitestJson(vue3vaporReport),
-  vue2: readVitestJson(vue2Report),
-}
-
-const loc = readLoc()
-
-const stats = {
-  generatedAt: new Date().toISOString(),
-  commit: readCommit(),
-  placeholder: false,
-  total:
-    tierTotal(suites.unit) +
-    tierTotal(suites.vue3) +
-    tierTotal(suites.vue3vapor) +
-    tierTotal(suites.vue2),
-  suites,
-  coverage: readCoverage(),
-  loc,
-}
-
-writeStats(stats)
-console.log(
-  `[collect-test-stats] total=${stats.total}` +
-    ` (unit=${suites.unit.runtime}+${suites.unit.types}` +
-    `, vue3=${suites.vue3.runtime}+${suites.vue3.types}` +
-    `, vue3vapor=${suites.vue3vapor.runtime}+${suites.vue3vapor.types}` +
-    `, vue2=${suites.vue2.runtime}+${suites.vue2.types})` +
-    `; lines=${stats.coverage.lines}%` +
-    `; loc source=${loc.source} test=${loc.test} (${loc.testPerSource}:1)`,
-)
+writeAggregatedStats()

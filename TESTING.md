@@ -178,8 +178,10 @@ pnpm test:coverage:all                     # 上面四步
 # Docs site stats（CI 聚合 → Deploy 消费；本地可实测）
 pnpm docs:stats                            # 实测 unit+vue3+vue3vapor+vue2 用例数、合并覆盖率、源码/测试 SLOC → docs/data/test-stats.json
 pnpm docs:stats:aggregate                  # 仅读 reports/test-stats/*.json + coverage-summary，写出 test-stats.json（CI）
-pnpm docs:stats:ensure                     # 仅在缺文件时写占位，供本地 docs:dev / docs:build / site:build
+pnpm docs:stats:ensure                     # docs:dev / docs:build：有完整源则聚合；仅有 coverage 则刷新已有 JSON；否则保留或写占位
 ```
+
+`test:coverage:merge` 在已有 `docs/data/test-stats.json` 时会自动走一遍 ensure，本地不必再手动 `docs:stats:aggregate`。
 
 Coverage 的集成趟**不是**包消费验证：仅把 `vue-layerx` alias 到 `src/`（vue2 趟另钉 `vue@2.7`）以便 V8 记到源码。CI 经 `pnpm test:ci` 跑完整门禁（含 `test:coverage:all`），把合并后的 `coverage/lcov.info` 上传到 Codecov。合并脚本对合并结果卡关：statements、functions、lines 必须 100%，branches 必须不低于 97%。单趟 unit / alias 覆盖率不单独设这道门槛。
 

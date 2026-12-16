@@ -36,7 +36,7 @@ const commitUrl = stats.commit ? `${REPO_URL}/commit/${stats.commit}` : null
 <blockquote v-if="generatedLabel">
   <p>
     本页数据生成于 {{ generatedLabel }}<template v-if="commitUrl">（<a :href="commitUrl" target="_blank" rel="noreferrer"><code>{{ commitShort }}</code></a>）</template><el-tooltip
-      content="本页数字由 CI 从 Vitest JSON / 合并覆盖率聚合写入（pnpm docs:stats:aggregate），Deploy Pages 只消费该 artifact；本地可用 pnpm docs:stats 实测。"
+      content="正式站：CI 聚合 Vitest JSON + 合并覆盖率后上传 artifact，Deploy Pages 只消费。本地：docs:dev/build 有源就自动刷新；跑完 coverage 也会同步；完整重测用 pnpm docs:stats。"
       placement="top"
     ><el-icon class="meta-tip-icon" tabindex="0" aria-label="数据口径说明"><Warning /></el-icon></el-tooltip>
   </p>
