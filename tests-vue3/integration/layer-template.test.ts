@@ -215,6 +215,8 @@ describe('LayerTemplate', () => {
       })
 
       it('should render multiple container slots by name when layer is open', async () => {
+        // Fragment content root: VUE_LAYERX_CONTENT cannot fall through (ADR 0016).
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         const useLayer = createLayer(HeaderDefaultFooterDialog)
         let dialog!: LayerInstance
 
@@ -246,6 +248,7 @@ describe('LayerTemplate', () => {
 
         expect(document.body.querySelector('.header-slot')?.textContent).toBe('header')
         expect(document.body.querySelector('.footer-btn')?.textContent).toBe('footer')
+        warn.mockRestore()
       })
 
       it('should let latter LayerTemplate win when the same slot name is registered twice', async () => {
