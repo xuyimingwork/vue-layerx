@@ -1,7 +1,5 @@
 import type { Component, VNode } from 'vue'
 import type { LayerHost } from '@/compat/types'
-import { LAYER_CONTENT } from '@/shared/layer-content'
-
 export { h } from 'vue'
 
 export const DEFAULT_CONTAINER_MODEL = 'modelValue' as const
@@ -35,21 +33,6 @@ export function toPlatformSlots(
   slots: Record<string, ((...args: never[]) => VNode | VNode[] | null) | undefined>,
 ): Record<string, ((...args: never[]) => VNode | VNode[] | null) | undefined> {
   return slots
-}
-
-export function markLayerContent(
-  props: Record<string | symbol, unknown>,
-): Record<string | symbol, unknown> {
-  return { ...props, [LAYER_CONTENT]: true }
-}
-
-export function isLayerContent(
-  instance: object | null | undefined,
-): instance is object {
-  if (!instance) return false
-  const vnodeProps = (instance as { vnode?: { props?: Record<PropertyKey, unknown> } }).vnode
-    ?.props
-  return vnodeProps?.[LAYER_CONTENT] === true
 }
 
 /**

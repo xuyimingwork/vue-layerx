@@ -1,7 +1,6 @@
 import * as VueNS from 'vue'
 import { h as createElement, type Component, type VNode } from 'vue'
 import type { LayerHost } from '@/compat/types'
-import { LAYER_CONTENT } from '@/shared/layer-content'
 
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
 export const DEFAULT_CONTAINER_MODEL = 'value' as const
@@ -39,7 +38,6 @@ type PlatformData = {
   props?: Record<string, unknown>
   on?: Record<string, unknown>
   attrs?: Record<string, unknown>
-  [LAYER_CONTENT]?: true
 } & Record<string | symbol, unknown>
 
 /** Aligns with Vue 3 `@vue/shared` `isOn`. */
@@ -64,10 +62,6 @@ export function toPlatformVNodeData(flat: Record<string | symbol, unknown>): Pla
 
   for (const key of Reflect.ownKeys(flat)) {
     const value = flat[key]
-    if (key === LAYER_CONTENT) {
-      data[LAYER_CONTENT] = true
-      continue
-    }
     if (typeof key === 'symbol') {
       data[key] = value
       continue
@@ -146,22 +140,6 @@ export function toPlatformSlots(
   }
   if (Object.keys(scopedSlots).length === 0) return {}
   return { scopedSlots }
-}
-
-export function markLayerContent(
-  props: Record<string | symbol, unknown>,
-): Record<string | symbol, unknown> {
-  return { ...props, [LAYER_CONTENT]: true }
-}
-
-export function isLayerContent(
-  instance: object | null | undefined,
-): instance is object {
-  if (!instance) return false
-  // Expect setup proxy (getSetupInstance) or Options `this` — both expose $vnode.
-  const data = (instance as { $vnode?: { data?: Record<PropertyKey, unknown> } }).$vnode
-    ?.data
-  return data?.[LAYER_CONTENT] === true
 }
 
 /**

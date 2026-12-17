@@ -12,7 +12,8 @@ import {
 import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { markLayerContent, toPlatformSlots, toPlatformVNodeData } from './platform'
+import { markLayerContent } from '@/shared/layer-content'
+import { toPlatformSlots, toPlatformVNodeData } from './platform'
 
 const { h, Teleport, resolveDynamicComponent } = Vue
 
@@ -55,14 +56,17 @@ function createLayerViewContentVNode({
   content: LayerBoundNode | undefined
 }) {
   if (!content) return null
-  const props = markLayerContent({
-    ...content.props,
-    key,
-  })
+  const marked = markLayerContent(
+    {
+      ...content.props,
+      key,
+    },
+    content.slots,
+  )
   return h(
     resolveDynamicComponent(content.component) as Component,
-    toPlatformVNodeData(props),
-    toPlatformSlots(content.slots),
+    toPlatformVNodeData(marked.props),
+    toPlatformSlots(marked.slots),
   )
 }
 

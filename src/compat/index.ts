@@ -38,8 +38,7 @@ export const h = platform.h
 export const toComponentRoot = platform.toComponentRoot
 export const toPlatformVNodeData = platform.toPlatformVNodeData
 export const toPlatformSlots = platform.toPlatformSlots
-export const markLayerContent = platform.markLayerContent
-export const isLayerContent = platform.isLayerContent
+export { markLayerContent, isLayerContent } from '@/shared/layer-content'
 export const getHostComponents = platform.getHostComponents
 
 export const createPlatformRoot = compat(createPlatformRootVue2, createPlatformRootVue3)

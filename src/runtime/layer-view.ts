@@ -139,8 +139,9 @@ function provideLayerViewBridge(defineStore: LayerViewStoreWithTemplate) {
 
   provide(LAYER_VIEW_KEY, {
     define(source: MaybeRefOrGetter<LayerConfigContainer>) {
+      if (!isLayerContent()) return null
       const instance = getSetupInstance()
-      if (!isLayerContent(instance)) return null
+      if (!instance) return null
 
       if (defined.has(instance)) {
         warn(
