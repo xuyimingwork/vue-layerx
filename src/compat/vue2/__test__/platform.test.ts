@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { LAYER_CONTENT } from '@/shared/layer-content'
+import { VUE_LAYERX_CONTENT, markLayerContent } from '@/shared/layer-content'
 import { h } from 'vue'
 import {
   toComponentRoot,
-  isLayerContent,
-  markLayerContent,
   toPlatformSlots,
   toPlatformVNodeData,
 } from '../platform'
@@ -47,7 +45,7 @@ describe('toPlatformVNodeData', () => {
     })
   })
 
-  it('should lift key ref class style and layer-content mark out of attrs', () => {
+  it('should put string content-root mark into attrs with other attrs', () => {
     const data = toPlatformVNodeData(
       markLayerContent({
         key: 1,
@@ -55,14 +53,16 @@ describe('toPlatformVNodeData', () => {
         class: 'x',
         style: { color: 'red' },
         width: 100,
-      }),
+      }).props,
     )
     expect(data.key).toBe(1)
     expect(data.ref).toBe('el')
     expect(data.class).toBe('x')
     expect(data.style).toEqual({ color: 'red' })
-    expect(data.attrs).toEqual({ width: 100 })
-    expect(data[LAYER_CONTENT]).toBe(true)
+    expect(data.attrs).toEqual({
+      width: 100,
+      [VUE_LAYERX_CONTENT]: true,
+    })
     expect(data.on).toBeUndefined()
   })
 
@@ -89,14 +89,6 @@ describe('toPlatformSlots', () => {
       (result.scopedSlots?.footer as { proxy?: boolean } | undefined)?.proxy,
     ).toBe(true)
     expect(result.scopedSlots?.header).toBeUndefined()
-  })
-})
-
-describe('isLayerContent', () => {
-  it('should read mark from $vnode.data on the setup proxy', () => {
-    expect(isLayerContent(null)).toBe(false)
-    expect(isLayerContent({ $vnode: { data: { [LAYER_CONTENT]: true } } })).toBe(true)
-    expect(isLayerContent({ $vnode: { data: {} } })).toBe(false)
   })
 })
 

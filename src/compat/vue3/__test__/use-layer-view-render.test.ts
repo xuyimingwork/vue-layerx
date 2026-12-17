@@ -121,10 +121,13 @@ describe('useLayerViewRender (Vue 3)', () => {
     const contentProps = contentVNode?.props as
       | Record<PropertyKey, unknown>
       | undefined
-    const symbolKeys = Object.getOwnPropertySymbols(contentProps ?? {})
-    expect(symbolKeys.some((key) => contentProps?.[key] === true)).toBe(true)
+    expect(contentProps?.VUE_LAYERX_CONTENT).toBe(true)
     expect(contentProps?.message).toBe('hello')
     expect(contentProps?.key).toBe(1)
+    const contentSlots = contentVNode?.children as
+      | Record<string, unknown>
+      | undefined
+    expect(typeof contentSlots?.VUE_LAYERX_CONTENT).toBe('function')
     unmount()
   })
 
@@ -229,8 +232,11 @@ describe('useLayerViewRender (Vue 3)', () => {
     expect(props.ref).toBe(contentRef)
     expect(props.key).toBe(2)
 
-    const symbolKeys = Object.getOwnPropertySymbols(props)
-    expect(symbolKeys.some((key) => props[key] === true)).toBe(true)
+    expect(props.VUE_LAYERX_CONTENT).toBe(true)
+    const contentSlots = contentVNode?.children as
+      | Record<string, unknown>
+      | undefined
+    expect(typeof contentSlots?.VUE_LAYERX_CONTENT).toBe('function')
     unmount()
   })
 

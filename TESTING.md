@@ -60,7 +60,7 @@ pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 
 | File | API | describe 划分 |
 |------|-----|--------------|
-| `define-layer.test.ts` | `defineLayer` | `definition` / `in layer context` / `when config does not register` / `misuse` |
+| `define-layer.test.ts` | `defineLayer` | `definition` / `async and transparent HOC` / `in layer context` / `when config does not register` / `misuse` |
 | `layer-template.test.ts` | `LayerTemplate` | `to defineLayer` / `to LayerInstance` / `mixed usage` / `edge cases` |
 
 ### Caller (LayerInstance)
@@ -93,7 +93,7 @@ Same public-API file names as vue3 where covered; suite is a **public-API critic
 | `use-layer.host.test.ts` | Host `provide` / `inject` |
 | `layer-config.close-on.test.ts` | `closeOn` happy path |
 | `reactive-config.test.ts` | live content / container props while open |
-| `define-layer.test.ts` | `defineLayer` on content root |
+| `define-layer.test.ts` | `defineLayer` on content root；async / 透明 HOC（ADR 0016） |
 | `layer-template.test.ts` | `LayerTemplate` / slots / remount |
 | `container-attrs.test.ts` | Vue 2 `$attrs` / `$listeners` passthrough |
 | `layer-no-container.test.ts` | `LayerNoContainer` |
