@@ -2,6 +2,7 @@ node_modules
 dist
 coverage
 .pnpm-store
+.DS_Store
 docs/.vitepress/cache
 docs/.vitepress/dist
 docs/changelog.md
