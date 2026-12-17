@@ -635,6 +635,8 @@ instance.proxy?.$vnode?.data?.[LAYER_CONTENT] === true
 
 否决 provide 栈（B）与放宽子树任意生效（C）。
 
+> **后续**：探测通道由 [ADR 0016](./0016-content-root-props-and-slots.md) 重审并取代本段实现细节（仍保持「仅内容根」目标；本段 A 描述的是 0008 落地时的实现）。
+
 #### D5.5 `<script setup>` / `defineOptions`
 
 | 选项 | 内容 |
