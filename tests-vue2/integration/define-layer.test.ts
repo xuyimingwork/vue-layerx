@@ -1,9 +1,4 @@
-import {
-  defineAsyncComponent,
-  defineComponent,
-  h,
-  type ScopedSlot,
-} from 'vue'
+import { defineAsyncComponent, defineComponent, h, type VNodeData } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createLayer,
@@ -84,7 +79,7 @@ describe('defineLayer (Vue 2.7)', () => {
           return () =>
             h(Inner, {
               attrs: { ...attrs },
-              scopedSlots: slots as Record<string, ScopedSlot>,
+              scopedSlots: slots as VNodeData['scopedSlots'],
             })
         },
       })
@@ -155,7 +150,7 @@ describe('defineLayer (Vue 2.7)', () => {
           return () =>
             h('div', { class: 'slots-outer' }, [
               h(Inner, {
-                scopedSlots: slots as Record<string, ScopedSlot>,
+                scopedSlots: slots as VNodeData['scopedSlots'],
               }),
             ])
         },
