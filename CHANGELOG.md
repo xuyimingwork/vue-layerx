@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`defineLayer` + `defineAsyncComponent` / 透明 HOC** — 内容根探测由 vnode Symbol mark 改为保留名 `VUE_LAYERX_CONTENT` 的 attrs ∩ noop slot（ADR 0016）。官方 async 与双通道转发的透明包装内层可正确 `defineLayer`；仅转发 attrs 或仅转发 slots 时子树误调仍为 `exists === false`。勿将 `VUE_LAYERX_CONTENT` 声明为业务 prop / 插槽（只认 `useAttrs`，不对 props 声明兜底）。
 - **`open` / `confirm` / `clone` / `defineLayer` 的 `component` 类型** — 公开配置字段与 `createLayer` / `useLayer` 第一参对齐为内部 `AnyComponent`（含已注册字符串名）；此前文档写 `Component | string`，类型却用 Vue `Component` 导致字符串名需 `as never`。
+
+### Notes
+
+- Breaking（探测通道）：依赖「仅 Symbol `LAYER_CONTENT` mark」的极端自定义包装可能行为变化；普通 content 作者无感。详见 ADR 0016。
 
 ## [1.3.0] - 2026-12-16
 

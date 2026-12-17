@@ -275,7 +275,8 @@ dialog.$open({ mode: 'create' })
 ```
 
 > - `defineLayer` must be called synchronously inside `setup`;
-> - `defineLayer` config only takes effect when `UserForm` is used **directly as** the layer content; it has no effect when `UserForm` is used as a regular component (e.g. nested inside another layer content component)
+> - `defineLayer` config only takes effect when `UserForm` is the layer **content root** (including `defineAsyncComponent` inners and transparent wrappers that forward both attrs and slots); it has no effect when used as a regular page component or nested under content;
+> - `defineLayer` uses `VUE_LAYERX_CONTENT` as the content prop name and slot name to detect the content root — do not reuse that name
 
 Related API: [defineLayer](#definelayer)
 

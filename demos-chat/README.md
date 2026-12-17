@@ -1,6 +1,6 @@
 # vue-layerx Demos · AI Chat
 
-模拟 AI 聊天：消息携带 **Widget**（`content + host + props`）。气泡内 `component :is` 平铺；弹窗/抽屉同一 layer 按次切 `container`。内容经 `import.meta.glob` 懒加载。
+模拟 AI 聊天：消息携带 **Widget**（`content + host + props`）。气泡内 `component :is` 平铺；弹窗/抽屉同一 layer 按次切 `container`。内容经 `import.meta.glob` + `defineAsyncComponent` 注册（与内容内 `defineLayer` 兼容，见 ADR 0016）。
 
 ## 目录结构
 
@@ -13,7 +13,7 @@ src/
     types.ts               # ChatWidget 协议
     script.ts              # 脚本化意图
   content/
-    registry.ts            # import.meta.glob → contentComponents
+    registry.ts            # import.meta.glob + defineAsyncComponent → contentComponents
     OrderDetail.vue
     CustomerForm.vue
     RefundForm.vue

@@ -3,7 +3,7 @@ import { defineAsyncComponent } from 'vue'
 
 const loaders = import.meta.glob<{ default: Component }>('./*.vue')
 
-/** File-stem → async component, for host local registration / `:is`. */
+/** File-stem → async content（`defineAsyncComponent` + `defineLayer`，见 ADR 0016）. */
 export const contentComponents: Record<string, Component> = Object.fromEntries(
   Object.entries(loaders).map(([path, loader]) => {
     const name = path.match(/\/([^/]+)\.vue$/)?.[1]

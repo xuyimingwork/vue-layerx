@@ -85,7 +85,9 @@ async function openHeavy() {
   ]"
 />
 
-You can also pass Vue's `defineAsyncComponent` directly to `open` (rendering its `loadingComponent` / `errorComponent` inside the layer). If you want to show "loading" on the **trigger button**, awaiting before `open` is more direct.
+You can also pass Vue's `defineAsyncComponent` directly to `open` (rendering its `loadingComponent` / `errorComponent` inside the layer). `defineLayer` inside the async inner component (title, `closeOn`, footer, etc.) still applies. If you want to show "loading" on the **trigger button**, awaiting before `open` is more direct.
+
+Transparent wrappers that render the real content must forward **both attrs and slots** (including `VUE_LAYERX_CONTENT`) for inner `defineLayer` to take effect; forwarding only one channel is not enough. `defineLayer` uses that name as the content prop name and slot name to detect the content root — do not reuse it.
 
 ## Per-Call Container Swap
 
