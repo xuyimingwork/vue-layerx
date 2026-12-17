@@ -95,7 +95,9 @@ function cancel() {
 .order-footer {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  width: 100%;
 }
 
 .order-footer--inline {

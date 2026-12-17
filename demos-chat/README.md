@@ -9,7 +9,7 @@ src/
   app/App.vue
   core/layers.ts           # useChatLayer（支持按次换 ElDrawer）
   chat/
-    MessageBubble.vue      # useChatLayer + open({ component: content 名 })
+    MessageBubble.vue      # useChatLayer + open({ component: async content })
     types.ts               # ChatWidget 协议
     script.ts              # 脚本化意图
   content/

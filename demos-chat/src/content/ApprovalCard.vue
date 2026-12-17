@@ -112,7 +112,9 @@ function cancel() {
 .approval-footer {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  width: 100%;
 }
 
 .approval-footer--inline {

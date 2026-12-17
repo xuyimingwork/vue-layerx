@@ -107,7 +107,9 @@ function cancel() {
 .shipment-footer {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  width: 100%;
 }
 
 .shipment-footer--inline {

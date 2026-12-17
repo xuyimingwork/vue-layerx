@@ -1,13 +1,6 @@
-<script lang="ts">
-import { contentComponents } from '@/content/registry'
-
-export default {
-  components: contentComponents,
-}
-</script>
-
 <script setup lang="ts">
 import { ElDialog, ElDrawer } from 'element-plus'
+import { contentComponents } from '@/content/registry'
 import { useChatLayer } from '@/core/layers'
 import type { ChatMessage } from './types'
 
@@ -16,6 +9,12 @@ const props = defineProps<{
 }>()
 
 const layer = useChatLayer()
+
+function resolveContent(name: string) {
+  const component = contentComponents[name]
+  if (!component) throw new Error(`Unknown content: ${name}`)
+  return component
+}
 
 function onOpenLink() {
   const widget = props.message.widget
@@ -26,7 +25,7 @@ function onOpenLink() {
     typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
 
   layer.open({
-    component: widget.content,
+    component: resolveContent(widget.content),
     props: widget.props,
     container: {
       component: isDrawer ? ElDrawer : ElDialog,
@@ -45,7 +44,10 @@ function onOpenLink() {
     <p v-if="message.text" class="bubble__text">{{ message.text }}</p>
 
     <div v-if="message.widget?.host === 'inline'" class="bubble__embed">
-      <component :is="message.widget.content" v-bind="message.widget.props ?? {}" />
+      <component
+        :is="resolveContent(message.widget.content)"
+        v-bind="message.widget.props ?? {}"
+      />
     </div>
 
     <button

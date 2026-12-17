@@ -83,13 +83,19 @@ interface ChatWidget {
 - **host**：这次塞进气泡、Dialog，还是 Drawer；
 - **props**：业务入参（`orderId`、`trackingNo`…）。
 
-气泡侧按 host 分支（bubble 里 `useChatLayer`，并把 content 组件挂到本地 `components`）：
+气泡侧按 host 分支（bubble 里 `useChatLayer`；`content` 仍是文件名字符串，解析成 `defineAsyncComponent` 再喂给 `:is` / `open`）：
 
-- `host === 'inline'` → `<component :is="widget.content" v-bind="props" />` 平铺；
+- `host === 'inline'` → `<component :is="resolveContent(widget.content)" v-bind="props" />` 平铺；
 - 否则 → 渲染链接，点击时直接 `open`：
 
 ```ts
 const layer = useChatLayer()
+
+function resolveContent(name: string) {
+  const component = contentComponents[name]
+  if (!component) throw new Error(`Unknown content: ${name}`)
+  return component
+}
 
 function onOpenLink() {
   const widget = message.widget
@@ -97,7 +103,7 @@ function onOpenLink() {
 
   const isDrawer = widget.host === 'drawer'
   layer.open({
-    component: widget.content, // 字符串名，从 Host 本地注册解析
+    component: resolveContent(widget.content), // async 组件，内层 defineLayer 仍生效
     props: widget.props,
     container: {
       component: isDrawer ? ElDrawer : ElDialog,
