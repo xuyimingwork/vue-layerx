@@ -83,4 +83,9 @@ describe('createLayer / useLayer (Vue 2.7)', () => {
     const unbound = useDialog()
     unbound.$open({ anything: true })
   })
+
+  test('open accepts string component names', () => {
+    const unbound = useDialog()
+    unbound.open({ component: 'OrderDetail' })
+  })
 })

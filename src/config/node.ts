@@ -1,7 +1,6 @@
 import {
   isRef,
   markRaw,
-  type Component,
   type ComponentPublicInstance,
   type Ref,
 } from 'vue'
@@ -55,7 +54,11 @@ export function normalizeNode(
   const result: LayerConfigNode = {}
 
   if (node.component !== undefined) {
-    result.component = markRaw(node.component) as Component
+    // Strings are resolved later via Host / app registry; markRaw only objects.
+    result.component =
+      typeof node.component === 'string'
+        ? node.component
+        : markRaw(node.component)
   }
   if (node.props !== undefined) {
     result.props = normalizeProps(node.props)

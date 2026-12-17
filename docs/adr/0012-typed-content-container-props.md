@@ -51,7 +51,7 @@
 ### 2. `PropsOf` / `LayerPropsInput` / `Simplify`（本地 shim）
 
 - `PropsOf`：`[C] extends […]` **非分布式**（避免 UI 库 `Component` 联合变成 `PropsOf` 联合 → `keyof` 为 `never` → `width` 等全被多余属性拒绝）；抽不出或空键集时回落 `Record<string, unknown>`
-- `createLayer` / `useLayer` 的组件参数约束为内部 `AnyComponent`（构造器 | 对象 | 函数），**不**用 Vue 的 `Component`——同包 `.d.ts` 下 2.7 / 3 的 `Component` 互不兼容（`SetupContext.listeners` vs `expose`）
+- `createLayer` / `useLayer` 的组件参数、以及公开配置里的 `component` 字段（`open` / `confirm` / `clone` / `defineLayer` / `container.component` 等）约束为 `AnyComponent`（含已注册组件名 `string` | 构造器 | 对象 | 函数），**不**用 Vue 的 `Component`——同包 `.d.ts` 下 2.7 / 3 的 `Component` 互不兼容（`SetupContext.listeners` vs `expose`），且 Vue `Component` 不含字符串名
 - `Simplify<T> = { [K in keyof T]: T[K] } & {}`：展平交叉类型，改善 IDE hover（等同 type-fest / Vue Prettify 惯用法）
 - **不**把 Vue 3-only utility 当作唯一路径
 - `LayerPropsInput<P> = Partial<P> & { ref?; [extra: string]: unknown }`：已知键（含 Vue 3 emit → `onXxx`）保留精确类型；字符串索引允许未抽出的键（Vue 2 的 `onXxx`、自定义 props）
@@ -61,7 +61,7 @@
 
 - **slots `name`**：与 Vue 父组件无法自省子组件 slot 开口相同
 - **`closeOn` ↔ emits**：糖形态多；推不出 emits 时收益低。后续可另开 ADR
-- **动态 `open({ component: C })` 按 C 收紧 props**：未绑 Content 时保持宽松；后续可加 `open` 泛型重载
+- **动态 `open({ component: C })` 按 C 收紧 props**：配置字段已接受 `AnyComponent`（含字符串名），但实例 `ContentP` 仍在 `useLayer` 时定死；未绑 Content 时保持宽松；后续可加 `open` 泛型重载
 
 ### 4. 逃逸口
 
@@ -80,7 +80,7 @@
 
 ## 后果
 
-- 公开导出：`PropsOf`、`LayerPropsInput`（以及既有 `LayerConfigContent` / `Container` / `Create` 等）。`Simplify`、`LooseProps`、`LayerConfig*Of` **不**从包导出（内部实现）。
+- 公开导出：`PropsOf`、`LayerPropsInput`（以及既有 `LayerConfigContent` / `Container` / `Create` 等）。`AnyComponent`、`Simplify`、`LooseProps`、`LayerConfig*Of` **不**从包导出（内部实现）。
 - 类型测：`tests-vue3/typecheck` 消费 `dist`（公开 API）；主包 `src/types/__test__` 留内部 / Element Plus；`tests-vue2/typecheck` 轻量 smoke
 - 文档默认示范倾向 `$open`；完整 `open` 仍述同构配置
 
@@ -92,6 +92,7 @@
 |----|------|
 | 本版范围 | 仅 props |
 | slots / closeOn / 动态 component 收紧 | 否 |
+| 配置字段 `component` | `AnyComponent`（含字符串名；与第一参对齐） |
 | 同包 `.d.ts` | 是（沿用 0008） |
 | 推不出 | `LooseProps`，不做条件类型地狱 |
 | 状态 | Accepted（已实现） |

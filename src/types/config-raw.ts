@@ -1,11 +1,16 @@
-import type { Component, Ref } from 'vue'
+import type { Ref } from 'vue'
 import type {
   CloseOnWhen,
   LayerAdapter,
   LayerRefCallback,
   LayerSlotRender,
 } from './config'
-import type { LayerPropsInput, LooseProps, Simplify } from './component-props'
+import type {
+  AnyComponent,
+  LayerPropsInput,
+  LooseProps,
+  Simplify,
+} from './component-props'
 
 export type { CloseOnWhen, LayerRefCallback }
 export type {
@@ -44,7 +49,7 @@ export interface LayerPropsRaw {
 }
 
 export interface LayerConfigNodeRaw {
-  component?: Component
+  component?: AnyComponent
   props?: LayerPropsRaw
   /** slot content: imperative or LayerTemplate materialized at merge */
   slots?: Record<string, LayerSlotRender>
@@ -69,12 +74,12 @@ export type LayerConfigContentOf<
   ContentP = LooseProps,
   ContainerP = LooseProps,
 > = Simplify<{
-  component?: Component
+  component?: AnyComponent
   props?: LayerPropsInput<ContentP>
   slots?: Record<string, LayerSlotRender>
   closeOn?: CloseOnRaw
   container?: Simplify<{
-    component?: Component
+    component?: AnyComponent
     props?: LayerPropsInput<ContainerP>
     slots?: Record<string, LayerSlotRender>
     model?: string
@@ -90,12 +95,12 @@ export type LayerConfigContainerOf<
   ContainerP = LooseProps,
   ContentP = LooseProps,
 > = Simplify<{
-  component?: Component
+  component?: AnyComponent
   props?: LayerPropsInput<ContainerP>
   slots?: Record<string, LayerSlotRender>
   model?: string
   content?: Simplify<{
-    component?: Component
+    component?: AnyComponent
     props?: LayerPropsInput<ContentP>
     slots?: Record<string, LayerSlotRender>
     closeOn?: CloseOnRaw

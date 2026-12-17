@@ -1,4 +1,5 @@
-import type { Component, ComponentPublicInstance, VNode } from 'vue'
+import type { ComponentPublicInstance, VNode } from 'vue'
+import type { AnyComponent } from './component-props'
 
 export type LayerSlotRender = (
   props?: Record<string, unknown>,
@@ -31,7 +32,7 @@ export interface LayerProps {
 
 /** Canonical merge / store building block */
 export interface LayerConfigNode {
-  component?: Component
+  component?: AnyComponent
   props?: LayerProps
   /** slot content: imperative or LayerTemplate materialized at merge */
   slots?: Record<string, LayerSlotRender>
@@ -59,7 +60,7 @@ export interface LayerConfigFragment {
  */
 export type LayerConfigFragmentAdapted = Omit<LayerConfigFragment, 'container'> & {
   container: Omit<LayerConfigNodeContainer, 'component'> & {
-    component: Component
+    component: AnyComponent
   }
 }
 

@@ -24,6 +24,11 @@ describe('normalizeNode', () => {
     expect(isReactive(store.frag.content.component)).toBe(false)
   })
 
+  it('should keep string component names as-is', () => {
+    const normalized = normalizeNode({ component: 'OrderDetail' })
+    expect(normalized?.component).toBe('OrderDetail')
+  })
+
   it('should not mutate input props.ref', () => {
     const userRef = ref(null)
     const node = { props: { a: 1, ref: userRef } }

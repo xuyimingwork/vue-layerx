@@ -9,7 +9,7 @@ import {
   type VNode,
   type WritableComputedRef,
 } from 'vue'
-import type { LayerBound, LayerBoundNode } from '@/types'
+import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent, toPlatformSlots, toPlatformVNodeData } from './platform'
@@ -32,7 +32,7 @@ function useContentPlacement(
   const anchor = ref<HTMLUnknownElement | null>(null)
   const parking = useParkingElement()
   const container = computed(() => toValue(bound).container?.component)
-  const active = ref<Component | null>(null)
+  const active = ref<AnyComponent | null>(null)
 
   return computed({
     get: () => {

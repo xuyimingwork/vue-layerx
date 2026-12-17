@@ -1,4 +1,4 @@
-import { computed, type Component } from 'vue'
+import { computed } from 'vue'
 import type {
   AnyComponent,
   LayerConfigCreateOf,
@@ -47,7 +47,7 @@ export function createLayer<Container extends AnyComponent>(
     return {
       ...mergeFragment(
         toFragmentFromContainer(containerConfig),
-        toFragmentFromContainer({ component: Container as Component }),
+        toFragmentFromContainer({ component: Container }),
       ),
       adapter: normalizeAdapter(adapter),
     }
@@ -61,7 +61,7 @@ export function createLayer<Container extends AnyComponent>(
       mergeFragment(
         toFragmentFromContent(toValue(useConfig)),
         Content
-          ? toFragmentFromContent({ component: Content as Component })
+          ? toFragmentFromContent({ component: Content })
           : undefined,
       ),
     )

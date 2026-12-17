@@ -23,8 +23,7 @@ function onOpenLink() {
 
   const isDrawer = widget.host === 'drawer'
   layer.open({
-    // string name → resolved from this bubble's local `components`
-    component: widget.content as never,
+    component: widget.content,
     props: widget.props,
     container: {
       component: isDrawer ? ElDrawer : ElDialog,

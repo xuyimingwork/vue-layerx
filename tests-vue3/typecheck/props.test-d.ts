@@ -4,6 +4,7 @@
 import { describe, expectTypeOf, test } from 'vitest'
 import { defineComponent, type Component } from 'vue'
 import { createLayer } from 'vue-layerx'
+import { defineLayer } from 'vue-layerx'
 import type {
   LayerHook,
   LayerInstance,
@@ -70,6 +71,13 @@ describe('PropsOf (Vue 3 dist)', () => {
   test('uninferable falls back to loose Record', () => {
     expectTypeOf<IsLoose<PropsOf<Component>>>().toEqualTypeOf<true>()
     expectTypeOf<PropsOf<Component>>().toEqualTypeOf<Record<string, unknown>>()
+  })
+
+  test('string component names fall back to loose Record', () => {
+    expectTypeOf<PropsOf<'OrderDetail'>>().toEqualTypeOf<
+      Record<string, unknown>
+    >()
+    expectTypeOf<IsLoose<PropsOf<'OrderDetail'>>>().toEqualTypeOf<true>()
   })
 })
 
@@ -237,5 +245,25 @@ describe('useLayer (unbound Content, Vue 3 dist)', () => {
   test('component belongs on open, not use config', () => {
     // @ts-expect-error — unbound: set component on open, not use config
     useDialog(undefined, { component: StubContent })
+  })
+
+  test('open / confirm / clone accept string component names', () => {
+    const unbound = useDialog()
+    unbound.open({ component: 'OrderDetail' })
+    unbound.confirm({ component: 'OrderDetail' })
+    unbound.clone({ component: 'OrderDetail' })
+    unbound.open({
+      component: 'OrderDetail',
+      container: { component: 'named-dialog' },
+    })
+  })
+})
+
+describe('defineLayer (Vue 3 dist)', () => {
+  test('accepts string component names on container / content', () => {
+    defineLayer({
+      component: 'named-dialog',
+      content: { component: 'OrderDetail' },
+    })
   })
 })

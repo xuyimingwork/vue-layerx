@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`open` / `confirm` / `clone` / `defineLayer` 的 `component` 类型** — 公开配置字段与 `createLayer` / `useLayer` 第一参对齐为内部 `AnyComponent`（含已注册字符串名）；此前文档写 `Component | string`，类型却用 Vue `Component` 导致字符串名需 `as never`。
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
