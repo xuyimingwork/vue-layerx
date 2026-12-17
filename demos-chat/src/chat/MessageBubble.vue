@@ -1,23 +1,38 @@
+<script lang="ts">
+import { contentComponents } from '@/content/registry'
+
+export default {
+  components: contentComponents,
+}
+</script>
+
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ElDialog, ElDrawer } from 'element-plus'
+import { useChatLayer } from '@/core/layers'
 import type { ChatMessage } from './types'
-import { resolveContentComponent } from '@/content/registry'
-import { openWidget } from './present'
 
 const props = defineProps<{
   message: ChatMessage
 }>()
 
-const inlineComponent = computed(() => {
-  const widget = props.message.widget
-  if (!widget || widget.host !== 'inline') return null
-  return resolveContentComponent(widget.content)
-})
+const layer = useChatLayer()
 
 function onOpenLink() {
   const widget = props.message.widget
   if (!widget || widget.host === 'inline') return
-  void openWidget(widget)
+
+  const isDrawer = widget.host === 'drawer'
+  layer.open({
+    // string name → resolved from this bubble's local `components`
+    component: widget.content as never,
+    props: widget.props,
+    container: {
+      component: isDrawer ? ElDrawer : ElDialog,
+      props: isDrawer
+        ? { size: '420px', direction: 'rtl' }
+        : { width: '480px' },
+    },
+  })
 }
 </script>
 
@@ -25,12 +40,12 @@ function onOpenLink() {
   <div class="bubble" :class="[`bubble--${message.role}`]">
     <p v-if="message.text" class="bubble__text">{{ message.text }}</p>
 
-    <div v-if="message.widget?.host === 'inline' && inlineComponent" class="bubble__embed">
-      <component :is="inlineComponent" v-bind="message.widget.props ?? {}" />
+    <div v-if="message.widget?.host === 'inline'" class="bubble__embed">
+      <component :is="message.widget.content" v-bind="message.widget.props ?? {}" />
     </div>
 
     <button
-      v-else-if="message.widget && message.widget.host !== 'inline'"
+      v-else-if="message.widget"
       type="button"
       class="bubble__link"
       @click="onOpenLink"

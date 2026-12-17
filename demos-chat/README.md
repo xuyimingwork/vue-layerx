@@ -7,13 +7,13 @@
 ```
 src/
   app/App.vue
-  core/layers.ts           # useDialog（支持按次换 ElDrawer）
+  core/layers.ts           # useChatLayer（支持按次换 ElDrawer）
   chat/
-    present.ts             # openWidget：loadContent + container 切换
+    MessageBubble.vue      # useChatLayer + open({ component: content 名 })
     types.ts               # ChatWidget 协议
     script.ts              # 脚本化意图
   content/
-    registry.ts            # import.meta.glob 懒加载
+    registry.ts            # import.meta.glob → contentComponents
     OrderDetail.vue
     CustomerForm.vue
     RefundForm.vue

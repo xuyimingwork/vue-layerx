@@ -20,5 +20,4 @@ export interface ChatMessage {
 export interface QuickIntent {
   id: string
   label: string
-  hint: string
 }

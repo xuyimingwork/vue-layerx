@@ -50,13 +50,13 @@ const TOPICS: Record<string, Topic> = {
 let lastTopic: Topic | null = null
 
 export const QUICK_INTENTS: QuickIntent[] = [
-  { id: 'order', label: '看看订单', hint: '业务 · inline' },
-  { id: 'shipment', label: '查物流', hint: '业务 · inline' },
-  { id: 'refund', label: '申请退款', hint: '业务 · inline' },
-  { id: 'approval', label: '审批采购', hint: '业务 · inline' },
-  { id: 'customer', label: '新建客户', hint: '业务 · inline' },
-  { id: 'as-dialog', label: '用弹窗查看', hint: '改 host · dialog' },
-  { id: 'as-drawer', label: '用抽屉查看', hint: '改 host · drawer' },
+  { id: 'order', label: '看看订单' },
+  { id: 'shipment', label: '查物流' },
+  { id: 'refund', label: '申请退款' },
+  { id: 'approval', label: '审批采购' },
+  { id: 'customer', label: '新建客户' },
+  { id: 'as-dialog', label: '用弹窗查看' },
+  { id: 'as-drawer', label: '用抽屉查看' },
 ]
 
 const INTENT_USER_TEXT: Record<string, string> = {
