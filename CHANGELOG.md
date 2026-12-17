@@ -7,22 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [1.3.1] - 2026-12-17
 
-- **异步 content 与透明包装** — 可用 `defineAsyncComponent` 直接作为 layer content，内层 `defineLayer`（title / `closeOn` / footer 等）会生效。若用透明 HOC 包一层，须同时转发 attrs 与 slots，内层 `defineLayer` 才会生效（ADR 0016）。
+### Fixed
+
+- **`defineLayer` 在 async / 透明 HOC 内层无效** — 现可用 `defineAsyncComponent` 直接作 layer content，内层 `defineLayer`（title / `closeOn` / footer 等）会生效。若用透明 HOC 包一层，须同时转发 attrs 与 slots，内层才会生效（ADR 0016）。
+- **`open` / `confirm` / `clone` / `defineLayer` 的 `component` 类型** — 公开配置字段与 `createLayer` / `useLayer` 第一参对齐为内部 `AnyComponent`（含已注册字符串名）；此前文档写 `Component | string`，类型却用 Vue `Component` 导致字符串名需 `as never`。
 
 ### Changed
 
 - **Content 根会收到保留 prop / slot** — 渲染时注入同名 `VUE_LAYERX_CONTENT`（用于识别内容根）。请勿占用该名；单元素根时可能出现在 DOM 上。
 
-### Fixed
-
-- **`defineLayer` 在 async / 透明 HOC 内层无效** — 现已支持（见上方 Added）。
-- **`open` / `confirm` / `clone` / `defineLayer` 的 `component` 类型** — 公开配置字段与 `createLayer` / `useLayer` 第一参对齐为内部 `AnyComponent`（含已注册字符串名）；此前文档写 `Component | string`，类型却用 Vue `Component` 导致字符串名需 `as never`。
-
 ### Notes
 
-- 无公开 API breaking；普通 content 无需改动。透明包装的转发约定见上方 Added。详见 ADR 0016。
+- Install: `pnpm add vue-layerx@1.3.1` or `vue-layerx@latest`
+- 无公开 API breaking；普通 content 无需改动。透明包装的转发约定见上方 Fixed。详见 ADR 0016。
 
 ## [1.3.0] - 2026-12-16
 
@@ -451,7 +450,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.9...v1.2.10
 [1.2.9]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.8...v1.2.9
