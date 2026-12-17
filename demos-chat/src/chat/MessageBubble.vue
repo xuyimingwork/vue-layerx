@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { ChatMessage } from './types'
+import { resolveContentComponent } from '@/content/registry'
+import { openWidget } from './present'
+
+const props = defineProps<{
+  message: ChatMessage
+}>()
+
+const inlineComponent = computed(() => {
+  const widget = props.message.widget
+  if (!widget || widget.host !== 'inline') return null
+  return resolveContentComponent(widget.content)
+})
+
+function onOpenLink() {
+  const widget = props.message.widget
+  if (!widget || widget.host === 'inline') return
+  void openWidget(widget)
+}
+</script>
+
+<template>
+  <div class="bubble" :class="[`bubble--${message.role}`]">
+    <p v-if="message.text" class="bubble__text">{{ message.text }}</p>
+
+    <div v-if="message.widget?.host === 'inline' && inlineComponent" class="bubble__embed">
+      <component :is="inlineComponent" v-bind="message.widget.props ?? {}" />
+    </div>
+
+    <button
+      v-else-if="message.widget && message.widget.host !== 'inline'"
+      type="button"
+      class="bubble__link"
+      @click="onOpenLink"
+    >
+      {{ message.widget.linkLabel || '打开详情' }}
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.bubble {
+  max-width: min(100%, 420px);
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.bubble--user {
+  margin-left: auto;
+  background: var(--chat-user);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bubble--assistant {
+  margin-right: auto;
+  background: var(--chat-assistant);
+  color: #111827;
+  border-bottom-left-radius: 4px;
+}
+
+.bubble__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.bubble__embed {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+}
+
+.bubble__link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--chat-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.bubble--user .bubble__link {
+  color: #dbeafe;
+}
+</style>

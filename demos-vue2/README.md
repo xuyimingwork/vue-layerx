@@ -18,4 +18,4 @@ pnpm demos:vue2   # → http://localhost:5174
 | confirm() | Promise 确认框 |
 | $attrs 透传 | 外壳只声明部分 props，其余经 `$attrs` 转到内部 Dialog |
 
-站点部署路径：`/demos/vue2/`。完整 Vue 3 示例见 `demos-vue3/`。
+站点部署路径：`/demos/vue2/`。完整 Vue 3 示例见 `demos-vue3/`；AI 聊天多宿主场景见 `demos-chat/`。

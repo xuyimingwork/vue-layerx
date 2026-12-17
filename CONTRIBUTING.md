@@ -69,6 +69,7 @@ tests-vue3vapor/ Vue 3.6 Vapor 集成测试
 tests-vue2/     Vue 2.7 集成测试
 demos-vue3/     Vue 3 示例
 demos-vue2/     Vue 2.7 示例
+demos-chat/     AI 聊天多宿主场景示例
 docs/           文档站与 ADR（用法三章源在 docs/shared）
 ```
 
