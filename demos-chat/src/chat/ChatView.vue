@@ -157,4 +157,25 @@ function send() {
   gap: 10px;
   padding: 12px 20px 18px;
 }
+
+@media (max-width: 768px) {
+  .chat {
+    width: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .chat__header {
+    padding: 14px 16px 10px;
+  }
+
+  .chat__intents {
+    padding: 12px 16px 0;
+  }
+
+  .chat__composer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
 </style>

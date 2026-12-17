@@ -22,14 +22,19 @@ function onOpenLink() {
   if (!widget || widget.host === 'inline') return
 
   const isDrawer = widget.host === 'drawer'
+  const mobile =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
+
   layer.open({
     component: widget.content,
     props: widget.props,
     container: {
       component: isDrawer ? ElDrawer : ElDialog,
       props: isDrawer
-        ? { size: '420px', direction: 'rtl' }
-        : { width: '480px' },
+        ? mobile
+          ? { size: '78%', direction: 'btt' }
+          : { size: '420px', direction: 'rtl' }
+        : { width: mobile ? '92%' : '480px' },
     },
   })
 }

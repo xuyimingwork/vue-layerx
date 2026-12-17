@@ -96,4 +96,10 @@ onBeforeUnmount(() => {
   color: var(--chat-muted);
   font-weight: 500;
 }
+
+@media (max-width: 768px) {
+  .message-list {
+    padding: 12px 16px 8px;
+  }
+}
 </style>
