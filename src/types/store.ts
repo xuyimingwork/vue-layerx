@@ -69,7 +69,7 @@ export type LayerDefineContext = {
 }
 
 /**
- * Injected by a define-tier host (LayerView, createLayerLink Content, …).
+ * Injected by a define-tier host (LayerView, …).
  * define() is setup-only: content root gets a context, otherwise null.
  * Config is applied in the same call; template comes from the return.
  */

@@ -19,7 +19,7 @@ export const LAYER_DEFINE_KEY: InjectionKey<LayerDefineProvider> =
 
 /**
  * Provide `LAYER_DEFINE_KEY` so `defineLayer` / creator `LayerTemplate` write into
- * the given define-tier store. Shared by LayerView and createLayerLink.
+ * the given define-tier store.
  */
 export function provideLayerDefine(defineStore: LayerViewStoreWithTemplate) {
   const defined = new WeakSet<object>()
