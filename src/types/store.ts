@@ -58,7 +58,7 @@ export type LayerViewStoreWithTemplate = UnwrapNestedRefs<LayerViewStore> &
   LayerStoreMethods
 
 /**
- * Result of LayerViewBridge.define() on the marked content root (setup-only).
+ * Result of LayerDefineProvider.define() on the marked content root (setup-only).
  * Registers define-tier config; template() writes container slots for that setup generation.
  */
 export type LayerDefineContext = {
@@ -69,10 +69,11 @@ export type LayerDefineContext = {
 }
 
 /**
- * Injected by LayerView. define() is setup-only: content root gets a context,
- * otherwise null. Config is applied in the same call; template comes from the return.
+ * Injected by a define-tier host (LayerView, createLayerLink Content, …).
+ * define() is setup-only: content root gets a context, otherwise null.
+ * Config is applied in the same call; template comes from the return.
  */
-export type LayerViewBridge = {
+export type LayerDefineProvider = {
   define: (
     source: MaybeRefOrGetter<LayerConfigContainer>,
   ) => LayerDefineContext | null

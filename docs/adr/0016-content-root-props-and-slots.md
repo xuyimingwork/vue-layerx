@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现；取代 D0.10 / D5.4-A 的**探测通道**，不改变「仅内容根可 define」目标）
 - **日期**：2026-12-17
-- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D5.4 / D0.10（内容根标记）；[ADR 0005](./0005-content-self-contained-close-on.md)（`defineLayer`）；实现位点 [`layer-content.ts`](../../src/shared/layer-content.ts)（`markLayerContent` / `isLayerContent`）、[`vue3/use-layer-view-render.ts`](../../src/compat/vue3/use-layer-view-render.ts) / [`vue2/use-layer-view-render.ts`](../../src/compat/vue2/use-layer-view-render.ts)（注入 mark）、[`layer-view.ts`](../../src/runtime/layer-view.ts)（`provideLayerViewBridge`）
+- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D5.4 / D0.10（内容根标记）；[ADR 0005](./0005-content-self-contained-close-on.md)（`defineLayer`）；实现位点 [`layer-content.ts`](../../src/shared/layer-content.ts)（`markLayerContent` / `isLayerContent`）、[`vue3/use-layer-view-render.ts`](../../src/compat/vue3/use-layer-view-render.ts) / [`vue2/use-layer-view-render.ts`](../../src/compat/vue2/use-layer-view-render.ts)（注入 mark）、[`layer-view.ts`](../../src/runtime/layer-view.ts) / [`layer-define.ts`](../../src/runtime/layer-define.ts)（`provideLayerDefine`）
 
 ---
 
@@ -198,7 +198,7 @@ hasMarkProp && hasMarkSlot  // 两键均为 'VUE_LAYERX_CONTENT'
 
 - 自研 `lazyContent()` / 强制 `LayerContentHost`（可另开 ADR）
 - 单独以 `emit` / `onVueLayerxDefine` 做内容根判定
-- 放宽为「只要 `inject(LAYER_VIEW_KEY)` 即可 define」
+- 放宽为「只要 `inject(LAYER_DEFINE_KEY)` 即可 define」
 - 跨实例单根认领 / provide 认领兜底
 
 ---

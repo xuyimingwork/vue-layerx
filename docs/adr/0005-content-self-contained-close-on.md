@@ -102,7 +102,7 @@ vue-layerx 要引导的是相反方向：**content 实现为通用组件**，弹
 1. content 业务完成路径在页内与弹层内一致：只 `emit`。
 2. `LayerDefine` 永不增加 `close` / `open` 或其它**可调用宿主**的属性；`exists`（**感知宿主**）除外。
 3. `exists` 用于呈现适配，不用于分支关层或改写完成语义。
-4. `LAYER_VIEW_KEY` 只服务 `defineLayer` / 模板注册，不向 content 暴露关闭句柄。
+4. `LAYER_DEFINE_KEY` 只服务 `defineLayer` / 模板注册，不向 content 暴露关闭句柄。
 5. 校验失败 → 不 emit → 不触发 `closeOn`。
 
 ---

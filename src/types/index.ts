@@ -59,6 +59,6 @@ export type {
   LayerViewStore,
   LayerInstanceStoreWithTemplate,
   LayerViewStoreWithTemplate,
-  LayerViewBridge,
+  LayerDefineProvider,
   LayerDefineContext,
 } from './store'

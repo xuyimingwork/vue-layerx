@@ -1,7 +1,6 @@
 import {
   computed,
   defineComponent,
-  provide,
   reactive,
   ref,
   watch,
@@ -9,29 +8,19 @@ import {
   type ComputedRef,
   type PropType,
 } from 'vue'
-import { mergeFragment, toFragmentFromContainer } from '@/config/fragment'
+import { mergeFragment } from '@/config/fragment'
 import { bindLayer } from '@/config/bind'
-import type {
-  LayerBound,
-  LayerConfigContainer,
-  LayerConfigFragmentAdapted,
-} from '@/types'
+import type { LayerBound, LayerConfigFragmentAdapted } from '@/types'
 import type { LayerClosePayload } from '@/types/confirm'
 import type {
   LayerInstanceStoreWithTemplate,
   LayerViewStoreWithTemplate,
 } from '@/types/store'
+import { provideLayerDefine } from '@/runtime/layer-define'
 import { withLayerStore } from '@/runtime/layer-store'
 import { useLayerNodeLife } from '@/runtime/layer-node-life'
-import { LAYER_VIEW_KEY } from '@/shared/injection-keys'
 import { warn } from '@/shared/warn'
-import {
-  getSetupInstance,
-  isLayerContent,
-  toValue,
-  useLayerViewRender,
-  type MaybeRefOrGetter,
-} from '@/compat'
+import { useLayerViewRender } from '@/compat'
 
 /** merge → adapt → refs → bind */
 function useLayerBound({
@@ -133,42 +122,6 @@ function useOpenId(visible: ComputedRef<boolean>): ComputedRef<string> {
   return computed(() => `${openId.value}`)
 }
 
-/** Inject bridge for defineLayer / creator LayerTemplate → defineStore. */
-function provideLayerViewBridge(defineStore: LayerViewStoreWithTemplate) {
-  const defined = new WeakSet<object>()
-
-  provide(LAYER_VIEW_KEY, {
-    define(source: MaybeRefOrGetter<LayerConfigContainer>) {
-      if (!isLayerContent()) return null
-      const instance = getSetupInstance()
-      if (!instance) return null
-
-      if (defined.has(instance)) {
-        warn(
-          'defineLayer() called more than once in the same setup; latter wins',
-        )
-      } else {
-        defined.add(instance)
-      }
-
-      // Slot keying / LayerSlotFragment lives in store.setup (generation id).
-      const { template } = defineStore.setup(
-        computed(() => toFragmentFromContainer(toValue(source))),
-      )
-
-      return {
-        template({ name, render }) {
-          return template({
-            name,
-            side: 'container',
-            render,
-          })
-        },
-      }
-    },
-  })
-}
-
 /** One LayerView per mount, with the host's locally registered components. */
 export function createLayerView(options?: {
   components?: Record<string, Component>
@@ -195,7 +148,7 @@ export function createLayerView(options?: {
 
       const openId = useOpenId(visible)
 
-      provideLayerViewBridge(defineStore)
+      provideLayerDefine(defineStore)
 
       const bound = useLayerBound({
         store: props.store,

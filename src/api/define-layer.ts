@@ -1,6 +1,6 @@
 import { inject } from 'vue'
 import type { LayerConfigContainer, LayerDefine } from '@/types'
-import { LAYER_VIEW_KEY } from '@/shared/injection-keys'
+import { LAYER_DEFINE_KEY } from '@/runtime/layer-define'
 import { renderless, withTemplateTo } from '@/shared/layer-template-to'
 import { hasSetupContext, type MaybeRefOrGetter } from '@/compat'
 
@@ -32,7 +32,7 @@ export function defineLayer(
     )
   }
 
-  const ctx = inject(LAYER_VIEW_KEY, null)?.define(config) ?? null
+  const ctx = inject(LAYER_DEFINE_KEY, null)?.define(config) ?? null
   const exists = !!ctx
 
   return withTemplateTo({ exists }, {
