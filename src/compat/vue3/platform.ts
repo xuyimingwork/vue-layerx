@@ -1,6 +1,6 @@
 import type { Component, VNode } from 'vue'
 import type { LayerHost } from '@/compat/types'
-export { h } from 'vue'
+export { h, resolveDynamicComponent } from 'vue'
 
 export const DEFAULT_CONTAINER_MODEL = 'modelValue' as const
 

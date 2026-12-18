@@ -13,9 +13,13 @@ import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { toPlatformSlots, toPlatformVNodeData } from './platform'
+import {
+  resolveDynamicComponent,
+  toPlatformSlots,
+  toPlatformVNodeData,
+} from './platform'
 
-const { h, Teleport, resolveDynamicComponent } = Vue
+const { h, Teleport } = Vue
 
 function useParkingElement(): HTMLUnknownElement {
   const el = document.createElement('layer-content-parking')

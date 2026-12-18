@@ -1,5 +1,10 @@
 import * as VueNS from 'vue'
-import { h as createElement, type Component, type VNode } from 'vue'
+import {
+  getCurrentInstance,
+  h as createElement,
+  type Component,
+  type VNode,
+} from 'vue'
 import type { LayerHost } from '@/compat/types'
 
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
@@ -151,4 +156,35 @@ export function getHostComponents(
 ): Record<string, Component> | undefined {
   if (!host) return
   return (host as { $options?: { components?: Record<string, Component> } }).$options?.components
+}
+
+const camelizeRE = /-(\w)/g
+const camelize = (str: string) =>
+  str.replace(camelizeRE, (_, c: string) => c.toUpperCase())
+const capitalize = (str: string) =>
+  str.charAt(0).toUpperCase() + str.slice(1)
+
+/**
+ * Resolve a string component name from the rendering instance's local registry.
+ * Non-strings pass through. Vue 2.7 has no `resolveDynamicComponent` export.
+ */
+export function resolveDynamicComponent(comp: unknown): Component {
+  if (typeof comp !== 'string') return comp as Component
+
+  const vm = (
+    getCurrentInstance() as {
+      proxy?: { $options?: { components?: Record<string, Component> } }
+    } | null
+  )?.proxy
+  // Globals live on this object's prototype, so a truthy local map is enough.
+  const assets = vm?.$options?.components
+
+  if (assets) {
+    const camelized = camelize(comp)
+    const res =
+      assets[comp] || assets[camelized] || assets[capitalize(camelized)]
+    if (res) return res
+  }
+
+  return comp as unknown as Component
 }
