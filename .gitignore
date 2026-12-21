@@ -7,6 +7,14 @@ docs/.vitepress/cache
 docs/.vitepress/dist
 docs/changelog.md
 docs/en/changelog.md
+docs/guide/basics/usage.md
+docs/en/guide/basics/usage.md
+docs/guide/start/comparison.md
+docs/en/guide/start/comparison.md
+docs/guide/reference/api.md
+docs/en/guide/reference/api.md
+docs/.vitepress/api-ref-data.zh.json
+docs/.vitepress/api-ref-data.en.json
 docs/data/test-stats.json
 llms.txt
 llms-full.txt

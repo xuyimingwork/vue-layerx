@@ -2,7 +2,7 @@
  * Bundle guide sidebar markdown into one file,
  * including example sources referenced by each page (and their local imports).
  *
- * Usage: pnpm bundle:docs
+ * Usage: pnpm bundle:docs (runs docs:sync first so gitignored guide pages exist)
  * Output: reports/bundle/docs.md (gitignored via reports/)
  *
  * Sections come from docs/shared/guide-toc.json (same source as VitePress sidebar / llms.txt).

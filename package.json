@@ -21,7 +21,7 @@
   ],
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "prepublishOnly": "pnpm docs:llms && run-p test:unit test:integration:all",
+    "prepublishOnly": "pnpm docs:sync && run-p test:unit test:integration:all",
     "build": "tsdown",
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
@@ -50,7 +50,7 @@
     "docs:stats:ensure": "node scripts/collect-test-stats.mjs --placeholder",
     "docs:sync": "node scripts/sync-shared-docs.mjs",
     "docs:sync:check": "node scripts/sync-shared-docs.mjs --check",
-    "docs:llms": "node scripts/gen-llms-txt.mjs",
+    "docs:llms": "pnpm docs:sync",
     "docs:dev": "pnpm docs:sync && pnpm docs:stats:ensure && vitepress dev docs",
     "docs:build": "pnpm docs:sync && pnpm docs:stats:ensure && vitepress build docs && node scripts/emit-docs-llms.mjs",
     "docs:preview": "vitepress preview docs",
@@ -58,7 +58,7 @@
     "readme:toc": "node scripts/gen-readme-toc.mjs",
     "bundle:src": "repomix --include \"src/**/*.ts\" --ignore \"**/__test__/**\" --style markdown --no-file-summary -o reports/bundle/src.md",
     "bundle:tests": "node scripts/bundle-test-structure.mjs",
-    "bundle:docs": "node scripts/bundle-guide-md.mjs",
+    "bundle:docs": "pnpm docs:sync && node scripts/bundle-guide-md.mjs",
     "bundle:commits": "node scripts/bundle-commits.mjs",
     "bundle:all": "run-p bundle:src bundle:tests bundle:docs bundle:commits"
   },

@@ -1,6 +1,7 @@
 /**
  * Generate package-root llms.txt (+ llms-full.txt) from docs/shared.
  * Artifacts are gitignored; produced by docs:sync, docs:build, and npm prepublishOnly.
+ * English usage / comparison / API pages are also gitignored and must exist first (`pnpm docs:sync`).
  *
  * - llms.txt: llmstxt.org index (header + brief pitfalls + curated links)
  * - llms-full.txt: English guide pages inlined for offline agents (detailed pitfalls);

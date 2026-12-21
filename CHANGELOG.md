@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **文档站生成页不再入库** — 用法 / 对比 / API 页面与 ApiRef JSON 改为 gitignored 构建产物，由 `docs:sync` / 文档站构建写出。`README.md` / `README.en.md` 仍入库，便于在 GitHub / npm 上直接阅读。
+
 ### Fixed
 
 - **Vapor content 上 `defineLayer` 无效** — 内容根注册不再依赖 `getCurrentInstance`（Vue 3.6 Vapor 中该 API 返回 `null`）。`title` / `closeOn` / `LayerTemplate` 在 Vapor content 的 `setup` 中与 vdom 一样生效。

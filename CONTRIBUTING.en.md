@@ -19,7 +19,7 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 - Do not add runtime dependencies.
 - When changing public API or behavior, update:
   - `docs/shared/**` (single source for the three usage chapters, badges, guide TOC, and llms header; then run `pnpm docs:sync`)
-  - Do not hand-edit the README injected chapters or generated `docs/guide/{examples,comparison,api}.md`
+  - Do not hand-edit the README injected chapters. Usage / comparison / API site pages and `docs/.vitepress/api-ref-data.*.json` are gitignored build artifacts written by `docs:sync` / docs build
   - When adding or removing guide pages, edit `docs/shared/guide-toc.json` (drives sidebar, `bundle:docs`, and the llms index); agent preamble lives in `docs/shared/llms-header.md` + `llms-pitfalls-brief.md` / `llms-pitfalls-detail.md`; root `llms.txt` / `llms-full.txt` are gitignored build artifacts (written by `docs:sync` / docs build / npm publish)
   - Interactive examples live under `docs/examples/**`. In the examples chapter, place `<!-- demo: id -->` next to the matching `###` / `####` (or nearby paragraph); the site expands it to a “Try it” control on the nearest heading that opens a right-hand drawer. Each demo must prove the adjacent section claim (a perceptible difference) and be registered in `docs/.vitepress/theme/demo-registry.ts`. One section may have multiple entry points
   - the `Unreleased` section of `CHANGELOG.md`
@@ -51,9 +51,9 @@ pnpm test:ci                 # same gate as CI: typecheck ∥ integration:all �
 pnpm demos:vue3              # Vue 3 + Element Plus demos (short: demos)
 pnpm demos:vue2              # Vue 2.7 + Element UI demos
 pnpm docs:dev                # docs site (runs docs:sync first)
-pnpm docs:sync               # generate README, usage pages, and local llms.txt (gitignored)
-pnpm docs:sync:check         # CI: shared sources match tracked outputs (llms only verified generatable)
-pnpm docs:llms               # generate package-root llms.txt / llms-full.txt only (also on publish)
+pnpm docs:sync               # generate README from docs/shared, plus gitignored site pages / llms.txt
+pnpm docs:sync:check         # CI: shared sources match the tracked README outputs
+pnpm docs:llms               # run docs:sync, then ensure package-root llms.txt / llms-full.txt (also on publish)
 pnpm docs:build              # build docs site and emit llms assets (.md pages) into dist
 ```
 

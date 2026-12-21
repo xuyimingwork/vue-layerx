@@ -1,23 +1,14 @@
 #!/bin/sh
-# Sync shared docs into README / guide pages when sources or READMEs change.
+# Sync shared docs into tracked README files when sources or READMEs change.
+# Site pages are gitignored build artifacts and are not staged.
 staged_shared=$(git diff --cached --name-only --diff-filter=ACM -- \
   docs/shared \
   README.md \
-  README.en.md \
-  docs/guide/examples.md \
-  docs/guide/comparison.md \
-  docs/guide/api.md \
-  docs/en/guide/examples.md \
-  docs/en/guide/comparison.md \
-  docs/en/guide/api.md)
+  README.en.md)
 
 if [ -n "$staged_shared" ]; then
   node scripts/sync-shared-docs.mjs || exit 1
-  git add README.md README.en.md \
-    docs/guide/examples.md docs/guide/comparison.md docs/guide/api.md \
-    docs/en/guide/examples.md docs/en/guide/comparison.md docs/en/guide/api.md \
-    docs/.vitepress/api-ref-data.zh.json docs/.vitepress/api-ref-data.en.json \
-    2>/dev/null || true
+  git add README.md README.en.md
 fi
 
 exit 0

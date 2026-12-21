@@ -1,8 +1,10 @@
 /**
- * Sync docs/shared → README(.en).md + docs(/en)/guide/{examples,comparison,api}.md
- * + ApiRef JSON for VitePress + package-root llms.txt / llms-full.txt (gitignored;
- *   also generated on npm prepublishOnly / docs:build).
- * Also writes gitignored docs(/en)/changelog.md from CHANGELOG.md (docs build only; skipped in --check).
+ * Sync docs/shared → tracked README(.en).md, plus gitignored site artifacts:
+ * docs(/en)/guide/{basics/usage,start/comparison,reference/api}.md,
+ * ApiRef JSON, docs(/en)/changelog.md, and package-root llms.txt / llms-full.txt.
+ * Site artifacts are also generated on docs:dev / docs:build / npm prepublishOnly.
+ * --check only verifies tracked README outputs (and README TOC); gitignored
+ * site pages are still written so llms generation can run on a clean checkout.
  *
  * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
  * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
@@ -323,6 +325,15 @@ function writeIfChanged(path, content) {
   return true
 }
 
+/** Gitignored build artifacts: always write, never part of --check. */
+function writeGenerated(path, content) {
+  const next = content.endsWith('\n') ? content : `${content}\n`
+  if (existsSync(path) && readFileSync(path, 'utf8') === next) return false
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, next)
+  return true
+}
+
 function buildChapterSlugIndex(locale) {
   /** @type {Map<string, { key: string, route: string }>} */
   const map = new Map()
@@ -369,7 +380,7 @@ for (const locale of LOCALES) {
     if (!check) console.log(`${locale.readme}: synced`)
   }
 
-  // Site pages
+  // Site pages and ApiRef JSON are gitignored build artifacts.
   if (locale.guideDir) {
     for (const [key, meta] of Object.entries(locale.chapters)) {
       const notice = generatedNotice(locale, `docs/shared/${locale.id}/${key}.md`)
@@ -386,19 +397,16 @@ for (const locale of LOCALES) {
         guidePrefix,
       })
       const out = join(root, locale.guideDir, meta.file)
-      if (writeIfChanged(out, page)) {
-        stale = true
-        if (!check) console.log(`${locale.guideDir}/${meta.file}: synced`)
+      if (writeGenerated(out, page) && !check) {
+        console.log(`${locale.guideDir}/${meta.file}: synced`)
       }
     }
   }
 
-  // ApiRef data
   const apiData = extractApiRefData(resolveDocsUrl(stripDemoMarkers(shared.api), 'site'))
   const dataPath = join(root, 'docs/.vitepress', `api-ref-data.${locale.id}.json`)
-  if (writeIfChanged(dataPath, `${JSON.stringify(apiData, null, 2)}\n`)) {
-    stale = true
-    if (!check) console.log(`api-ref-data.${locale.id}.json: synced`)
+  if (writeGenerated(dataPath, `${JSON.stringify(apiData, null, 2)}\n`) && !check) {
+    console.log(`api-ref-data.${locale.id}.json: synced`)
   }
 }
 
@@ -420,14 +428,14 @@ if (!check) {
       locale.id === 'zh' ? 'docs/changelog.md' : 'docs/en/changelog.md'
     const rewritten = rewriteChangelogLinks(changelog, locale)
     const page = `${generatedNotice(locale, 'CHANGELOG.md')}\n${rewritten}`
-    if (writeIfChanged(join(root, out), page)) {
+    if (writeGenerated(join(root, out), page)) {
       console.log(`${out}: synced`)
     }
   }
 }
 
 // gen-readme-toc: tracked → --check compares committed output
-// gen-llms-txt: gitignored → always generate (CI verifies the script succeeds)
+// gen-llms-txt: gitignored → always generate (needs gitignored English guide pages)
 const postScripts = [
   { script: 'scripts/gen-readme-toc.mjs', tracked: true },
   { script: 'scripts/gen-llms-txt.mjs', tracked: false },
