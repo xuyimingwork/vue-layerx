@@ -1,6 +1,10 @@
+import * as Vue from 'vue'
 import type { Component, VNode } from 'vue'
 import type { LayerHost } from '@/compat/types'
-export { h, resolveDynamicComponent } from 'vue'
+
+/** D0.19: `resolveDynamicComponent` is Vue 3-only; read it from the namespace. */
+const { h, resolveDynamicComponent } = Vue
+export { h, resolveDynamicComponent }
 
 export const DEFAULT_CONTAINER_MODEL = 'modelValue' as const
 
