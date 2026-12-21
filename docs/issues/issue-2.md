@@ -1,12 +1,6 @@
 ---
 issue: 2
 closed: true
-status: completed
-updated: 2026-12-21
-vue: 3.6.0-rc.17
-tests: 41
-deferred: bindHost
-upstream: vuejs/core#13687
 ---
 
 # Roadmap: Vue Vapor Mode 适配（已完成）

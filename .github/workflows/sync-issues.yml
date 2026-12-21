@@ -4,7 +4,7 @@
 #   - optional YAML front matter; GitHub renders it as a table
 #   - `closed: true|false` closes or reopens the issue
 #   - `issue` if present must match the filename number
-#   - other keys (status, updated, vue, tests, ...) are display-only
+#   - other keys are display-only
 #   - first markdown heading `# Title` → issue title
 #   - optional leading blockquote (repo-only notes) is stripped
 #   - the rest → issue body
