@@ -1,8 +1,8 @@
-import { inject } from 'vue'
+import { getCurrentScope, inject } from 'vue'
 import type { LayerConfigContainer, LayerDefine } from '@/types'
 import { LAYER_DEFINE_KEY } from '@/runtime/layer-define'
 import { renderless, withTemplateTo } from '@/shared/layer-template-to'
-import { hasSetupContext, type MaybeRefOrGetter } from '@/compat'
+import type { MaybeRefOrGetter } from '@/compat'
 
 /**
  * Configure the layer from inside a **content** component's `setup` (define tier).
@@ -26,7 +26,7 @@ import { hasSetupContext, type MaybeRefOrGetter } from '@/compat'
 export function defineLayer(
   config: MaybeRefOrGetter<LayerConfigContainer> = {},
 ): LayerDefine {
-  if (!hasSetupContext()) {
+  if (!getCurrentScope()) {
     throw new Error(
       '[vue-layerx] defineLayer() must be called synchronously inside setup().',
     )

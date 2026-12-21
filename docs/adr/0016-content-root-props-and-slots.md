@@ -29,7 +29,7 @@ $vnode.data?.[LAYER_CONTENT] === true   // Vue 2.7（刻意不进 data.props / a
 
 1. **仅内容根**：不能变成「LayerView 子树任意 `defineLayer` 都生效」（否决当年放宽子树）。
 2. **不为探测污染业务 API**：禁止普通业务 prop / emit 名、禁止挤占 `closeOn` / 容器插槽协议。允许走「可被 async / HOC 转发」的保留名字符串；**偶发 fallthrough 到 DOM 可接受**（不为此退回 Symbol）。
-3. **尽量不依赖 Vue 内部 API**作为主路径：含 `@internal` 字段（如 `type.__asyncLoader`），以及 **`getCurrentInstance`**（官方定位为进阶 / 库用，返回内部实例；本 ADR 将其计为内部 API）。既有 `hasSetupContext` 门闩若继续用 GCI，视为存量成本，不作为新开探测通道的理由去叠加更多内部字段。
+3. **尽量不依赖 Vue 内部 API**作为主路径：含 `@internal` 字段（如 `type.__asyncLoader`），以及 **`getCurrentInstance`**（官方定位为进阶 / 库用，返回内部实例；本 ADR 将其计为内部 API）。`defineLayer` 门闩 / latter-wins 用公开的 `getCurrentScope()`，不作为新开探测通道的理由去叠加更多内部字段。
 4. Vue 3 与 2.7 **语义同构**。
 
 对用户干扰的预期边界：
@@ -55,7 +55,7 @@ $vnode.data?.[LAYER_CONTENT] === true   // Vue 2.7（刻意不进 data.props / a
 |------|------|
 | **根唯一** | 子树误调 `defineLayer` → `exists === false`（非「LayerView 下任意生效」） |
 | **不易误用** | 单通道透传 / 业务 API·DOM 污染 / 作者额外声明等不易误伤或踩坑 |
-| **不依赖私有 API** | 探测不经 `getCurrentInstance` 读内部实例，不读 `@internal`（如 `__asyncLoader`）；`useAttrs` / `useSlots` / `inject` / setup 下发的 `emit` 算公开。仅 `hasSetupContext` 门闩用 GCI 不计本列 |
+| **不依赖私有 API** | 探测不经 `getCurrentInstance` 读内部实例，不读 `@internal`（如 `__asyncLoader`）；`useAttrs` / `useSlots` / `inject` / setup 下发的 `emit` 算公开。 |
 | **支持异步组件** | `defineAsyncComponent` 内层 `defineLayer` 可读到内容根 |
 | **支持 HOC** | 透明包装内层写 `defineLayer` 可生效（须合理转发） |
 
@@ -86,7 +86,7 @@ $vnode.data?.[LAYER_CONTENT] === true   // Vue 2.7（刻意不进 data.props / a
 
 取 **D**：私有 prop 标记 **∩** 内部 slot。废止「仅 vnode Symbol mark」作为唯一判定。五维表上 D 为唯一全 ✓；C 是最接近的简化解（根唯一 / 不易误用为 ✗）。**H 不能单靠 Host `provide` 做根唯一**（与 F 同构）；加直接子代约束又会牺牲异步 / HOC，故本轮不取。**不做单根认领**（根约束交给 AND；同 setup 内多次 `defineLayer` 仍沿用既有 latter-wins warn）。
 
-「不依赖私有 API」：Vue 3 / 2.7 均用 `useAttrs` / `useSlots` 做 AND；`getCurrentInstance` 不参与探测（仅 latter-wins `WeakSet` 等存量用途）；不新开 `__asyncLoader` 等 `@internal`。
+「不依赖私有 API」：Vue 3 / 2.7 均用 `useAttrs` / `useSlots` 做 AND；`getCurrentInstance` 不参与探测与 `defineLayer` 注册；latter-wins `WeakSet` 用 `getCurrentScope()`；不新开 `__asyncLoader` 等 `@internal`。
 
 ### 1. 探测（通道）
 
@@ -227,7 +227,7 @@ hasMarkProp && hasMarkSlot  // 两键均为 'VUE_LAYERX_CONTENT'
 | 落 DOM | 可接受，不为此改回 Symbol |
 | 读法 | `useAttrs()` ∩ `useSlots()`（setup 内；**只认 attrs，不对 props 声明兜底**；勿声明同名 prop） |
 | 单根认领 | **否** |
-| `getCurrentInstance` | 计为内部 API；**不参与**内容根探测；仅 latter-wins 等存量用途 |
+| `getCurrentInstance` | 计为内部 API；**不参与**内容根探测与 `defineLayer` 注册 |
 | `@internal`（如 `__asyncLoader`） | 主路径否决（E） |
 | 仅 props、仅 slots、或仅 emit | 否 |
 | provide 作唯一探测 | 否 |

@@ -22,7 +22,7 @@
 
 - **Calling `defineLayer()` asynchronously or inside nested child components**:
   - ❌ `onMounted(() => defineLayer(...))` or `defineLayer()` inside a sub-component nested under layer content.
-  - Why: Outside `setup()` throws; in a non-root content child returns `{ exists: false }` (define config is a no-op).
+  - Why: Call synchronously in content-root `setup()` so the first render sees define config; a nested child returns `{ exists: false }` (define config is a no-op).
   - ✅ Call synchronously at the top level of `setup()` in the content root (component passed to `useX()` / `open`, including `defineAsyncComponent` inners). Transparent HOCs must forward both attrs and slots; `defineLayer` detects via content prop/slot name `VUE_LAYERX_CONTENT` — do not reuse it.
 
 - **Using `closeOn` object syntax without `when`**:

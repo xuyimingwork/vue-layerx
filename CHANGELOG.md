@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vapor content 上 `defineLayer` 无效** — 内容根注册不再依赖 `getCurrentInstance`（Vue 3.6 Vapor 中该 API 返回 `null`）。`title` / `closeOn` / `LayerTemplate` 在 Vapor content 的 `setup` 中与 vdom 一样生效。
+
 ## [1.3.1] - 2026-12-17
 
 ### Fixed

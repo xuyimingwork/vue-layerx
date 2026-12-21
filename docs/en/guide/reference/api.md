@@ -45,7 +45,7 @@ Returns a layer instance. See [LayerInstance](#layerinstance).
 
 ## defineLayer
 
-Called synchronously in the content component's `setup` (throws otherwise) to configure how the content behaves inside a layer. Only takes effect when the content component is used by a layer instance. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.
+Called synchronously in the content component's `setup` to configure how the content behaves inside a layer. Only takes effect when the content component is used by a layer instance. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.
 
 ```ts
 function defineLayer(config?): LayerDefine

@@ -379,14 +379,15 @@ describe('defineLayer', () => {
       )
     })
 
-    it('should throw when called inside onMounted', async () => {
+    it('should not throw when called inside onMounted', async () => {
       let caught: unknown
+      let exists: boolean | undefined
 
       const Host = defineComponent({
         setup() {
           onMounted(() => {
             try {
-              defineLayer()
+              exists = defineLayer().exists
             } catch (error) {
               caught = error
             }
@@ -398,10 +399,8 @@ describe('defineLayer', () => {
       mount(Host)
       await flushPromises()
 
-      expect(caught).toBeInstanceOf(Error)
-      expect((caught as Error).message).toBe(
-        '[vue-layerx] defineLayer() must be called synchronously inside setup().',
-      )
+      expect(caught).toBeUndefined()
+      expect(exists).toBe(false)
     })
 
     it('should warn when defineLayer is called twice in the same setup', async () => {

@@ -25,7 +25,7 @@
   },
   "definelayer": {
     "title": "defineLayer",
-    "markdown": "在内容组件 `setup` 中同步调用（否则抛错），配置该内容在弹窗中的行为。仅当内容组件被弹窗实例使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
+    "markdown": "在内容组件 `setup` 中同步调用，配置该内容在弹窗中的行为。仅当内容组件被弹窗实例使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
   },
   "definelayer-参数": {
     "title": "defineLayer 参数",

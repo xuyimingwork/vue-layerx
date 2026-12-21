@@ -25,7 +25,7 @@
   },
   "definelayer": {
     "title": "defineLayer",
-    "markdown": "Called synchronously in the content component's `setup` (throws otherwise) to configure how the content behaves inside a layer. Only takes effect when the content component is used by a layer instance. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
+    "markdown": "Called synchronously in the content component's `setup` to configure how the content behaves inside a layer. Only takes effect when the content component is used by a layer instance. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.\n\n```ts\nfunction defineLayer(config?): LayerDefine\n```"
   },
   "definelayer-parameters": {
     "title": "defineLayer parameters",

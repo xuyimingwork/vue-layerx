@@ -1,4 +1,4 @@
-import { computed, provide, type InjectionKey } from 'vue'
+import { computed, getCurrentScope, provide, type InjectionKey } from 'vue'
 import { toFragmentFromContainer } from '@/config/fragment'
 import type { LayerConfigContainer } from '@/types'
 import type {
@@ -6,7 +6,6 @@ import type {
   LayerViewStoreWithTemplate,
 } from '@/types/store'
 import {
-  getSetupInstance,
   isLayerContent,
   toValue,
   type MaybeRefOrGetter,
@@ -27,15 +26,15 @@ export function provideLayerDefine(defineStore: LayerViewStoreWithTemplate) {
   provide(LAYER_DEFINE_KEY, {
     define(source: MaybeRefOrGetter<LayerConfigContainer>) {
       if (!isLayerContent()) return null
-      const instance = getSetupInstance()
-      if (!instance) return null
+      // defineLayer() throws unless an effect scope is active; used as WeakSet identity.
+      const scope = getCurrentScope()!
 
-      if (defined.has(instance)) {
+      if (defined.has(scope)) {
         warn(
           'defineLayer() called more than once in the same setup; latter wins',
         )
       } else {
-        defined.add(instance)
+        defined.add(scope)
       }
 
       // Slot keying / LayerSlotFragment lives in store.setup (generation id).

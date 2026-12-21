@@ -1,6 +1,7 @@
 import {
   computed,
   defineComponent,
+  getCurrentScope,
   markRaw,
   onUnmounted,
   reactive,
@@ -13,7 +14,7 @@ import type {
   LayerStoreTemplate,
   LayerStoreMethods,
 } from '@/types/store'
-import { del, hasSetupContext, h, set, toComponentRoot } from '@/compat'
+import { del, h, set, toComponentRoot } from '@/compat'
 import { warn } from '@/shared/warn'
 
 export type {
@@ -109,8 +110,8 @@ export function withLayerStore<
     // Capture generation at begin; re-wrap when source slots change reactively.
     source.value = computed(() => toScopedFragment(id, next.value))
 
-    // Module-level useLayer() has no setup context, so the pair stays until overwritten.
-    if (hasSetupContext()) {
+    // Module-level useLayer() has no active scope, so the pair stays until overwritten.
+    if (getCurrentScope()) {
       onUnmounted(() => {
         if (currentId !== id) return
         source.value = null
