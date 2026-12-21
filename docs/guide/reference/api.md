@@ -45,7 +45,7 @@ function useLayer(Content?, config?): LayerInstance
 
 ## defineLayer
 
-在内容组件 `setup` 中同步调用，配置该内容在弹窗中的行为。仅当内容组件被弹窗实例使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。
+在内容组件 `setup` 中同步调用，配置该内容在弹窗中的行为。配置仅当该组件作为弹窗内容使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。
 
 ```ts
 function defineLayer(config?): LayerDefine
