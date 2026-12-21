@@ -53,7 +53,7 @@ CI 与 `test:integration:all` 已将 `tests-vue3vapor` 纳入门禁。
 - [x] `clone` 并行，`LayerNoContainer`，切换 container 时保留 Vapor 内部状态
 - [x] `defineLayer`：Vapor content 的 `setup` 中可注册 `title`、getter 更新、`closeOn`、`LayerTemplate`；内容根判定走 attrs ∩ slot，不再依赖 `getCurrentInstance`
 - [x] SFC 编译产物：插槽与 `defineLayer` footer 使用 `<script setup vapor>` 的 `.vue` 夹具做端到端验证
-- [x] CHANGELOG：1.2.9 记录 Vapor 互通与集成测试；Unreleased 记录 Vapor content 上 `defineLayer` 的修复
+- [x] CHANGELOG：1.2.9 记录 Vapor 互通与集成测试；1.3.2 记录 Vapor content 上 `defineLayer` 的修复
 
 ### P2 container — 已完成
 
