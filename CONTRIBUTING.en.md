@@ -70,7 +70,7 @@ tests-vue2/     Vue 2.7 integration tests
 demos-vue3/     Vue 3 demos
 demos-vue2/     Vue 2.7 demos
 demos-chat/     AI chat multi-host scenario demo
-docs/           docs site and ADRs (usage chapters live in docs/shared)
+docs/           docs site and ADRs (usage chapters live in docs/shared; GitHub issue bodies live in docs/issues)
 ```
 
 `src/` is layered along the data flow. An upper layer may import a lower one:

@@ -60,7 +60,7 @@ export default defineConfig({
   lang: 'zh-CN',
   base,
   cleanUrls: true,
-  srcExclude: ['shared/**'],
+  srcExclude: ['shared/**', 'issues/**'],
   locales: {
     root: { label: '简体中文', lang: 'zh-CN' },
     en: {

@@ -70,7 +70,7 @@ tests-vue2/     Vue 2.7 集成测试
 demos-vue3/     Vue 3 示例
 demos-vue2/     Vue 2.7 示例
 demos-chat/     AI 聊天多宿主场景示例
-docs/           文档站与 ADR（用法三章源在 docs/shared）
+docs/           文档站与 ADR（用法三章源在 docs/shared；GitHub issue 正文源在 docs/issues）
 ```
 
 `src/` 按数据流分层，只允许上层引用下层：
