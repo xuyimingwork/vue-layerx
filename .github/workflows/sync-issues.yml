@@ -1,0 +1,147 @@
+# Sync GitHub issue title + body from docs/issues/issue-<n>.md.
+#
+# File convention:
+#   - optional YAML front matter; GitHub renders it as a table
+#   - `closed: true|false` closes or reopens the issue
+#   - `issue` if present must match the filename number
+#   - other keys (status, updated, vue, tests, ...) are display-only
+#   - first markdown heading `# Title` → issue title
+#   - optional leading blockquote (repo-only notes) is stripped
+#   - the rest → issue body
+#
+# Default GITHUB_TOKEN is enough with issues: write.
+# Runs only on the default branch so PR drafts never overwrite the live issue.
+name: Sync Issues
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - docs/issues/issue-*.md
+      - .github/workflows/sync-issues.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Apply issue title, body, and state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const path = require('node:path')
+          const { spawnSync } = require('node:child_process')
+
+          const dir = 'docs/issues'
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir).filter((name) => /^issue-\d+\.md$/.test(name)).sort()
+            : []
+          if (files.length === 0) {
+            throw new Error('docs/issues has no issue-<n>.md files')
+          }
+
+          const repo = process.env.GITHUB_REPOSITORY
+
+          function runGh(args, options = {}) {
+            const result = spawnSync('gh', args, {
+              encoding: 'utf8',
+              env: process.env,
+              stdio: options.capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+            })
+            if (result.status !== 0) process.exit(result.status ?? 1)
+            return result.stdout ?? ''
+          }
+
+          function parseFrontMatter(lines, file) {
+            if (lines[0] !== '---') return { meta: {}, start: 0 }
+
+            let end = 1
+            while (end < lines.length && lines[end] !== '---') end += 1
+            if (end >= lines.length) {
+              throw new Error(`${file} has unclosed YAML front matter`)
+            }
+
+            const meta = {}
+            for (const line of lines.slice(1, end)) {
+              if (line.trim() === '' || line.trim().startsWith('#')) continue
+              const match = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/)
+              if (!match) {
+                throw new Error(`${file} has invalid front matter line: ${line}`)
+              }
+              meta[match[1]] = match[2].trim()
+            }
+
+            let start = end + 1
+            while (start < lines.length && lines[start].trim() === '') start += 1
+            return { meta, start }
+          }
+
+          function parseClosed(value, file) {
+            if (value === undefined) return undefined
+            if (value === 'true') return true
+            if (value === 'false') return false
+            throw new Error(`${file} front matter closed must be true or false`)
+          }
+
+          function parseIssueMarkdown(raw, file) {
+            const lines = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n')
+            const { meta, start } = parseFrontMatter(lines, file)
+            const heading = lines[start] ?? ''
+            if (!heading.startsWith('# ')) {
+              throw new Error(`${file} must have "# Title" after optional front matter`)
+            }
+            const title = heading.slice(2).trim()
+            if (!title) throw new Error(`${file} is missing an issue title`)
+
+            let i = start + 1
+            while (i < lines.length && lines[i].trim() === '') i += 1
+            if (i < lines.length && lines[i].startsWith('>')) {
+              while (i < lines.length && (lines[i].startsWith('>') || lines[i].trim() === '')) {
+                i += 1
+              }
+            }
+            const body = lines.slice(i).join('\n').replace(/^\n+/, '').replace(/\n*$/, '\n')
+            if (!body.trim()) throw new Error(`${file} is missing an issue body`)
+            return { title, body, closed: parseClosed(meta.closed, file), issue: meta.issue }
+          }
+
+          for (const name of files) {
+            const file = path.join(dir, name)
+            const number = name.match(/^issue-(\d+)\.md$/)[1]
+            const { title, body, closed, issue } = parseIssueMarkdown(
+              fs.readFileSync(file, 'utf8'),
+              file,
+            )
+            if (issue !== undefined && issue !== number) {
+              throw new Error(`${file} front matter issue ${issue} does not match filename #${number}`)
+            }
+            const bodyFile = path.join(process.env.RUNNER_TEMP || '/tmp', name)
+            fs.writeFileSync(bodyFile, body)
+
+            runGh(['issue', 'edit', number, '--repo', repo, '--title', title, '--body-file', bodyFile])
+
+            if (closed !== undefined) {
+              const state = runGh(
+                ['issue', 'view', number, '--repo', repo, '--json', 'state', '--jq', '.state'],
+                { capture: true },
+              ).trim()
+              if (closed && state !== 'CLOSED') {
+                runGh(['issue', 'close', number, '--repo', repo])
+              } else if (!closed && state !== 'OPEN') {
+                runGh(['issue', 'reopen', number, '--repo', repo])
+              }
+            }
+
+            console.log(`Synced issue #${number} from ${file}`)
+            console.log(`  title: ${title}`)
+            if (closed !== undefined) console.log(`  closed: ${closed}`)
+          }
+          NODE
