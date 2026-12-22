@@ -2,6 +2,7 @@ import type { CloseOn, LayerConfigFragment, LayerProps } from '@/types/config'
 import type { LayerBound } from '@/types/bound'
 import type { LayerClosePayload } from '@/types/confirm'
 import { DEFAULT_CONTAINER_MODEL, toModelUpdateProp } from '@/compat'
+import { fromOn, toOn } from '@/shared/utils'
 
 type AnyFn = (...args: unknown[]) => unknown
 type CloseFn = (payload: LayerClosePayload) => void
@@ -17,11 +18,6 @@ function withFinally(fn: AnyFn | undefined, after: AnyFn): AnyFn {
   }
 }
 
-/** `onUpdate:x` → `update:x`; `onInput` → `input` (strip `on`, lower first letter). */
-function toEvent(flatProp: string): string {
-  return flatProp[2]!.toLowerCase() + flatProp.slice(3)
-}
-
 export function bindContainerModel(
   containerProps: LayerProps,
   visible: boolean,
@@ -29,7 +25,7 @@ export function bindContainerModel(
   close: (payload: LayerClosePayload) => void,
 ): LayerProps {
   const key = toModelUpdateProp(model)
-  const event = toEvent(key)
+  const event = fromOn(key)
   return {
     ...containerProps,
     [model]: visible,
@@ -54,7 +50,7 @@ export function bindCloseOn(
   const listeners: LayerProps = {}
   for (const [event, entry] of Object.entries(closeOn)) {
     if (entry.when === 'none') continue
-    const key = `on${event.charAt(0).toUpperCase()}${event.slice(1)}`
+    const key = toOn(event)
     const { when, confirmed } = entry
     listeners[key] = withFinally(contentProps[key] as AnyFn, (...args) => {
       if (when !== 'always' && when(...args) !== true) return

@@ -10,7 +10,7 @@ import {
   toValue,
   type MaybeRefOrGetter,
 } from '@/compat'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 /** Inject key for define-tier hosts; consumers request capabilities via the provider. */
 export const LAYER_DEFINE_KEY: InjectionKey<LayerDefineProvider> =

@@ -1,6 +1,7 @@
 import * as Vue from 'vue'
 import type { Component, VNode } from 'vue'
 import type { LayerHost } from '@/compat/types'
+import { toOn } from '@/shared/utils'
 
 /** D0.19: `resolveDynamicComponent` is Vue 3-only; read it from the namespace. */
 const { h, resolveDynamicComponent } = Vue
@@ -20,7 +21,7 @@ export function toComponentRoot(
 
 /** Flat listener prop for container v-model (Vue 3): `onUpdate:${model}`. */
 export function toModelUpdateProp(model: string): string {
-  return `onUpdate:${model}`
+  return toOn(`update:${model}`)
 }
 
 /**

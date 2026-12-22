@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 describe('warn', () => {
   afterEach(() => {

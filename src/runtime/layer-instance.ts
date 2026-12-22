@@ -32,7 +32,7 @@ import {
 import type { LayerHost } from '@/types/instance'
 import { createLayerApp } from '@/runtime/create-layer-app'
 import { LayerConfirmError } from '@/shared/layer-confirm-error'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 type Confirming = {
   resolve: (result: LayerConfirmResult) => void

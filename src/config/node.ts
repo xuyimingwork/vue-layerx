@@ -18,7 +18,7 @@ import type {
   LayerPropsRaw,
 } from '@/types/config-raw'
 import { mergeCloseOn, normalizeCloseOn } from './close-on'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 /** Normalize props.ref to a callback; unsupported values warn and become undefined. */
 export function normalizePropRef(value: unknown): LayerRefCallback | undefined {

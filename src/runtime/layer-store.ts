@@ -15,7 +15,7 @@ import type {
   LayerStoreMethods,
 } from '@/types/store'
 import { del, h, set, toComponentRoot } from '@/compat'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 export type {
   LayerStoreKey,

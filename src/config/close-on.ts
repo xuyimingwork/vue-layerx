@@ -4,7 +4,7 @@ import type {
   CloseOnPolicyObjectRaw,
   CloseOnRaw,
 } from '@/types/config-raw'
-import { warn } from '@/shared/warn'
+import { warn } from '@/shared/utils'
 
 const TOMBSTONE: CloseOnEntry = { when: 'none', confirmed: false }
 const ALWAYS: CloseOnEntry = { when: 'always', confirmed: false }

@@ -6,6 +6,7 @@ import {
   type VNode,
 } from 'vue'
 import type { LayerHost } from '@/compat/types'
+import { fromOn, isOn, toOn } from '@/shared/utils'
 
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
 export const DEFAULT_CONTAINER_MODEL = 'value' as const
@@ -33,8 +34,8 @@ function ensureIgnoredElements(): void {
  * Default `value` → `onInput`; otherwise `onUpdate:${model}`.
  */
 export function toModelUpdateProp(model: string): string {
-  if (model === 'value') return 'onInput'
-  return `onUpdate:${model}`
+  if (model === 'value') return toOn('input')
+  return toOn(`update:${model}`)
 }
 
 type PlatformData = {
@@ -44,16 +45,6 @@ type PlatformData = {
   on?: Record<string, unknown>
   attrs?: Record<string, unknown>
 } & Record<string | symbol, unknown>
-
-/** Aligns with Vue 3 `@vue/shared` `isOn`. */
-function isOn(key: string): boolean {
-  const c = key.charCodeAt(2)
-  return (
-    key.charCodeAt(0) === 111 /* o */ &&
-    key.charCodeAt(1) === 110 /* n */ &&
-    (c > 122 || c < 97) // not lowercase a-z
-  )
-}
 
 /**
  * Convert Vue 3 flat props (onXxx / onUpdate:x) to Vue 2.7 h() data.
@@ -84,8 +75,7 @@ export function toPlatformVNodeData(flat: Record<string | symbol, unknown>): Pla
       continue
     }
     if (isOn(key)) {
-      // onDone → done; onUpdate:x → update:x; onHook:created → hook:created; onInput → input
-      on[key[2]!.toLowerCase() + key.slice(3)] = value
+      on[fromOn(key)] = value
       hasOn = true
       continue
     }
