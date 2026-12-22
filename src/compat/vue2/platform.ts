@@ -1,12 +1,19 @@
-import * as VueNS from 'vue'
+import * as Vue from 'vue'
 import {
   getCurrentInstance,
   h as createElement,
+  useAttrs as _useAttrs,
   type Component,
   type VNode,
 } from 'vue'
 import type { LayerHost } from '@/compat/types'
+import type { MaybeRefOrGetter } from '@/types/instance'
 import { fromOn, isOn, toOn } from '@/shared/utils'
+
+/** D0.19 inverse: `useListeners` is Vue 2.7-only; read it from the namespace. */
+const { useListeners } = Vue as unknown as {
+  useListeners: () => Record<string, unknown>
+}
 
 /** Aligns with Vue 3 `modelValue`: Vue 2.7 default v-model is `value` + `input`. */
 export const DEFAULT_CONTAINER_MODEL = 'value' as const
@@ -18,7 +25,7 @@ export const ON_LIFE_CLAIM = 'onHook:created' as const
 const LAYER_FRAGMENT_TAG = 'layer-fragment'
 
 function ensureIgnoredElements(): void {
-  const mod = VueNS as unknown as {
+  const mod = Vue as unknown as {
     default?: { config?: { ignoredElements?: (string | RegExp)[] } }
     config?: { ignoredElements?: (string | RegExp)[] }
   }
@@ -186,4 +193,22 @@ export function resolveDynamicComponent(comp: unknown): Component {
   }
 
   return comp as unknown as Component
+}
+
+/**
+ * Setup-time fallthrough as Vue 3 flat props (attrs + `onXxx`).
+ * Vue 2.7 attrs / listeners proxies are live, but the merged object is a
+ * snapshot — return a getter so render can `toValue` a fresh one.
+ * Call during setup; unwrap in render.
+ */
+export function useAttrs(): MaybeRefOrGetter<Record<string | symbol, unknown>> {
+  const attrs = _useAttrs() as Record<string | symbol, unknown>
+  const listeners = useListeners()
+  return () => {
+    const on: Record<string, unknown> = {}
+    for (const [event, handler] of Object.entries(listeners)) {
+      on[toOn(event)] = handler
+    }
+    return { ...attrs, ...on }
+  }
 }

@@ -36,6 +36,8 @@ export const ON_LIFE_CLAIM = platform.ON_LIFE_CLAIM
 
 export const h: CompatH = platform.h as CompatH
 export const toComponentRoot = platform.toComponentRoot
+export const resolveDynamicComponent = platform.resolveDynamicComponent
+export const useAttrs = platform.useAttrs
 export { markLayerContent, isLayerContent } from '@/shared/layer-content'
 export const getHostComponents = platform.getHostComponents
 
