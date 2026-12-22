@@ -1,4 +1,4 @@
-import { useAttrs, useSlots, type VNode } from 'vue'
+import type { VNode } from 'vue'
 
 /** Content-root mark (ADR 0016): prop ∩ noop slot. */
 export const VUE_LAYERX_CONTENT = 'VUE_LAYERX_CONTENT'
@@ -20,12 +20,14 @@ export function markLayerContent(
 }
 
 /**
- * Setup-only: `useAttrs` ∩ `useSlots` both carry the mark.
- * Attrs only — declaring `VUE_LAYERX_CONTENT` as a prop makes detection fail (ADR 0016).
+ * `props` ∩ `slots` both carry the mark.
+ * Pass the content root fallthrough bag (`useAttrs()`): undeclared
+ * `VUE_LAYERX_CONTENT` lives there. Declaring it as a prop leaves that bag
+ * without the key, so detection fails (ADR 0016).
  */
-export function isLayerContent() {
-  return (
-    !!(useAttrs() as Record<string, unknown>)[VUE_LAYERX_CONTENT] &&
-    !!(useSlots() as Record<string, unknown>)[VUE_LAYERX_CONTENT]
-  )
+export function isLayerContent(
+  props: Record<string, unknown>,
+  slots: Record<string, unknown>,
+) {
+  return !!props[VUE_LAYERX_CONTENT] && !!slots[VUE_LAYERX_CONTENT]
 }

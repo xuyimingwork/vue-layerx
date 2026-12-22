@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
-import { mount } from '@vue/test-utils'
 import {
   VUE_LAYERX_CONTENT,
   isLayerContent,
@@ -19,39 +17,13 @@ describe('layer-content mark (ADR 0016)', () => {
     expect(marked.slots[VUE_LAYERX_CONTENT]!()).toBeNull()
   })
 
-  it('should require both attr mark and slot mark via useAttrs/useSlots', () => {
-    let both = false
-    let attrsOnly = false
-    let slotsOnly = false
+  it('should require both prop mark and slot mark', () => {
+    const mark = { [VUE_LAYERX_CONTENT]: true }
+    const slot = { [VUE_LAYERX_CONTENT]: () => null }
 
-    const Both = defineComponent({
-      setup() {
-        both = isLayerContent()
-        return () => h('div')
-      },
-    })
-    const AttrsOnly = defineComponent({
-      setup() {
-        attrsOnly = isLayerContent()
-        return () => h('div')
-      },
-    })
-    const SlotsOnly = defineComponent({
-      setup() {
-        slotsOnly = isLayerContent()
-        return () => h('div')
-      },
-    })
-
-    mount(Both, {
-      attrs: { [VUE_LAYERX_CONTENT]: true },
-      slots: { [VUE_LAYERX_CONTENT]: () => null },
-    })
-    mount(AttrsOnly, { attrs: { [VUE_LAYERX_CONTENT]: true } })
-    mount(SlotsOnly, { slots: { [VUE_LAYERX_CONTENT]: () => null } })
-
-    expect(both).toBe(true)
-    expect(attrsOnly).toBe(false)
-    expect(slotsOnly).toBe(false)
+    expect(isLayerContent(mark, slot)).toBe(true)
+    expect(isLayerContent(mark, {})).toBe(false)
+    expect(isLayerContent({}, slot)).toBe(false)
+    expect(isLayerContent({}, {})).toBe(false)
   })
 })

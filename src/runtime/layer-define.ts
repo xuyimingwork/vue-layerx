@@ -1,4 +1,11 @@
-import { computed, getCurrentScope, provide, type InjectionKey } from 'vue'
+import {
+  computed,
+  getCurrentScope,
+  provide,
+  useAttrs,
+  useSlots,
+  type InjectionKey,
+} from 'vue'
 import { toFragmentFromContainer } from '@/config/fragment'
 import type { LayerConfigContainer } from '@/types'
 import type {
@@ -25,7 +32,14 @@ export function provideLayerDefine(defineStore: LayerViewStoreWithTemplate) {
 
   provide(LAYER_DEFINE_KEY, {
     define(source: MaybeRefOrGetter<LayerConfigContainer>) {
-      if (!isLayerContent()) return null
+      if (
+        !isLayerContent(
+          useAttrs() as Record<string, unknown>,
+          useSlots() as Record<string, unknown>,
+        )
+      ) {
+        return null
+      }
       // defineLayer() throws unless an effect scope is active; used as WeakSet identity.
       const scope = getCurrentScope()!
 
