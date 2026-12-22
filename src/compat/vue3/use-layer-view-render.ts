@@ -52,7 +52,7 @@ function useContentPlacement(
   })
 }
 
-function createLayerViewContentVNode({
+function createLayerContentVNode({
   key,
   content,
 }: {
@@ -108,7 +108,7 @@ function createLayerViewVNode({
     ),
     refContentTo?.value
       ? h(Teleport as never, { to: refContentTo.value }, [
-          createLayerViewContentVNode({
+          createLayerContentVNode({
             key: contentId,
             content:
               noContainer && content

@@ -8,44 +8,7 @@ import {
   toPlatformVNodeData,
 } from './platform'
 
-/** Nested tree: container default holds content (D0.2). NoContainer → flat + full projection (D0.5). */
-function createLayerViewVNode({
-  container,
-  content,
-  contentId,
-}: LayerBound & { contentId?: string }): VNode | null {
-  if (!container?.component) return null
-
-  const noContainer = container.component === LayerNoContainer
-
-  if (noContainer) {
-    if (!content) return null
-    return createContentVNode({
-      key: contentId,
-      content: {
-        ...content,
-        props: {
-          ...container.props,
-          ...content.props,
-        },
-      },
-    })
-  }
-
-  const contentVNode = content
-    ? createContentVNode({ key: contentId, content })
-    : null
-
-  return h(resolveDynamicComponent(container.component) as Component, {
-    ...toPlatformVNodeData(container.props as Record<string | symbol, unknown>),
-    ...toPlatformSlots({
-      ...container.slots,
-      default: () => contentVNode as VNode,
-    }),
-  })
-}
-
-function createContentVNode({
+function createLayerContentVNode({
   key,
   content,
 }: {
@@ -62,6 +25,43 @@ function createContentVNode({
   return h(resolveDynamicComponent(content.component) as Component, {
     ...toPlatformVNodeData(marked.props),
     ...toPlatformSlots(marked.slots),
+  })
+}
+
+/** Nested tree: container default holds content (D0.2). NoContainer → flat + full projection (D0.5). */
+function createLayerViewVNode({
+  container,
+  content,
+  contentId,
+}: LayerBound & { contentId?: string }): VNode | null {
+  if (!container?.component) return null
+
+  const noContainer = container.component === LayerNoContainer
+
+  if (noContainer) {
+    if (!content) return null
+    return createLayerContentVNode({
+      key: contentId,
+      content: {
+        ...content,
+        props: {
+          ...container.props,
+          ...content.props,
+        },
+      },
+    })
+  }
+
+  const contentVNode = content
+    ? createLayerContentVNode({ key: contentId, content })
+    : null
+
+  return h(resolveDynamicComponent(container.component) as Component, {
+    ...toPlatformVNodeData(container.props as Record<string | symbol, unknown>),
+    ...toPlatformSlots({
+      ...container.slots,
+      default: () => contentVNode as VNode,
+    }),
   })
 }
 
@@ -82,4 +82,3 @@ export function useLayerViewRender(
     })
   }
 }
-
