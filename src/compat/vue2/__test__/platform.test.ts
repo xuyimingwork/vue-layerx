@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { VUE_LAYERX_CONTENT, markLayerContent } from '@/shared/layer-content'
 import { h } from 'vue'
 import {
+  h as platformH,
   toComponentRoot,
   toPlatformSlots,
   toPlatformVNodeData,
@@ -89,6 +90,57 @@ describe('toPlatformSlots', () => {
       (result.scopedSlots?.footer as { proxy?: boolean } | undefined)?.proxy,
     ).toBe(true)
     expect(result.scopedSlots?.header).toBeUndefined()
+  })
+})
+
+/** Vue 2 `h` data as seen under Vue 3 (`props`) or Vue 2.7 (`data`). */
+function vue2Data(vnode: {
+  data?: Record<string, unknown>
+  props?: Record<string, unknown> | null
+}) {
+  return (vnode.data ?? vnode.props) as {
+    attrs?: Record<string, unknown>
+    on?: Record<string, unknown>
+    scopedSlots?: Record<string, (() => unknown) & { proxy?: boolean }>
+    key?: unknown
+  } | null
+}
+
+describe('h', () => {
+  const Stub = 'div'
+
+  it('should convert flat onUpdate props into Vue 2 on', () => {
+    const update = () => {}
+    const vnode = platformH(Stub, {
+      title: 'Hi',
+      'onUpdate:modelValue': update,
+    })
+    const data = vue2Data(vnode)
+    expect(data?.attrs?.title).toBe('Hi')
+    expect(data?.on?.['update:modelValue']).toBe(update)
+  })
+
+  it('should convert a slots map into scopedSlots with proxy', () => {
+    const footer = () => null
+    const vnode = platformH(Stub, { title: 'Hi' }, { footer })
+    const slot = vue2Data(vnode)?.scopedSlots?.footer
+    expect(slot).toBeTypeOf('function')
+    expect(slot).not.toBe(footer)
+    expect(slot?.proxy).toBe(true)
+  })
+
+  it('should treat a default slot function as scopedSlots.default', () => {
+    const render = () => null
+    const vnode = platformH(Stub, { key: 'slot' }, render)
+    const data = vue2Data(vnode)
+    expect(data?.key).toBe('slot')
+    expect(data?.scopedSlots?.default).toBeTypeOf('function')
+    expect(data?.scopedSlots?.default?.proxy).toBe(true)
+  })
+
+  it('should accept omitted props', () => {
+    const vnode = platformH(Stub)
+    expect(vnode).toBeTruthy()
   })
 })
 

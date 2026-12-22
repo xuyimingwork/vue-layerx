@@ -24,22 +24,6 @@ export function toModelUpdateProp(model: string): string {
 }
 
 /**
- * Vue 3: flat props are already h()-ready (identity).
- * Slots stay as a children object.
- */
-export function toPlatformVNodeData(
-  flat: Record<string | symbol, unknown>,
-): Record<string | symbol, unknown> {
-  return flat
-}
-
-export function toPlatformSlots(
-  slots: Record<string, ((...args: never[]) => VNode | VNode[] | null) | undefined>,
-): Record<string, ((...args: never[]) => VNode | VNode[] | null) | undefined> {
-  return slots
-}
-
-/**
  * Local components on the host internal instance. Globals stay on `appContext`.
  *
  * Vue 3 does not put the rendering component in its own `components` map.

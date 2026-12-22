@@ -13,13 +13,9 @@ import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import {
-  resolveDynamicComponent,
-  toPlatformSlots,
-  toPlatformVNodeData,
-} from './platform'
+import { h, resolveDynamicComponent } from './platform'
 
-const { h, Teleport } = Vue
+const { Teleport } = Vue
 
 function useParkingElement(): HTMLUnknownElement {
   const el = document.createElement('layer-content-parking')
@@ -60,7 +56,7 @@ function createLayerContentVNode({
   content: LayerBoundNode | undefined
 }) {
   if (!content) return null
-  const marked = markLayerContent(
+  const { props, slots } = markLayerContent(
     {
       ...content.props,
       key,
@@ -69,8 +65,8 @@ function createLayerContentVNode({
   )
   return h(
     resolveDynamicComponent(content.component) as Component,
-    toPlatformVNodeData(marked.props),
-    toPlatformSlots(marked.slots),
+    props,
+    slots,
   )
 }
 
@@ -87,24 +83,23 @@ function createLayerViewVNode({
   if (!container?.component) return null
 
   const noContainer = container.component === LayerNoContainer
-  const containerSlots = toPlatformSlots({
-    ...container.slots,
-    default: () =>
-      h('layer-content-to', {
-        ref: (el: unknown) => {
-          if (refContentTo) refContentTo.value = el as HTMLUnknownElement
-        },
-        style: { display: 'contents' },
-      }),
-  })
 
   return [
     h(
       resolveDynamicComponent(container.component) as Component,
       noContainer
         ? {}
-        : toPlatformVNodeData(container.props as Record<string | symbol, unknown>),
-      containerSlots,
+        : (container.props as Record<string | symbol, unknown>),
+        {
+          ...container.slots,
+          default: () =>
+            h('layer-content-to', {
+              ref: (el: unknown) => {
+                if (refContentTo) refContentTo.value = el as HTMLUnknownElement
+              },
+              style: { display: 'contents' },
+            }),
+        },
     ),
     refContentTo?.value
       ? h(Teleport as never, { to: refContentTo.value }, [

@@ -97,16 +97,25 @@ export function toPlatformVNodeData(flat: Record<string | symbol, unknown>): Pla
   return data
 }
 
+type SlotRender = (...args: never[]) => VNode | VNode[] | null
+type SlotMap = Record<string, SlotRender | undefined>
+
 /**
- * `h(type, props, defaultSlot)`.
- * Vue 2.7 only promotes a children array whose first item is a function into the default scoped slot.
+ * Canonical `h(type, flatProps?, slots | defaultSlot?)`.
+ * Converts Vue 3-shaped props/slots to Vue 2.7 `h()` data (`on` / `attrs` / `scopedSlots`).
  */
 export function h(
-  type: Component,
-  props: object | null,
-  render: () => VNode | VNode[] | null,
+  type: Component | string,
+  props?: Record<string | symbol, unknown> | null,
+  children?: SlotMap | SlotRender | null,
 ): VNode {
-  return createElement(type, props, [render] as never)
+  const data = toPlatformVNodeData(props ?? {})
+  if (typeof children === 'function') {
+    Object.assign(data, toPlatformSlots({ default: children }))
+  } else if (children && !Array.isArray(children)) {
+    Object.assign(data, toPlatformSlots(children))
+  }
+  return createElement(type as Component, data)
 }
 
 /**

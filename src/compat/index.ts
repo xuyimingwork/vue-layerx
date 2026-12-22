@@ -5,7 +5,7 @@ import {
   del,
   type MaybeRefOrGetter,
 } from './polyfill'
-import type { LayerHost, PlatformRootHandle } from './types'
+import type { CompatH, LayerHost, PlatformRootHandle } from './types'
 
 import * as vue3Platform from './vue3/platform'
 import * as vue2Platform from './vue2/platform'
@@ -17,7 +17,7 @@ import { useLayerViewRender as useLayerViewRenderVue3 } from './vue3/use-layer-v
 import { useLayerViewRender as useLayerViewRenderVue2 } from './vue2/use-layer-view-render'
 
 export { isVue2, toValue, set, del }
-export type { MaybeRefOrGetter, LayerHost, PlatformRootHandle }
+export type { MaybeRefOrGetter, CompatH, LayerHost, PlatformRootHandle }
 
 function compat<V2, V3>(v2: V2, v3: V3): V2 | V3 {
   if (isVue2) return v2
@@ -34,10 +34,8 @@ export const DEFAULT_CONTAINER_MODEL = platform.DEFAULT_CONTAINER_MODEL
 export const toModelUpdateProp = platform.toModelUpdateProp
 export const ON_LIFE_CLAIM = platform.ON_LIFE_CLAIM
 
-export const h = platform.h
+export const h: CompatH = platform.h as CompatH
 export const toComponentRoot = platform.toComponentRoot
-export const toPlatformVNodeData = platform.toPlatformVNodeData
-export const toPlatformSlots = platform.toPlatformSlots
 export { markLayerContent, isLayerContent } from '@/shared/layer-content'
 export const getHostComponents = platform.getHostComponents
 

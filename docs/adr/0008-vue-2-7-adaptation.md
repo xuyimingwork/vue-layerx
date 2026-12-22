@@ -94,8 +94,8 @@ src/
   config/ runtime/      # fragment、store、bind、instance 编排等（无 isVue2 分支）
   compat/
     polyfill.ts         # isVue2（读 vue.version）、toValue / set / del
-    vue3/               # 现行 createPlatformRoot、useLayerViewRender、toPlatformVNodeData(identity)…
-    vue2/               # extend+parent、嵌套树、toPlatformVNodeData、data[LAYER_CONTENT]…
+    vue3/               # 现行 createPlatformRoot、useLayerViewRender、原生 h…
+    vue2/               # extend+parent、嵌套树、h 内 toPlatformVNodeData / toPlatformSlots…
     index.ts            # 聚合：createPlatformRoot = isVue2 ? vue2 : vue3（只选函数引用）
   api/                  # 只 import compat 聚合，不直连 vue2/vue3
 ```
@@ -110,11 +110,11 @@ src/
 
 **D0.11 `h` 适配落点**
 
-- 库内调 `h(` 的只有 `createLayerViewVNode`（container/content）与 `createLayerApp`（`LayerView` + 挂载）。
+- 库内创建 container/content / `LayerView` vnode 走 compat `h`：`createLayerViewVNode`、`createLayerApp`、以及 `layer-store` 的 default slot 包装。
 - **`config/bind.ts`（`bindContainerModel` / `bindCloseOn`）不维护两套文件**：继续产出 Vue 3 flat props（`onDone`、`onUpdate:…` / 在 D0.20 下也可能是 `onInput`），可作共享 core；**不**在 bind 内写大段 `if (isVue2)`。
-- 与 **D0.20** 配合：默认 `model` 与「应产出的 flat 更新键」已由 compat 选好；本层 **只**做 flat props / slots / ref / `LAYER_CONTENT` → 平台 `h` data，**不**再二次猜测 `value` / `input`。
-- Vue 2.7：在 `h` 前把 flat props 拆成 `{ props, on, scopedSlots, … }`（建议抽共用 `toPlatformVNodeData`）；顺带处理 `ref`、`LAYER_CONTENT`→`data`、slots 形态（D2.6）。
-- Vue 3：翻译层 identity，避免误伤现行路径。
+- 与 **D0.20** 配合：默认 `model` 与「应产出的 flat 更新键」已由 compat 选好；调用点只传 flat props / slots，**不**再二次猜测 `value` / `input`。
+- Vue 2.7：翻译发生在 compat `h` 内，把 flat props / slots 拆成 `{ on, attrs, scopedSlots, … }`（`toPlatformVNodeData` / `toPlatformSlots` 为 `h` 内部实现）；顺带处理 `ref`、content-root 标记、slots 形态（D2.6）。
+- Vue 3：compat `h` 即原生 `h`，flat props / slots 已是 `h()` 参数，避免误伤现行路径。
 - **不**为 `.native` 另开配置（首期只保证组件自定义事件）。
 
 **D0.8 挂载与 Host（Vue 2.7）**
@@ -188,8 +188,8 @@ modelValue  +  update:modelValue
 - `toPlatformVNodeData` 只做 flat → Vue 2 `{ props, on, … }`，**不**再把 `onUpdate:value` 特判成 `input`。
 
 ```text
-# Vue 2.7 LayerView（目标；对外仍是「slots 对象」心智，compat 再转 scopedSlots）
-h(container, /* 经 toPlatformVNodeData 后的 data */, {
+# Vue 2.7 LayerView（调用点仍是 slots 对象心智；compat h 内转 scopedSlots）
+h(container, container.props, {
   default: () => h(content, …),
 })
 ```
@@ -741,7 +741,7 @@ instance.proxy?.$vnode?.data?.[LAYER_CONTENT] === true
 | B | 两套 bind 实现文件 |
 | C | 仅在 `h()` 前一层转换，bind 仍产出 Vue 3 形态（2.7 入口翻译） |
 
-- **决策**：**C**（并入 **D0.11**；澄清见 **D0.20**）— `bind-*` 仍产出 Vue 3 flat，且不维护两套文件；默认 model / flat 更新键由 compat 注入；仅 `createLayerViewVNode` + `createLayerApp` 在 `h` 前做平台翻译（`toPlatformVNodeData`）。否决两套 bind（B）；不必先改成抽象「逻辑事件」再映射（A 可选优化，非必须）。
+- **决策**：**C**（并入 **D0.11**；澄清见 **D0.20**）— `bind-*` 仍产出 Vue 3 flat，且不维护两套文件；默认 model / flat 更新键由 compat 注入；平台翻译发生在 compat `h` 内（Vue 2.7 由 `toPlatformVNodeData` / `toPlatformSlots` 完成）。否决两套 bind（B）；不必先改成抽象「逻辑事件」再映射（A 可选优化，非必须）。
 
 #### D8.3 运行时外部依赖
 

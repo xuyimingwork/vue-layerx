@@ -1,6 +1,5 @@
 import {
   defineComponent,
-  h,
   watch,
   type ShallowRef,
 } from 'vue'
@@ -11,7 +10,7 @@ import { createLayerView } from '@/runtime/layer-view'
 import {
   createPlatformRoot,
   getHostComponents,
-  toPlatformVNodeData,
+  h,
   type PlatformRootHandle,
 } from '@/compat'
 
@@ -53,14 +52,11 @@ export function createLayerApp(options: {
         components: getHostComponents(host.value),
       })
       return () =>
-        h(
-          LayerView,
-          toPlatformVNodeData({
-            visible: state.visible,
-            store,
-            onClose: close,
-          }) as never,
-        )
+        h(LayerView, {
+          visible: state.visible,
+          store,
+          onClose: close,
+        })
     },
   })
 

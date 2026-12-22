@@ -1,12 +1,8 @@
-import { h, type Component, type Ref, type VNode } from 'vue'
+import type { Component, Ref, VNode } from 'vue'
 import type { LayerBound, LayerBoundNode } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import {
-  resolveDynamicComponent,
-  toPlatformSlots,
-  toPlatformVNodeData,
-} from './platform'
+import { h, resolveDynamicComponent } from './platform'
 
 function createLayerContentVNode({
   key,
@@ -15,17 +11,18 @@ function createLayerContentVNode({
   key: string | undefined
   content: LayerBoundNode
 }) {
-  const marked = markLayerContent(
+  const { props, slots } = markLayerContent(
     {
       ...content.props,
       key,
     },
     content.slots,
   )
-  return h(resolveDynamicComponent(content.component) as Component, {
-    ...toPlatformVNodeData(marked.props),
-    ...toPlatformSlots(marked.slots),
-  })
+  return h(
+    resolveDynamicComponent(content.component) as Component,
+    props,
+    slots,
+  )
 }
 
 /** Nested tree: container default holds content (D0.2). NoContainer → flat + full projection (D0.5). */
@@ -56,13 +53,14 @@ function createLayerViewVNode({
     ? createLayerContentVNode({ key: contentId, content })
     : null
 
-  return h(resolveDynamicComponent(container.component) as Component, {
-    ...toPlatformVNodeData(container.props as Record<string | symbol, unknown>),
-    ...toPlatformSlots({
+  return h(
+    resolveDynamicComponent(container.component) as Component,
+    container.props as Record<string | symbol, unknown>,
+    {
       ...container.slots,
       default: () => contentVNode as VNode,
-    }),
-  })
+    },
+  )
 }
 
 /**

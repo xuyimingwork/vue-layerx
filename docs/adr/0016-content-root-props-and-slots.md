@@ -176,7 +176,7 @@ hasMarkProp && hasMarkSlot  // 两键均为 'VUE_LAYERX_CONTENT'
 #### （5）Vue 2.7
 
 - **同一键名、同一 AND 语义**；读路径同样是 `useAttrs` ∩ `useSlots`（不经 GCI 读 `$vnode.data`）。
-- 渲染：经 `toPlatformVNodeData` 后字符串标记进 `attrs`；noop slot 经 `toPlatformSlots` → `scopedSlots`。
+- 渲染：compat `h` 内把字符串标记放进 `attrs`；noop slot 转为 `scopedSlots`。
 - **不要**再只查旧的 `data[Symbol]`。
 - 若实测 2.7 async 对 attrs 转发不足，允许 compat 加等价存放，但**对外协议名仍是 `VUE_LAYERX_CONTENT`**。
 
