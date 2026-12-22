@@ -3,6 +3,8 @@ import {
   defineComponent,
   h,
   onMounted,
+  useAttrs,
+  useSlots,
   type Component,
 } from 'vue'
 import { mount } from '@vue/test-utils'
@@ -83,6 +85,29 @@ describe('defineLayer', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on attrs and slots', async () => {
+      let layer!: LayerDefine
+      let attrsMark: unknown
+      let slotsMark: unknown
+
+      const Content = defineComponent({
+        name: 'ContentRootMarkName',
+        setup() {
+          layer = defineLayer({ props: { title: 'MarkName' } })
+          attrsMark = (useAttrs() as Record<string, unknown>).VUE_LAYERX_CONTENT
+          slotsMark = (useSlots() as Record<string, unknown>).VUE_LAYERX_CONTENT
+          return () => h('div', { class: 'mark-name' }, 'ok')
+        },
+      })
+
+      await openLayer(Content)
+
+      expect(attrsMark).toBe(true)
+      expect(typeof slotsMark).toBe('function')
+      expect(layer.exists).toBe(true)
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
+    })
+
     it('should apply defineLayer when content is defineAsyncComponent', async () => {
       let layer!: LayerDefine
       const Inner = defineComponent({

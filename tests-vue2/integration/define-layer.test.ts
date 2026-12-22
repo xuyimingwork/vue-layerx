@@ -1,4 +1,11 @@
-import { defineAsyncComponent, defineComponent, h, type VNodeData } from 'vue'
+import {
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  useAttrs,
+  useSlots,
+  type VNodeData,
+} from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createLayer,
@@ -36,6 +43,36 @@ describe('defineLayer (Vue 2.7)', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on attrs and slots', async () => {
+      let dialog!: ReturnType<ReturnType<typeof createLayer>>
+      let layer!: LayerDefine
+      let attrsMark: unknown
+      let slotsMark: unknown
+
+      const Content = defineComponent({
+        name: 'ContentRootMarkName',
+        setup() {
+          layer = defineLayer({ props: { title: 'MarkName' } })
+          attrsMark = (useAttrs() as Record<string, unknown>).VUE_LAYERX_CONTENT
+          slotsMark = (useSlots() as Record<string, unknown>).VUE_LAYERX_CONTENT
+          return () => h('div', { class: 'mark-name' }, 'ok')
+        },
+      })
+
+      const host = mountSetup(() => {
+        dialog = createLayer(Container)(Content)
+      })
+
+      dialog.open()
+      await flushPromises()
+
+      expect(attrsMark).toBe(true)
+      expect(typeof slotsMark).toBe('function')
+      expect(layer.exists).toBe(true)
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
+      host.destroy()
+    })
+
     it('should apply defineLayer when content is defineAsyncComponent', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let layer!: LayerDefine
