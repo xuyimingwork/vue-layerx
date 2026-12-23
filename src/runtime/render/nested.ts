@@ -29,17 +29,15 @@ function createLayerViewVNode({
     )
   }
 
-  const contentVNode = content
-    ? createLayerContentVNode(
-        content.component,
-        { ...content.props, key: contentId },
-        content.slots,
-      )
-    : null
-
   return createLayerVNode(container.component, container.props, {
     ...container.slots,
-    default: () => contentVNode as VNode,
+    default: () => content
+      ? createLayerContentVNode(
+          content.component,
+          { ...content.props, key: contentId },
+          content.slots,
+        )
+      : null,
   })
 }
 
