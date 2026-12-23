@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, type VNode } from 'vue'
+import { defineComponent, h, type VNode } from 'vue'
 import { mount } from '@vue/test-utils'
 import { VUE_LAYERX_CONTENT } from '@/shared/layer-content'
 import { createLayerContentVNode, createLayerVNode } from '../layer-vnode'
@@ -78,6 +78,22 @@ describe('createLayerContentVNode', () => {
     const marked = vnode.children as Record<string, unknown>
     expect(vnode.type).toBe(Stub)
     expect(vnode.key ?? vnode.props?.key).toBe('2')
+    expect(typeof marked.footer).toBe('function')
+    expect(typeof marked[VUE_LAYERX_CONTENT]).toBe('function')
+  })
+
+  it('should clone a VNode :as and overlay props and the content-root mark', () => {
+    const vnode = renderInSetup(() =>
+      createLayerContentVNode(
+        h(Stub, { message: 'from-vnode' }),
+        { message: 'overlay', key: '3' },
+        slots,
+      ),
+    )
+    const marked = vnode.children as Record<string, unknown>
+    expect(vnode.type).toBe(Stub)
+    expect(vnode.props?.message).toBe('overlay')
+    expect(vnode.key ?? vnode.props?.key).toBe('3')
     expect(typeof marked.footer).toBe('function')
     expect(typeof marked[VUE_LAYERX_CONTENT]).toBe('function')
   })

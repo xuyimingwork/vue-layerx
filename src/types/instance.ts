@@ -1,4 +1,4 @@
-import type { ComponentPublicInstance, Ref } from 'vue'
+import type { Component, ComponentPublicInstance, Ref } from 'vue'
 import type {
   AnyComponent,
   LayerConfigContentOf,
@@ -122,4 +122,20 @@ export interface LayerHook<ContainerProps = LooseProps> {
       LayerConfigUseOf<PropsOf<Content>, ContainerProps>
     >,
   ): LayerInstance<PropsOf<Content>, ContainerProps>
+}
+
+/**
+ * Returned by `createLayerLink()`.
+ * One link ↔ one content root: `LinkContent` writes via `defineLayer` /
+ * `LayerTemplate`; `LinkContainer` / `LinkSlot` read peeled container props + slots.
+ *
+ * @example
+ * ```ts
+ * const { LinkContainer, LinkContent, LinkSlot }: LayerLink = createLayerLink()
+ * ```
+ */
+export type LayerLink = {
+  LinkContainer: Component
+  LinkContent: Component
+  LinkSlot: Component
 }

@@ -101,7 +101,7 @@ type SlotMap = Record<string, SlotRender | undefined>
  * Converts Vue 3-shaped props/slots to Vue 2.7 `h()` data (`on` / `attrs` / `scopedSlots`).
  */
 export function h(
-  type: Component | string,
+  type: Component | string | VNode,
   props?: Record<string | symbol, unknown> | null,
   children?: SlotMap | SlotRender | null,
 ): VNode {

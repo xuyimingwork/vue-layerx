@@ -43,6 +43,7 @@ export type {
   LayerInstance,
   LayerHook,
   LayerDefine,
+  LayerLink,
   LayerHost,
   MaybeRefOrGetter,
 } from './instance'

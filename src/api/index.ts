@@ -1,4 +1,5 @@
 export { createLayer } from './create-layer'
+export { createLayerLink } from './create-layer-link'
 export { defineLayer } from './define-layer'
 export { LayerTemplate } from './layer-template'
 export { LayerNoContainer } from '@/shared/layer-no-container'

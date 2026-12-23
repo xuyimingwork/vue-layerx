@@ -7,7 +7,7 @@ type CompatSlotRender = (...args: never[]) => VNode | VNode[] | null
  * Vue 2 converts inside vnode `h`; Vue 3 is native `h`.
  */
 export type CompatH = (
-  type: string | Component,
+  type: string | Component | VNode,
   props?: Record<string | symbol, unknown> | null,
   children?:
     | CompatSlotRender

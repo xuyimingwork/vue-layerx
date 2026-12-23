@@ -7,6 +7,7 @@ export type {
   LayerInstance,
   LayerHook,
   LayerDefine,
+  LayerLink,
   LayerConfigContent,
   LayerConfigContainer,
   LayerConfigCreate,
