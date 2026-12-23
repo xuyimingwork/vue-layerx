@@ -3,6 +3,7 @@
 - **状态**：Accepted（**已实现**；前置 [ADR 0009](./0009-integration-tests-consume-dist.md) 已完成）
 - **日期**：2026-07-28
 - **修订**：2026-12-15 — D2.3 的 content key 规则改指 [ADR 0003](./0003-reactive-layer-config.md)，不再在本文重述一套 key 算法
+- **修订**：2026-12-23 — D0.12 的目录落点改指 [ADR 0017](./0017-compat-host-render-layers.md)；分端实现、聚合层选一次、D0.19 导入安全等行为决策不变
 - **关联**：[Vue 2.7 兼容](../guide/start/vue2.md)；[ADR 0001](./0001-legacy-monolith-progressive-adoption.md)；[ADR 0002](./0002-open-use-override-container-component.md)；[ADR 0003](./0003-reactive-layer-config.md)；[ADR 0009](./0009-integration-tests-consume-dist.md)（Vue 3 集成迁独立包 / 只消费 dist，**须先完成**）
 
 ---
@@ -88,6 +89,8 @@
 **不**做：专用子路径、对「同名 API」按版本 throw、首期砍 `LayerTemplate` 等。行为差 **只写文档 / changelog**，不加强制 runtime 警告（可选日后加）。
 
 **D0.12 compat 结构**
+
+> 下文是 0008 落地时的目录。现行落点见 [ADR 0017](./0017-compat-host-render-layers.md)：`compat` 只留 API 抹平；宿主桥接在 `runtime/host`；渲染策略在 `runtime/render`。
 
 ```text
 src/
@@ -201,7 +204,7 @@ h(container, container.props, {
 约束：
 
 - **仅** named import 两端交集 API（如 `h` / `ref` / `watch` / `defineComponent` / `getCurrentInstance` / `provide` / `inject` / `computed` / `reactive` / `shallowRef` / `onUnmounted` 等）。
-- Vue 3 专有能力（`createApp` / `Teleport` / …）仅在 `compat/vue3` 内通过 `import * as Vue from 'vue'`（或等价）再取属性；缺失则为 `undefined`，且 **不得**被 Vue 2.7 热路径执行到。
+- Vue 3 专有能力（`createApp` / `Teleport` / …）仅在对应 `vue3/` 实现内通过 `import * as Vue from 'vue'`（或等价）再取属性；缺失则为 `undefined`，且 **不得**被 Vue 2.7 热路径执行到。现行目录见 [ADR 0017](./0017-compat-host-render-layers.md)（`compat/vue3`、`runtime/host/vue3`、`runtime/render/vue3`）。
 - `toValue` **不**从 `vue` named import：走库内 polyfill（D0.9）；`MaybeRefOrGetter` 走本地类型 shim（D0.14）。
 - **否决**：依赖「未执行的分支 bundler 不会解析」、或假定 Vue 2.7 会 re-export 这些符号。
 - CI（D0.17 / D0.22）：在 `tests-vue2` 用 Vue 2.7 解析 / 打包库入口做冒烟，防止回归。
