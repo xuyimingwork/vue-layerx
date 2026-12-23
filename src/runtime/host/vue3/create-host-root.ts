@@ -1,7 +1,7 @@
 import * as Vue from 'vue'
 import type { Component } from 'vue'
 import type { HostRootHandle, LayerHost } from '@/runtime/host/types'
-import { getSetupInstance } from '@/compat/vue3/setup-instance'
+import { getSetupInstance } from '@/compat'
 
 export type { HostRootHandle }
 
