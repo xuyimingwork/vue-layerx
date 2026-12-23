@@ -4,15 +4,17 @@ import {
   onBeforeUnmount,
   ref,
   toRaw,
-  type Component,
   type Ref,
   type VNode,
   type WritableComputedRef,
 } from 'vue'
-import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
-import { h, resolveDynamicComponent, toValue } from '@/compat'
+import type { AnyComponent, LayerBound } from '@/types'
+import { h, toValue } from '@/compat'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { markLayerContent } from '@/shared/layer-content'
+import {
+  createLayerContentVNode,
+  createLayerVNode,
+} from '@/runtime/layer-vnode'
 
 const { Teleport } = Vue
 
@@ -47,24 +49,6 @@ function useContentPlacement(
   })
 }
 
-function createLayerContentVNode({
-  key,
-  content,
-}: {
-  key: string | undefined
-  content: LayerBoundNode | undefined
-}) {
-  if (!content) return null
-  return h(
-    resolveDynamicComponent(content.component) as Component,
-    {
-      ...content.props,
-      key,
-    },
-    markLayerContent(content.slots),
-  )
-}
-
 /** Teleport + parking tree (D0.2). */
 function createLayerViewVNode({
   container,
@@ -80,37 +64,34 @@ function createLayerViewVNode({
   const noContainer = container.component === LayerNoContainer
 
   return [
-    h(
-      resolveDynamicComponent(container.component) as Component,
-      noContainer
-        ? {}
-        : (container.props as Record<string | symbol, unknown>),
-        {
-          ...container.slots,
-          default: () =>
-            h('layer-content-to', {
-              ref: (el: unknown) => {
-                if (refContentTo) refContentTo.value = el as HTMLUnknownElement
-              },
-              style: { display: 'contents' },
-            }),
-        },
+    createLayerVNode(
+      container.component,
+      noContainer ? {} : container.props,
+      {
+        ...container.slots,
+        default: () =>
+          h('layer-content-to', {
+            ref: (el: unknown) => {
+              if (refContentTo) refContentTo.value = el as HTMLUnknownElement
+            },
+            style: { display: 'contents' },
+          }),
+      },
     ),
     refContentTo?.value
       ? h(Teleport as never, { to: refContentTo.value }, [
-          createLayerContentVNode({
-            key: contentId,
-            content:
-              noContainer && content
-                ? {
-                    ...content,
-                    props: {
-                      ...container.props,
-                      ...content.props,
-                    },
-                  }
-                : content,
-          }),
+          content
+            ? createLayerContentVNode(
+                content.component,
+                {
+                  ...(noContainer
+                    ? { ...container.props, ...content.props }
+                    : content.props),
+                  key: contentId,
+                },
+                content.slots,
+              )
+            : null,
         ])
       : null,
   ]
