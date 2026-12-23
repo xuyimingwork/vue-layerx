@@ -90,7 +90,7 @@
 
 **D0.12 compat 结构**
 
-> 下文是 0008 落地时的目录。现行落点见 [ADR 0017](./0017-compat-host-render-layers.md)：`compat` 只留 API 抹平；宿主桥接在 `runtime/host`；渲染策略在 `runtime/render`。
+> 下文是 0008 落地时的目录。现行落点见 [ADR 0017](./0017-compat-host-render-layers.md)：`compat` 只留 API 抹平；宿主桥接在 `runtime/host`；渲染策略在 `runtime/render`。渲染子目录见 [ADR 0018](./0018-render-strategy-directories.md)。
 
 ```text
 src/
@@ -204,7 +204,7 @@ h(container, container.props, {
 约束：
 
 - **仅** named import 两端交集 API（如 `h` / `ref` / `watch` / `defineComponent` / `getCurrentInstance` / `provide` / `inject` / `computed` / `reactive` / `shallowRef` / `onUnmounted` 等）。
-- Vue 3 专有能力（`createApp` / `Teleport` / …）仅在对应 `vue3/` 实现内通过 `import * as Vue from 'vue'`（或等价）再取属性；缺失则为 `undefined`，且 **不得**被 Vue 2.7 热路径执行到。现行目录见 [ADR 0017](./0017-compat-host-render-layers.md)（`compat/vue3`、`runtime/host/vue3`、`runtime/render/vue3`）。
+- Vue 3 专有能力（`createApp` / `Teleport` / …）仅在对应 `vue3/` 实现内通过 `import * as Vue from 'vue'`（或等价）再取属性；缺失则为 `undefined`，且 **不得**被 Vue 2.7 热路径执行到。现行目录见 [ADR 0017](./0017-compat-host-render-layers.md) 与 [ADR 0018](./0018-render-strategy-directories.md)（`compat/vue3`、`runtime/host/vue3`、`runtime/render/teleport`）。
 - `toValue` **不**从 `vue` named import。Vue 2.7 走库内 polyfill（D0.9）；Vue 3 在 `compat/vue3` 内从 namespace 取官方实现。`MaybeRefOrGetter` 走本地类型 shim（D0.14）。
 - **否决**：依赖「未执行的分支 bundler 不会解析」、或假定 Vue 2.7 会 re-export 这些符号。
 - CI（D0.17 / D0.22）：在 `tests-vue2` 用 Vue 2.7 解析 / 打包库入口做冒烟，防止回归。

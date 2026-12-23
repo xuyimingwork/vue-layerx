@@ -2,7 +2,9 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-12-23
-- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md)（Vue 2.7 适配；D0.12 源码组织、D0.19 导入安全、D0.21 Host 窄接口）；[ADR 0016](./0016-content-root-props-and-slots.md)（内容根 slot 标记）；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
+- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md)（Vue 2.7 适配；D0.12 源码组织、D0.19 导入安全、D0.21 Host 窄接口）；[ADR 0016](./0016-content-root-props-and-slots.md)（内容根 slot 标记）；[ADR 0018](./0018-render-strategy-directories.md)（渲染子目录按树形命名）；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
+
+> 下文是 0017 落地时的目录。渲染子目录现行落点见 [ADR 0018](./0018-render-strategy-directories.md)：`runtime/render/nested` 与 `runtime/render/teleport`。
 
 ---
 

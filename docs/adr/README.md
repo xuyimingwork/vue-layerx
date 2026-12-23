@@ -21,3 +21,4 @@
 | [0015](./0015-confirming-getter.md) | `LayerInstance` 暴露只读 `confirming`，区分 confirm 会话与普通 open | Accepted（已实现） |
 | [0016](./0016-content-root-props-and-slots.md) | `defineLayer` 内容根判定 | Accepted（已实现） |
 | [0017](./0017-compat-host-render-layers.md) | 拆开 compat：API 适配 / 宿主桥接 / 渲染策略 | Accepted（已实现） |
+| [0018](./0018-render-strategy-directories.md) | 渲染策略目录按树形命名 | Accepted（已实现） |

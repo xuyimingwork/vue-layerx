@@ -2,7 +2,7 @@
 
 - **状态**：Accepted（已实现；取代 D0.10 / D5.4-A 的**探测通道**，不改变「仅内容根可 define」目标）
 - **日期**：2026-12-17；**修订**：2026-12-23（探测改为仅 slot，废止 prop ∩ slot）
-- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D5.4 / D0.10（内容根标记）；[ADR 0005](./0005-content-self-contained-close-on.md)（`defineLayer`）；实现位点 [`layer-content.ts`](../../src/shared/layer-content.ts)（`markLayerContent` / `isLayerContent`）、[`vue3/use-layer-view-render.ts`](../../src/runtime/render/vue3/use-layer-view-render.ts) / [`vue2/use-layer-view-render.ts`](../../src/runtime/render/vue2/use-layer-view-render.ts)（注入 mark）、[`layer-view.ts`](../../src/runtime/layer-view.ts) / [`layer-define.ts`](../../src/runtime/layer-define.ts)（`provideLayerDefine`）
+- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md) D5.4 / D0.10（内容根标记）；[ADR 0005](./0005-content-self-contained-close-on.md)（`defineLayer`）；实现位点 [`layer-content.ts`](../../src/shared/layer-content.ts)（`markLayerContent` / `isLayerContent`）、[`teleport/use-layer-view-render.ts`](../../src/runtime/render/teleport/use-layer-view-render.ts) / [`nested/use-layer-view-render.ts`](../../src/runtime/render/nested/use-layer-view-render.ts)（注入 mark）、[`layer-view.ts`](../../src/runtime/layer-view.ts) / [`layer-define.ts`](../../src/runtime/layer-define.ts)（`provideLayerDefine`）
 
 ---
 
