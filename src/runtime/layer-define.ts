@@ -2,7 +2,6 @@ import {
   computed,
   getCurrentScope,
   provide,
-  useAttrs,
   useSlots,
   type InjectionKey,
 } from 'vue'
@@ -32,12 +31,7 @@ export function provideLayerDefine(defineStore: LayerViewStoreWithTemplate) {
 
   provide(LAYER_DEFINE_KEY, {
     define(source: MaybeRefOrGetter<LayerConfigContainer>) {
-      if (
-        !isLayerContent(
-          useAttrs() as Record<string, unknown>,
-          useSlots() as Record<string, unknown>,
-        )
-      ) {
+      if (!isLayerContent(useSlots() as Record<string, unknown>)) {
         return null
       }
       // defineLayer() throws unless an effect scope is active; used as WeakSet identity.

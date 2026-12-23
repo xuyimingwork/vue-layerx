@@ -46,25 +46,25 @@ describe('toPlatformVNodeData', () => {
     })
   })
 
-  it('should put string content-root mark into attrs with other attrs', () => {
-    const data = toPlatformVNodeData(
-      markLayerContent({
-        key: 1,
-        ref: 'el',
-        class: 'x',
-        style: { color: 'red' },
-        width: 100,
-      }).props,
-    )
+  it('should leave content props unchanged when marking the content root', () => {
+    const marked = markLayerContent({
+      key: 1,
+      ref: 'el',
+      class: 'x',
+      style: { color: 'red' },
+      width: 100,
+    })
+    const data = toPlatformVNodeData(marked.props)
     expect(data.key).toBe(1)
     expect(data.ref).toBe('el')
     expect(data.class).toBe('x')
     expect(data.style).toEqual({ color: 'red' })
     expect(data.attrs).toEqual({
       width: 100,
-      [VUE_LAYERX_CONTENT]: true,
     })
+    expect(data.attrs).not.toHaveProperty(VUE_LAYERX_CONTENT)
     expect(data.on).toBeUndefined()
+    expect(typeof marked.slots[VUE_LAYERX_CONTENT]).toBe('function')
   })
 
   it('should pass symbol keys through on the data object', () => {

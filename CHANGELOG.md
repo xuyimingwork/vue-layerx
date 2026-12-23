@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`defineLayer` 内容根改为只认 slot 标记** — 渲染 content 时只注入 noop slot `VUE_LAYERX_CONTENT`，不再往 attrs 打同名 prop。fragment 内容根不再因此告警，标记也不会落到 DOM。透明包装转发 slots 即可；请勿占用该插槽名，也勿把内容根 slots 整包转给会调用 `defineLayer` 的后代。详见 ADR 0016。
+
 ## [1.3.2] - 2026-12-21
 
 ### Fixed

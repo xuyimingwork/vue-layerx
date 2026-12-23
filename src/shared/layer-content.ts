@@ -1,6 +1,6 @@
 import type { VNode } from 'vue'
 
-/** Content-root mark (ADR 0016): prop ∩ noop slot. */
+/** Content-root mark (ADR 0016): noop slot `VUE_LAYERX_CONTENT`. */
 export const VUE_LAYERX_CONTENT = 'VUE_LAYERX_CONTENT'
 
 type ContentSlots = Record<
@@ -8,26 +8,21 @@ type ContentSlots = Record<
   ((...args: never[]) => VNode | VNode[] | null) | undefined
 >
 
-/** Inject `VUE_LAYERX_CONTENT` on props and as a noop slot. */
+/** Inject noop slot `VUE_LAYERX_CONTENT`. Props pass through unchanged. */
 export function markLayerContent(
   props: Record<string | symbol, unknown>,
   slots: ContentSlots = {},
 ) {
   return {
-    props: { ...props, [VUE_LAYERX_CONTENT]: true },
+    props,
     slots: { ...slots, [VUE_LAYERX_CONTENT]: () => null },
   }
 }
 
 /**
- * `props` ∩ `slots` both carry the mark.
- * Pass the content root fallthrough bag (`useAttrs()`): undeclared
- * `VUE_LAYERX_CONTENT` lives there. Declaring it as a prop leaves that bag
- * without the key, so detection fails (ADR 0016).
+ * Content-root detection: the reserved slot is present.
+ * Pass `useSlots()` from the content root `setup`.
  */
-export function isLayerContent(
-  props: Record<string, unknown>,
-  slots: Record<string, unknown>,
-) {
-  return !!props[VUE_LAYERX_CONTENT] && !!slots[VUE_LAYERX_CONTENT]
+export function isLayerContent(slots: Record<string, unknown>) {
+  return !!slots[VUE_LAYERX_CONTENT]
 }

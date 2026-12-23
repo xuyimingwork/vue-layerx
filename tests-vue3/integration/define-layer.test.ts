@@ -85,7 +85,7 @@ describe('defineLayer', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
-    it('should expose content-root mark as VUE_LAYERX_CONTENT on attrs and slots', async () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots only', async () => {
       let layer!: LayerDefine
       let attrsMark: unknown
       let slotsMark: unknown
@@ -102,7 +102,7 @@ describe('defineLayer', () => {
 
       await openLayer(Content)
 
-      expect(attrsMark).toBe(true)
+      expect(attrsMark).toBeUndefined()
       expect(typeof slotsMark).toBe('function')
       expect(layer.exists).toBe(true)
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
@@ -129,7 +129,7 @@ describe('defineLayer', () => {
       expect(document.body.querySelector('.async-inner')).toBeTruthy()
     })
 
-    it('should apply defineLayer when transparent HOC forwards attrs and slots', async () => {
+    it('should apply defineLayer when transparent HOC forwards slots', async () => {
       let layer!: LayerDefine
       const Inner = defineComponent({
         name: 'HocInnerDefine',
@@ -140,8 +140,8 @@ describe('defineLayer', () => {
       })
       const Hoc = defineComponent({
         name: 'TransparentHoc',
-        setup(_, { attrs, slots }) {
-          return () => h(Inner, { ...attrs }, slots)
+        setup(_, { slots }) {
+          return () => h(Inner, null, slots)
         },
       })
 
@@ -169,7 +169,6 @@ describe('defineLayer', () => {
           defineLayer({ props: { title: 'OuterKeep' } })
           return () =>
             h('div', { class: 'attrs-outer' }, [
-              // Forward attrs only — no slots → inner AND fails
               h(Inner, { ...attrs }),
             ])
         },
@@ -182,13 +181,13 @@ describe('defineLayer', () => {
       expect(innerLayer.exists).toBe(false)
     })
 
-    it('should not apply nested defineLayer when only slots are forwarded', async () => {
+    it('should apply nested defineLayer when slots are forwarded to a descendant', async () => {
       let innerLayer!: LayerDefine
       const Inner = defineComponent({
         name: 'SlotsOnlyInner',
         setup() {
           innerLayer = defineLayer({
-            props: { title: 'SlotsOnlyShouldNotApply' },
+            props: { title: 'FromForwardedSlots' },
           })
           return () => h('div', { class: 'slots-inner' }, 'x')
         },
@@ -199,7 +198,6 @@ describe('defineLayer', () => {
           defineLayer({ props: { title: 'OuterKeepSlots' } })
           return () =>
             h('div', { class: 'slots-outer' }, [
-              // Forward slots only — no attrs → inner AND fails
               h(Inner, null, slots),
             ])
         },
@@ -208,8 +206,10 @@ describe('defineLayer', () => {
       await openLayer(Outer)
       await flushPromises()
 
-      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('OuterKeepSlots')
-      expect(innerLayer.exists).toBe(false)
+      expect(innerLayer.exists).toBe(true)
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
+        'FromForwardedSlots',
+      )
     })
   })
 

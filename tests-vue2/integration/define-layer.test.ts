@@ -43,7 +43,7 @@ describe('defineLayer (Vue 2.7)', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
-    it('should expose content-root mark as VUE_LAYERX_CONTENT on attrs and slots', async () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots only', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let layer!: LayerDefine
       let attrsMark: unknown
@@ -66,7 +66,7 @@ describe('defineLayer (Vue 2.7)', () => {
       dialog.open()
       await flushPromises()
 
-      expect(attrsMark).toBe(true)
+      expect(attrsMark).toBeUndefined()
       expect(typeof slotsMark).toBe('function')
       expect(layer.exists).toBe(true)
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
@@ -100,7 +100,7 @@ describe('defineLayer (Vue 2.7)', () => {
       host.destroy()
     })
 
-    it('should apply defineLayer when transparent HOC forwards attrs and slots', async () => {
+    it('should apply defineLayer when transparent HOC forwards slots', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let layer!: LayerDefine
       const Inner = defineComponent({
@@ -112,10 +112,9 @@ describe('defineLayer (Vue 2.7)', () => {
       })
       const Hoc = defineComponent({
         name: 'TransparentHoc',
-        setup(_, { attrs, slots }) {
+        setup(_, { slots }) {
           return () =>
             h(Inner, {
-              attrs: { ...attrs },
               scopedSlots: slots as VNodeData['scopedSlots'],
             })
         },
@@ -168,14 +167,14 @@ describe('defineLayer (Vue 2.7)', () => {
       host.destroy()
     })
 
-    it('should not apply nested defineLayer when only slots are forwarded', async () => {
+    it('should apply nested defineLayer when slots are forwarded to a descendant', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let innerLayer!: LayerDefine
       const Inner = defineComponent({
         name: 'SlotsOnlyInner',
         setup() {
           innerLayer = defineLayer({
-            props: { title: 'SlotsOnlyShouldNotApply' },
+            props: { title: 'FromForwardedSlots' },
           })
           return () => h('div', { class: 'slots-inner' }, 'x')
         },
@@ -200,8 +199,10 @@ describe('defineLayer (Vue 2.7)', () => {
       dialog.open()
       await flushPromises()
 
-      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('OuterKeepSlots')
-      expect(innerLayer.exists).toBe(false)
+      expect(innerLayer.exists).toBe(true)
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
+        'FromForwardedSlots',
+      )
       host.destroy()
     })
   })

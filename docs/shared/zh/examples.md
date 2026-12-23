@@ -275,8 +275,8 @@ dialog.$open({ mode: 'create' })
 ```
 
 > - `defineLayer` 必须在 `setup` 内同步调用；
-> - `defineLayer` 的配置只在 `UserForm` **作为** 弹窗内容根时有效（含 `defineAsyncComponent` 内层、以及双通道转发 attrs+slots 的透明包装内层）；作普通组件嵌在页内或内容子树时不受影响；
-> - `defineLayer` 用 `VUE_LAYERX_CONTENT` 作为 content 的 prop name 与 slot name 判断内容根，请不要占用同名
+> - `defineLayer` 的配置只在 `UserForm` **作为** 弹窗内容根时有效（含 `defineAsyncComponent` 内层、以及转发 slots 的透明包装内层）；作普通组件嵌在页内或内容子树时不受影响；
+> - `defineLayer` 用 slot name `VUE_LAYERX_CONTENT` 判断内容根，请不要占用同名
 
 相关 API：[defineLayer](#definelayer)
 
