@@ -45,6 +45,7 @@ export default defineConfig({
         'src/**/__test__/**',
         'src/**/types/**',
         'src/compat/types.ts',
+        'src/runtime/host/types.ts',
         'src/**/*.d.ts',
       ],
     },

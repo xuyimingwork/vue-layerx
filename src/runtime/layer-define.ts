@@ -12,10 +12,10 @@ import type {
   LayerViewStoreWithTemplate,
 } from '@/types/store'
 import {
-  isLayerContent,
   toValue,
   type MaybeRefOrGetter,
 } from '@/compat'
+import { isLayerContent } from '@/shared/layer-content'
 import { warn } from '@/shared/utils'
 
 /** Inject key for define-tier hosts; consumers request capabilities via the provider. */

@@ -15,7 +15,7 @@
 - 从 `main` 切分支，PR 提回 `main`。
 - 新功能请先开 Issue 讨论；Bug 修复请在 PR 中注明 `fix #xxx`。
 - 新功能或修复都需要附带测试。
-- 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。分端实现只放在 `src/compat/vue2` 与 `src/compat/vue3`。
+- 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。分端实现放在 `src/compat/vue2|vue3`、`src/runtime/host/vue2|vue3`、`src/runtime/render/vue2|vue3`；业务文件不写 `isVue2`。
 - 不引入运行时依赖。
 - 改动公开 API 或行为时，同步更新：
   - `docs/shared/**`（用法三章、徽章、guide 目录与 llms 头的唯一源；改完跑 `pnpm docs:sync`）
@@ -77,10 +77,11 @@ docs/           文档站与 ADR（用法三章源在 docs/shared；GitHub issue
 
 - `types` 只依赖 Vue 的类型
 - `shared` 只依赖 `types`
-- `compat` 只依赖 `types` 与 `shared`（Vue 2.7 / 3 的分端实现留在 `src/compat/vue2` 与 `src/compat/vue3`）
+- `compat` 只依赖 `types` 与 `shared`，只做 Vue API / 实例形状 / 框架语义抹平（`h`、`useAttrs`、`toValue`、`DEFAULT_CONTAINER_MODEL` 等）
 - `config` 可依赖 `types`、`shared`、`compat`，不引用 `runtime`、`api`
-- `runtime` 不引用 `api`
+- `runtime` 不引用 `api`。宿主桥接在 `runtime/host`，渲染策略在 `runtime/render`（Vue 2 嵌套树；Vue 3 Teleport + parking）
 - `api` 在最外层，可以引用以上各层
+- Vue 2.7 / 3 分端实现只放在上述 `vue2` / `vue3` 目录；`compat`、`runtime/host`、`runtime/render` 的 `index` 在加载时选一次实现
 
 ## 测试
 

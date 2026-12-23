@@ -5,7 +5,7 @@ import {
   toComponentRoot,
   toPlatformSlots,
   toPlatformVNodeData,
-} from '../platform'
+} from '../vnode'
 
 describe('toPlatformVNodeData', () => {
   it('should map onUpdate and onXxx flat keys into on', () => {

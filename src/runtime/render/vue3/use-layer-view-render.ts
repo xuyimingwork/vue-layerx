@@ -13,7 +13,7 @@ import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { h, resolveDynamicComponent } from '@/compat/vue3/platform'
+import { h, resolveDynamicComponent } from '@/compat/vue3/vnode'
 
 const { Teleport } = Vue
 

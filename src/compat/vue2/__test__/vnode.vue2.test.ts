@@ -1,7 +1,7 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { toValue } from '@/compat/polyfill'
-import { toComponentRoot, useAttrs } from '../platform'
+import { toComponentRoot, useAttrs } from '../vnode'
 
 /**
  * Vue 2.7 only. The integration setup pre-seeds `ignoredElements`, which hides

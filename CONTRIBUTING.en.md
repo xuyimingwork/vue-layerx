@@ -15,7 +15,7 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 - Branch off `main` and open the PR against `main`.
 - Open an issue to discuss new features first. For bug fixes, reference the issue in the PR (`fix #xxx`).
 - Every feature or fix should come with tests.
-- The same `dist` runs on both Vue 2.7 and Vue 3, so make sure behavior is consistent across both. Version-specific code belongs only in `src/compat/vue2` and `src/compat/vue3`.
+- The same `dist` runs on both Vue 2.7 and Vue 3, so make sure behavior is consistent across both. Version-specific code belongs in `src/compat/vue2|vue3`, `src/runtime/host/vue2|vue3`, and `src/runtime/render/vue2|vue3`. Business files do not branch on `isVue2`.
 - Do not add runtime dependencies.
 - When changing public API or behavior, update:
   - `docs/shared/**` (single source for the three usage chapters, badges, guide TOC, and llms header; then run `pnpm docs:sync`)
@@ -77,10 +77,11 @@ docs/           docs site and ADRs (usage chapters live in docs/shared; GitHub i
 
 - `types` depends only on Vue's types
 - `shared` depends only on `types`
-- `compat` depends only on `types` and `shared` (Vue 2.7 / 3 forks stay in `src/compat/vue2` and `src/compat/vue3`)
+- `compat` depends only on `types` and `shared`, and only smooths Vue API / instance shape / framework semantics (`h`, `useAttrs`, `toValue`, `DEFAULT_CONTAINER_MODEL`, …)
 - `config` may depend on `types`, `shared`, and `compat`, and does not import `runtime` or `api`
-- `runtime` does not import `api`
+- `runtime` does not import `api`. Host bridging lives in `runtime/host`; render strategy lives in `runtime/render` (Vue 2 nested tree; Vue 3 Teleport + parking)
 - `api` is the outermost layer and may import every layer above
+- Vue 2.7 / 3 forks stay in those `vue2` / `vue3` directories; `compat`, `runtime/host`, and `runtime/render` each select an implementation once at load
 
 ## Tests
 

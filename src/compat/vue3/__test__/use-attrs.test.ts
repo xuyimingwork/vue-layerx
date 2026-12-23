@@ -2,7 +2,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { toValue } from '@/compat/polyfill'
-import { useAttrs } from '../platform'
+import { useAttrs } from '../vnode'
 
 describe('useAttrs (Vue 3)', () => {
   it('should return live attrs including onXxx listeners', async () => {
