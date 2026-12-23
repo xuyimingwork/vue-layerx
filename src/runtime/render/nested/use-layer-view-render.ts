@@ -2,7 +2,7 @@ import type { Component, Ref, VNode } from 'vue'
 import type { LayerBound, LayerBoundNode } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { h, resolveDynamicComponent } from '@/compat/vue2/vnode'
+import { h, resolveDynamicComponent } from '@/compat'
 
 function createLayerContentVNode({
   key,

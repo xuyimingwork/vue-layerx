@@ -12,14 +12,12 @@ const StubContent = defineComponent({
   },
 })
 
-/** Vue 2 `h` data shape as seen when the suite runs under Vue 3. */
-function vue2Data(vnode: VNode) {
-  return vnode.props as {
-    attrs?: Record<string, unknown>
-    on?: Record<string, unknown>
-    scopedSlots?: Record<string, () => VNode | null>
-    key?: unknown
-  } | null
+function defaultSlot(vnode: VNode): VNode | null {
+  return (vnode.children as { default?: () => VNode | null }).default?.() ?? null
+}
+
+function vnodeProps(vnode: VNode): Record<PropertyKey, unknown> {
+  return (vnode.props ?? {}) as Record<PropertyKey, unknown>
 }
 
 describe('useLayerViewRender (nested tree)', () => {
@@ -46,10 +44,10 @@ describe('useLayerViewRender (nested tree)', () => {
     ) as VNode
 
     expect(tree.type).toBe(MinimalContainer)
-    const content = vue2Data(tree)?.scopedSlots?.default?.()
+    const content = defaultSlot(tree)
     expect(content?.type).toBe(StubContent)
-    expect(vue2Data(content!)?.attrs?.message).toBe('hello')
-    expect(vue2Data(content!)?.key).toBe(1)
+    expect(vnodeProps(content!).message).toBe('hello')
+    expect(content?.key ?? vnodeProps(content!).key).toBe(1)
   })
 
   it('should flatten LayerNoContainer and project container props onto content', () => {
@@ -79,13 +77,13 @@ describe('useLayerViewRender (nested tree)', () => {
     ) as VNode
 
     expect(tree.type).toBe(StubContent)
-    const data = vue2Data(tree)
-    expect(data?.attrs?.message).toBe('hello')
-    expect(data?.attrs?.modelValue).toBe(true)
-    expect(data?.attrs?.title).toBe('from-container')
-    expect(data?.attrs?.width).toBe('720px')
-    expect(data?.on?.['update:modelValue']).toBe(onUpdate)
-    expect(data?.key).toBe(2)
+    const props = vnodeProps(tree)
+    expect(props.message).toBe('hello')
+    expect(props.modelValue).toBe(true)
+    expect(props.title).toBe('from-container')
+    expect(props.width).toBe('720px')
+    expect(props['onUpdate:modelValue']).toBe(onUpdate)
+    expect(tree.key ?? props.key).toBe(2)
   })
 
   it('should return null when the bound has no container component', () => {

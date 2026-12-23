@@ -13,6 +13,6 @@ export type CompatH = (
     | CompatSlotRender
     | Record<string, CompatSlotRender | undefined>
     | VNode
-    | VNode[]
+    | Array<VNode | null>
     | null,
 ) => VNode

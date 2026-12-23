@@ -10,10 +10,9 @@ import {
   type WritableComputedRef,
 } from 'vue'
 import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
-import { toValue } from '@/compat/vue3/polyfill'
+import { h, resolveDynamicComponent, toValue } from '@/compat'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { h, resolveDynamicComponent } from '@/compat/vue3/vnode'
 
 const { Teleport } = Vue
 
