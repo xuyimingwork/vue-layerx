@@ -60,8 +60,8 @@ function createLayerViewVNode({
 }
 
 /**
- * Vue 2 render strategy: nested container/content tree (no Teleport / parking).
- * Same signature as the Vue 3 Teleport + parking strategy so `LayerView` calls one export.
+ * Nested-tree render strategy: container default holds content.
+ * Same signature as the Teleport + parking strategy so `LayerView` calls one export.
  */
 export function useLayerViewRender(
   bound: Ref<LayerBound>,

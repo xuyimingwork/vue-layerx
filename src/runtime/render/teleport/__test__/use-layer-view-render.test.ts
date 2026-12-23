@@ -64,7 +64,7 @@ function setAnchor(containerVNode: VNode, el: HTMLUnknownElement | null) {
   anchorRef!(el)
 }
 
-describe('useLayerViewRender (Vue 3)', () => {
+describe('useLayerViewRender (Teleport + parking)', () => {
   it('should omit teleport before the anchor is set', () => {
     const bound = shallowRef({
       container: {

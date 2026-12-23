@@ -22,9 +22,9 @@ function vue2Data(vnode: VNode) {
   } | null
 }
 
-describe('useLayerViewRender (Vue 2.7 tree)', () => {
+describe('useLayerViewRender (nested tree)', () => {
   function renderBound(bound: Ref<LayerBound>, contentId?: number) {
-    // Vue 2 path has no setup-only parking; safe to call outside setup.
+    // Nested tree has no setup-only parking; safe to call outside setup.
     return useLayerViewRender(bound, shallowRef(true))(contentId)
   }
 

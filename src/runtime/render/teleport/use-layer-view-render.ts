@@ -118,8 +118,8 @@ function createLayerViewVNode({
 }
 
 /**
- * Vue 3 render strategy: parking/anchor + Teleport tree. Call once in `LayerView` setup.
- * Vue 2 uses a nested tree instead; this is an intentional strategy split, not an API shim.
+ * Teleport + parking render strategy. Call once in `LayerView` setup.
+ * Nested tree is a separate strategy; this is an intentional split, not an API shim.
  */
 export function useLayerViewRender(
   bound: Ref<LayerBound>,
