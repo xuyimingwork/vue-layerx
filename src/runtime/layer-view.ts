@@ -20,7 +20,7 @@ import { provideLayerDefine } from '@/runtime/layer-define'
 import { withLayerStore } from '@/runtime/layer-store'
 import { useLayerNodeLife } from '@/runtime/layer-node-life'
 import { warn } from '@/shared/utils'
-import { useLayerViewRender } from '@/compat'
+import { useLayerViewRender } from '@/runtime/render'
 
 /** merge → adapt → refs → bind */
 function useLayerBound({

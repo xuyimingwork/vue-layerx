@@ -13,7 +13,7 @@ import type { AnyComponent, LayerBound, LayerBoundNode } from '@/types'
 import { toValue } from '@/compat/polyfill'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { h, resolveDynamicComponent } from './platform'
+import { h, resolveDynamicComponent } from '@/compat/vue3/platform'
 
 const { Teleport } = Vue
 
@@ -118,7 +118,8 @@ function createLayerViewVNode({
 }
 
 /**
- * Setup-time: parking/anchor + Teleport tree. Call once in `LayerView` setup.
+ * Vue 3 render strategy: parking/anchor + Teleport tree. Call once in `LayerView` setup.
+ * Vue 2 uses a nested tree instead; this is an intentional strategy split, not an API shim.
  */
 export function useLayerViewRender(
   bound: Ref<LayerBound>,

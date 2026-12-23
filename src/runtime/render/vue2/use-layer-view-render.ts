@@ -2,7 +2,7 @@ import type { Component, Ref, VNode } from 'vue'
 import type { LayerBound, LayerBoundNode } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
 import { markLayerContent } from '@/shared/layer-content'
-import { h, resolveDynamicComponent } from './platform'
+import { h, resolveDynamicComponent } from '@/compat/vue2/platform'
 
 function createLayerContentVNode({
   key,
@@ -60,8 +60,8 @@ function createLayerViewVNode({
 }
 
 /**
- * Setup-time: nested container/content tree (no Teleport / parking).
- * Same signature as Vue 3 so `LayerView` calls one compat export.
+ * Vue 2 render strategy: nested container/content tree (no Teleport / parking).
+ * Same signature as the Vue 3 Teleport + parking strategy so `LayerView` calls one export.
  */
 export function useLayerViewRender(
   bound: Ref<LayerBound>,
