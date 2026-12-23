@@ -101,7 +101,7 @@ function createLayerViewVNode({
  * Teleport + parking render strategy. Call once in `LayerView` setup.
  * Nested tree is a separate strategy; this is an intentional split, not an API shim.
  */
-export function useLayerViewRender(
+export function useTeleportLayerViewRender(
   bound: Ref<LayerBound>,
   visible: Ref<boolean>,
 ): (contentId?: string) => VNode | (VNode | null)[] | null {

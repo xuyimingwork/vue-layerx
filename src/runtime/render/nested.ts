@@ -47,7 +47,7 @@ function createLayerViewVNode({
  * Nested-tree render strategy: container default holds content.
  * Same signature as the Teleport + parking strategy so `LayerView` calls one export.
  */
-export function useLayerViewRender(
+export function useNestedLayerViewRender(
   bound: Ref<LayerBound>,
   _visible: Ref<boolean>,
 ): (contentId?: string) => VNode | null {

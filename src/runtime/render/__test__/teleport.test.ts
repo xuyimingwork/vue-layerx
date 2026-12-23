@@ -13,7 +13,7 @@ import { mount } from '@vue/test-utils'
 import { MinimalContainer } from '@tests/fixtures/components'
 import type { LayerBound } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { useLayerViewRender } from '../teleport'
+import { useTeleportLayerViewRender } from '../teleport'
 
 const StubContent = defineComponent({
   name: 'StubContent',
@@ -29,7 +29,7 @@ const OtherContainer = defineComponent({
   },
 })
 
-type RenderFn = ReturnType<typeof useLayerViewRender>
+type RenderFn = ReturnType<typeof useTeleportLayerViewRender>
 
 function setupRender(
   bound: Ref<LayerBound>,
@@ -39,7 +39,7 @@ function setupRender(
   const wrapper = mount(
     defineComponent({
       setup() {
-        render = useLayerViewRender(bound, visible)
+        render = useTeleportLayerViewRender(bound, visible)
         return () => null
       },
     }),
@@ -64,7 +64,7 @@ function setAnchor(containerVNode: VNode, el: HTMLUnknownElement | null) {
   anchorRef!(el)
 }
 
-describe('useLayerViewRender (Teleport + parking)', () => {
+describe('useTeleportLayerViewRender (Teleport + parking)', () => {
   it('should omit teleport before the anchor is set', () => {
     const bound = shallowRef({
       container: {
@@ -280,7 +280,7 @@ describe('useLayerViewRender (Teleport + parking)', () => {
       const wrapper = mount(
         defineComponent({
           setup() {
-            const render = useLayerViewRender(bound, shallowRef(true))
+            const render = useTeleportLayerViewRender(bound, shallowRef(true))
             return () => {
               tree = render(1)
               return null
@@ -336,7 +336,7 @@ describe('useLayerViewRender (Teleport + parking)', () => {
       const wrapper = mount(
         defineComponent({
           setup() {
-            const render = useLayerViewRender(bound, shallowRef(true))
+            const render = useTeleportLayerViewRender(bound, shallowRef(true))
             return () => {
               containerType = asArrayTree(render())[0].type
               return null
@@ -368,7 +368,7 @@ describe('useLayerViewRender (Teleport + parking)', () => {
       const Renderer = defineComponent({
         name: 'LayerRenderer',
         setup() {
-          const render = useLayerViewRender(bound, shallowRef(true))
+          const render = useTeleportLayerViewRender(bound, shallowRef(true))
           return () => {
             containerType = asArrayTree(render())[0].type
             return null

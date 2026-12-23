@@ -1,7 +1,7 @@
 import Vue, { defineComponent, getCurrentInstance, h, shallowRef } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { LayerBound } from '@/types'
-import { useLayerViewRender } from '../nested'
+import { useNestedLayerViewRender } from '../nested'
 
 /**
  * Vue 2.7 only (`*.vue2.test.ts`). The sibling file runs under Vue 3 and cannot
@@ -42,7 +42,7 @@ function renderTree(bound: LayerBound) {
   let tree!: Vue2VNode
   const Renderer = defineComponent({
     setup() {
-      const render = useLayerViewRender(shallowRef(bound), shallowRef(true))
+      const render = useNestedLayerViewRender(shallowRef(bound), shallowRef(true))
       return () => {
         tree = render(1) as Vue2VNode
         return h('div')
@@ -65,7 +65,7 @@ function renderTree(bound: LayerBound) {
   }
 }
 
-describe('useLayerViewRender string component names (Vue 2.7)', () => {
+describe('useNestedLayerViewRender string component names (Vue 2.7)', () => {
   it('should resolve Pascal, camel, and kebab names from the global registry', () => {
     Vue.component('NamedShell', NamedShell)
     Vue.component('NamedContent', NamedContent)
@@ -128,7 +128,7 @@ describe('useLayerViewRender string component names (Vue 2.7)', () => {
     const Renderer = defineComponent({
       name: 'LayerRenderer',
       setup() {
-        const render = useLayerViewRender(bound, shallowRef(true))
+        const render = useNestedLayerViewRender(bound, shallowRef(true))
         return () => {
           tree = render() as Vue2VNode
           return h('div')

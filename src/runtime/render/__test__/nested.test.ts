@@ -3,7 +3,7 @@ import { defineComponent, shallowRef, type Ref, type VNode } from 'vue'
 import { MinimalContainer } from '@tests/fixtures/components'
 import type { LayerBound } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { useLayerViewRender } from '../nested'
+import { useNestedLayerViewRender } from '../nested'
 
 const StubContent = defineComponent({
   name: 'StubContent',
@@ -20,10 +20,10 @@ function vnodeProps(vnode: VNode): Record<PropertyKey, unknown> {
   return (vnode.props ?? {}) as Record<PropertyKey, unknown>
 }
 
-describe('useLayerViewRender (nested tree)', () => {
+describe('useNestedLayerViewRender (nested tree)', () => {
   function renderBound(bound: Ref<LayerBound>, contentId?: number) {
     // Nested tree has no setup-only parking; safe to call outside setup.
-    return useLayerViewRender(bound, shallowRef(true))(contentId)
+    return useNestedLayerViewRender(bound, shallowRef(true))(contentId)
   }
 
   it('should nest content in the container default slot', () => {
