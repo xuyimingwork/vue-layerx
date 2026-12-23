@@ -1,7 +1,7 @@
 import Vue, { defineComponent, getCurrentInstance, h, shallowRef } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { LayerBound } from '@/types'
-import { useLayerViewRender } from '../use-layer-view-render'
+import { useLayerViewRender } from '../nested'
 
 /**
  * Vue 2.7 only (`*.vue2.test.ts`). The sibling file runs under Vue 3 and cannot

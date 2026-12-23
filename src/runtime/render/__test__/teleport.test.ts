@@ -13,7 +13,7 @@ import { mount } from '@vue/test-utils'
 import { MinimalContainer } from '@tests/fixtures/components'
 import type { LayerBound } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { useLayerViewRender } from '../use-layer-view-render'
+import { useLayerViewRender } from '../teleport'
 
 const StubContent = defineComponent({
   name: 'StubContent',

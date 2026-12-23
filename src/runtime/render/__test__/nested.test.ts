@@ -3,7 +3,7 @@ import { defineComponent, shallowRef, type Ref, type VNode } from 'vue'
 import { MinimalContainer } from '@tests/fixtures/components'
 import type { LayerBound } from '@/types'
 import { LayerNoContainer } from '@/shared/layer-no-container'
-import { useLayerViewRender } from '../use-layer-view-render'
+import { useLayerViewRender } from '../nested'
 
 const StubContent = defineComponent({
   name: 'StubContent',
