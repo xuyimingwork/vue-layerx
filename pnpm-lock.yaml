@@ -84,6 +84,43 @@ importers:
         specifier: npm:vue@^2.7.16
         version: /vue@2.7.16
 
+  demos-admin:
+    dependencies:
+      element-plus:
+        specifier: ^2.11.4
+        version: 2.14.0(vue@3.5.34)
+      vue:
+        specifier: ^3.5.34
+        version: 3.5.34(typescript@6.0.3)
+      vue-asyncx:
+        specifier: ^1.11.3
+        version: 1.11.3(vue@3.5.34)
+      vue-layerx:
+        specifier: workspace:*
+        version: link:..
+      vue-router:
+        specifier: ^4.6.4
+        version: 4.6.5(vue@3.5.34)
+    devDependencies:
+      '@types/node':
+        specifier: ^24.12.3
+        version: 24.12.4
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.6
+        version: 6.0.7(vite@8.0.13)(vue@3.5.34)
+      '@vue/tsconfig':
+        specifier: ^0.9.1
+        version: 0.9.1(typescript@6.0.3)(vue@3.5.34)
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.12
+        version: 8.0.13(@types/node@24.12.4)
+      vue-tsc:
+        specifier: ^3.2.8
+        version: 3.2.9(typescript@6.0.3)
+
   demos-chat:
     dependencies:
       element-plus:
@@ -132,6 +169,9 @@ importers:
       vue-layerx:
         specifier: workspace:*
         version: link:..
+      vue-router:
+        specifier: 3.6.5
+        version: 3.6.5(vue@2.7.16)
     devDependencies:
       '@vitejs/plugin-vue2':
         specifier: ^2.3.3
@@ -2222,7 +2262,6 @@ packages:
 
   /@vue/devtools-api@6.6.4:
     resolution: {integrity: sha512-sGhTPMuXqZ1rVOk32RylztWkfXTRhuS7vgAKv0zjqk8gbsHkJ7xfFf+jbySxt7tWObEJwyKaHMikV/WGDiQm8g==}
-    dev: true
 
   /@vue/devtools-api@7.7.9:
     resolution: {integrity: sha512-kIE8wvwlcZ6TJTbNeU2HQNtaxLx3a84aotTITUuL/4bzfPxzajGBOoqjMhwZJ8L9qFYDU/lAYMEEm11dnZOD6g==}
@@ -4928,6 +4967,23 @@ packages:
     peerDependencies:
       vue: ^2.3.0 || >=3.0.0
     dependencies:
+      vue: 3.5.34(typescript@6.0.3)
+    dev: false
+
+  /vue-router@3.6.5(vue@2.7.16):
+    resolution: {integrity: sha512-VYXZQLtjuvKxxcshuRAwjHnciqZVoXAjTjcqBTz4rKc8qih9g9pI3hbDjmqXaHdgL3v8pV6P8Z335XvHzESxLQ==}
+    peerDependencies:
+      vue: ^2
+    dependencies:
+      vue: 2.7.16
+    dev: false
+
+  /vue-router@4.6.5(vue@3.5.34):
+    resolution: {integrity: sha512-HBoGqixpB2ej1kI17NotdOatUdKIsi3yfOQ5vhwAhcoHk90+JtwtIy7MEeOqdPi1+npmQVMEu5F+Hvw+3TU48w==}
+    peerDependencies:
+      vue: ^3.5.0
+    dependencies:
+      '@vue/devtools-api': 6.6.4
       vue: 3.5.34(typescript@6.0.3)
     dev: false
 

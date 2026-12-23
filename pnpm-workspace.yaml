@@ -3,6 +3,7 @@ packages:
   - 'demos-vue3'
   - 'demos-vue2'
   - 'demos-chat'
+  - 'demos-admin'
   - 'tests-vue3'
   - 'tests-vue2'
   - 'tests-vue3vapor'

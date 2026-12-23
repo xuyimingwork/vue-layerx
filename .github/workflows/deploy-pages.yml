@@ -72,6 +72,7 @@ jobs:
               `DEMOS_VUE3_BASE=${base}demos/vue3/`,
               `DEMOS_VUE2_BASE=${base}demos/vue2/`,
               `DEMOS_CHAT_BASE=${base}demos/chat/`,
+              `DEMOS_ADMIN_BASE=${base}demos/admin/`,
             ].join("\n") + "\n");
           '
 
