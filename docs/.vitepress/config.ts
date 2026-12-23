@@ -15,6 +15,9 @@ const demosVue2Link = process.env.DOCS_BASE
 const demosChatLink = process.env.DOCS_BASE
   ? '/demos/chat/'
   : 'http://localhost:5175'
+const demosAdminLink = process.env.DOCS_BASE
+  ? '/demos/admin/'
+  : 'http://localhost:5176'
 
 // VitePress normalizeLink skips withBase for known static extensions (.txt, .pdf, …).
 // Bake DOCS_BASE into those paths so home links stay `/llms.txt` like other routes.
@@ -43,6 +46,7 @@ const sharedNav = [
       { text: 'Vue 3 + Element Plus', link: demosVue3Link, target: '_blank' },
       { text: 'Vue 2.7 + Element UI', link: demosVue2Link, target: '_blank' },
       { text: 'AI Chat 场景', link: demosChatLink, target: '_blank' },
+      { text: '后台管理场景', link: demosAdminLink, target: '_blank' },
     ],
   },
   {

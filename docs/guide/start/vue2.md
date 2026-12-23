@@ -39,6 +39,7 @@ const useDialog = createLayer(ElDialog, { model: 'visible' })
 - [Vue 2.7 + Element UI](/demos/vue2/)
 - [Vue 3 + Element Plus](/demos/vue3/)
 - [AI Chat 场景](/demos/chat/)
+- [后台管理场景](/demos/admin/)
 
 ## 支持说明
 

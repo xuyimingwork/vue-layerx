@@ -50,6 +50,8 @@ pnpm test:integration:all    # 先 build，再并行 vue3 + vue3vapor + vue2
 pnpm test:ci                 # 与 CI 同门禁：typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus 示例（短名 demos）
 pnpm demos:vue2              # Vue 2.7 + Element UI 示例
+pnpm demos:chat              # AI 聊天多宿主场景
+pnpm demos:admin             # 后台管理多宿主场景
 pnpm docs:dev                # 文档站（会先 docs:sync）
 pnpm docs:sync               # 从 docs/shared 生成 README，以及 gitignored 的站点页 / llms.txt
 pnpm docs:sync:check         # CI：shared 与已追踪的 README 是否一致
@@ -70,6 +72,7 @@ tests-vue2/     Vue 2.7 集成测试
 demos-vue3/     Vue 3 示例
 demos-vue2/     Vue 2.7 示例
 demos-chat/     AI 聊天多宿主场景示例
+demos-admin/    后台管理多宿主场景示例
 docs/           文档站与 ADR（用法三章源在 docs/shared；GitHub issue 正文源在 docs/issues）
 ```
 

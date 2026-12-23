@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`createLayerLink`** — `LinkContent` 承接 `defineLayer`，`LinkContainer` / `LinkSlot` 读取剥出的容器 props 与 slots，便于把同一份内容声明投到独立容器上。`LinkContainer` 本地 attrs / slots 覆盖投影。
+- **`LinkContent` / `LinkContainer` 的 `:as`** — Vue 3 可直接传入 VNode（含 `RouterView` 插槽的 `Component`）。克隆该 vnode 并保留其上的 props、ref 与 vnode hook；Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `:as`。
+- **`LayerLink`** — `createLayerLink` 返回值类型；公开导出。
+- **`demos-admin`** — 后台用户管理场景：同一 Content 只投 `actions`，详情页 / Dialog / Drawer 分别落到底部浮动 toolbar、footer、header-end。
+- **`demos-vue2`** — hash 路由示例：列表页普通 `<RouterView />`，详情页 `LinkContent :as="RouterView"`。
+
 ## [1.3.3] - 2026-12-23
 
 ### Changed

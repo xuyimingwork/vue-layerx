@@ -76,7 +76,7 @@
         {
           "path": "reference/api",
           "title": { "zh": "API", "en": "API" },
-          "note": "createLayer / defineLayer / LayerInstance / types"
+          "note": "createLayer / createLayerLink / defineLayer / LayerInstance / types"
         },
         {
           "path": "reference/ssr",

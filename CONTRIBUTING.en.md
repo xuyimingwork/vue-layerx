@@ -50,6 +50,8 @@ pnpm test:integration:all    # build, then vue3 + vue3vapor + vue2 in parallel
 pnpm test:ci                 # same gate as CI: typecheck ∥ integration:all ∥ coverage:all
 pnpm demos:vue3              # Vue 3 + Element Plus demos (short: demos)
 pnpm demos:vue2              # Vue 2.7 + Element UI demos
+pnpm demos:chat              # AI chat multi-host scenario
+pnpm demos:admin             # Admin multi-host scenario
 pnpm docs:dev                # docs site (runs docs:sync first)
 pnpm docs:sync               # generate README from docs/shared, plus gitignored site pages / llms.txt
 pnpm docs:sync:check         # CI: shared sources match the tracked README outputs
@@ -70,6 +72,7 @@ tests-vue2/     Vue 2.7 integration tests
 demos-vue3/     Vue 3 demos
 demos-vue2/     Vue 2.7 demos
 demos-chat/     AI chat multi-host scenario demo
+demos-admin/    Admin multi-host scenario demo
 docs/           docs site and ADRs (usage chapters live in docs/shared; GitHub issue bodies live in docs/issues)
 ```
 
