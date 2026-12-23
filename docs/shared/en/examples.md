@@ -633,3 +633,64 @@ When you later split it into a pure form, just remove `LayerNoContainer` and the
 > - If you have many such all-in-one components, you can also create a dedicated composable with `createLayer(LayerNoContainer)`, or specify it per instance with `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 Related API: [LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
+
+### Content components outside a layer
+
+Inside a layer, a content component configures the layer container's props and slots via `defineLayer` / `LayerTemplate`. At its core, this is **one component controlling another from a distance** (IoC): the container only declares which props / slots it accepts; the content decides what to fill in.
+
+When the content is not inside a layer, create a link with `createLayerLink` to deliver the content component anywhere.
+
+The content component is written exactly the same way as inside a layer:
+
+```vue
+<!-- UserDetail.vue -->
+<script setup lang="ts">
+import { defineLayer, LayerTemplate } from 'vue-layerx'
+
+const props = defineProps<{ userId: string }>()
+const layer = defineLayer(() => ({ props: { title: `${props.userId} · User detail` } }))
+</script>
+
+<template>
+  <div><!-- Detail content --></div>
+  <LayerTemplate :to="layer" name="actions"><button>Reset password</button></LayerTemplate>
+</template>
+```
+
+The container is just a regular component too, such as `DetailLayout.vue` (declaring a `title` prop and `<slot />` / `<slot name="actions" />` slots). Connect the two in the host with `LinkContainer` / `LinkContent`:
+
+```vue
+<script setup lang="ts">
+import { createLayerLink } from 'vue-layerx'
+
+const { LinkContainer, LinkContent } = createLayerLink()
+</script>
+
+<template>
+  <!-- LinkContent renders the content component specified by as and collects the config it writes via defineLayer / LayerTemplate -->
+  <!-- LinkContainer delivers that config to the container component DetailLayout specified by as -->
+  <LinkContainer :as="DetailLayout">
+    <LinkContent :as="UserDetail" user-id="1" />
+  </LinkContainer>
+</template>
+```
+
+The `title` and `actions` declared by `UserDetail` land on `DetailLayout`; the same `UserDetail` can still be opened directly with `useDialog(UserDetail)` — one content component, reused in multiple places.
+
+If you only want to read a specific slot or prop, keep `LinkContent` to collect the config, then read them separately with `LinkSlot` and `getLinkProp`:
+
+```vue
+<script setup lang="ts">
+import { createLayerLink } from 'vue-layerx'
+
+const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+</script>
+
+<template>
+  <h1>{{ getLinkProp('title', 'User detail') }}</h1>
+  <LinkContent :as="UserDetail" user-id="1" />
+  <LinkSlot name="actions" />
+</template>
+```
+
+Related API: [createLayerLink](#createlayerlink) · [defineLayer](#definelayer) · [LayerTemplate](#layertemplate)

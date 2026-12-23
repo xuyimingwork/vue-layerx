@@ -95,6 +95,7 @@ npm install vue-layerx
   - [插槽投递](#插槽投递)
   - [配置逻辑与优先级](#配置逻辑与优先级)
   - [渐进式迁移](#渐进式迁移)
+  - [弹窗外的内容组件](#弹窗外的内容组件)
 - [对比](#对比)
   - [与传统写法](#与传统写法)
   - [与其它命令式方案](#与其它命令式方案)
@@ -730,6 +731,67 @@ dialog.open({ props: { id: 1 } })
 > - 同类单体较多时，也可以创建专属组合式函数 `createLayer(LayerNoContainer)`，或在实例上指定 `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
+
+### 弹窗外的内容组件
+
+在弹窗里，内容组件通过 `defineLayer` / `LayerTemplate` 配置弹窗容器的 props 和 slots。本质是**一个组件隔空控制另一个组件**（IoC）：容器只声明自己接收哪些 props / slots，填什么由内容决定。
+
+不在弹窗里时，用 `createLayerLink` 建立链接，就能将内容组件投递到任意地方。
+
+内容组件的写法和弹窗内完全一致：
+
+```vue
+<!-- UserDetail.vue -->
+<script setup lang="ts">
+import { defineLayer, LayerTemplate } from 'vue-layerx'
+
+const props = defineProps<{ userId: string }>()
+const layer = defineLayer(() => ({ props: { title: `${props.userId} · 用户详情` } }))
+</script>
+
+<template>
+  <div><!-- 详情内容 --></div>
+  <LayerTemplate :to="layer" name="actions"><button>重置密码</button></LayerTemplate>
+</template>
+```
+
+容器也只是一个普通组件，如 `DetailLayout.vue`（声明 `title` prop 与 `<slot />` / `<slot name="actions" />` 插槽）。在宿主里用 `LinkContainer` / `LinkContent` 把两者连起来：
+
+```vue
+<script setup lang="ts">
+import { createLayerLink } from 'vue-layerx'
+
+const { LinkContainer, LinkContent } = createLayerLink()
+</script>
+
+<template>
+  <!-- LinkContent 渲染 as 指定的内容组件，并收集它用 defineLayer / LayerTemplate 写的配置 -->
+  <!-- LinkContainer 把这些配置投递给 as 指定的容器组件 DetailLayout -->
+  <LinkContainer :as="DetailLayout">
+    <LinkContent :as="UserDetail" user-id="1" />
+  </LinkContainer>
+</template>
+```
+
+`UserDetail` 声明的 `title` 和 `actions` 就落到了 `DetailLayout` 上；同一份 `UserDetail` 仍然可以直接用 `useDialog(UserDetail)` 打开——一份内容，多端复用。
+
+如果只想读取某个插槽或 prop，保留 `LinkContent` 收集配置，再用 `LinkSlot` 和 `getLinkProp` 单独取用：
+
+```vue
+<script setup lang="ts">
+import { createLayerLink } from 'vue-layerx'
+
+const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+</script>
+
+<template>
+  <h1>{{ getLinkProp('title', '用户详情') }}</h1>
+  <LinkContent :as="UserDetail" user-id="1" />
+  <LinkSlot name="actions" />
+</template>
+```
+
+相关 API：[createLayerLink](#createlayerlink) · [defineLayer](#definelayer) · [LayerTemplate](#layertemplate)
 <!-- /shared:examples -->
 <!-- shared:comparison -->
 <!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/comparison.md 生成，请勿手动修改 -->
@@ -997,7 +1059,7 @@ function defineLayer(config?): LayerDefine
 
 ### createLayerLink
 
-创建一条声明式投影通道：`LinkContent` 作为内容根承接 `defineLayer` / `LayerTemplate`，`LinkContainer` 把剥出的容器 props / slots 投影到 `:as`，`LinkSlot` / `getLinkProp` 在任意位置按需读取容器槽与 prop。一条 link 对应一个内容根；按业务实例创建，避免无必要的模块级单例。
+建立声明式投影通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。
 
 ```ts
 function createLayerLink(): LayerLink
@@ -1007,22 +1069,10 @@ function createLayerLink(): LayerLink
 
 | 属性名 | 说明 | 类型 |
 | --- | --- | --- |
-| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册名；Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）。透传 attrs / slots，并标记为内容根 | `Component` |
-| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册名；Vue 3 还可传 VNode。投影 `defineLayer` 的容器 props / slots；本地 attrs / slots 覆盖同名投影 | `Component` |
-| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；没有投影时回落到自身 default 插槽 | `Component` |
-| `getLinkProp` | 按 `name` 读取剥出的 `defineLayer` 容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
-
-`LinkContainer` 的本地 `default` 插槽只拿到 `:as` 容器自身的插槽 scope。要在任意位置读取投影出的容器数据，用 `LinkSlot` 渲染具名插槽，或用 `getLinkProp` 读取容器 prop：
-
-```vue
-<LinkContainer :as="DetailLayout">
-  <h1>{{ getLinkProp('title', '用户详情') }}</h1>
-</LinkContainer>
-```
-
-`getLinkProp` 返回普通值（非 ref）：在模板 / `computed` / `watch` 中读取是响应式的；在 setup 顶层裸读是一次性快照，与 `defineProps` 语义一致。`getLinkProp(name)` 不带默认值时，缺失返回 `undefined`。
-
-> 模板 ref 落在 `LinkContainer` / `LinkContent` 壳上；内部 `:as` 实例分别从壳上的 `container` / `content` 读取。Vue 3 传入 VNode 时会克隆该 vnode 并保留其上的 props、ref 与 vnode hook，Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `LinkContent` 的 `:as`。
+| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册组件名，Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`） | `Component` |
+| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；投影 `defineLayer` 的容器 props / slots，本地同名 attrs / slots 覆盖投影 | `Component` |
+| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；无投影时回落到自身 `default` 插槽 | `Component` |
+| `getLinkProp` | 按 `name` 读取投影出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
 
 ### 类型
 
