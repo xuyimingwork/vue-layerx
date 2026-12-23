@@ -7,12 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-23
+
 ### Changed
 
 - **`defineLayer` 内容根改为只认 slot 标记** — 渲染 content 时只注入 noop slot `VUE_LAYERX_CONTENT`，不再往 attrs 打同名 prop。fragment 内容根不再因此告警，标记也不会落到 DOM。透明包装转发 slots 即可；请勿占用该插槽名，也勿把内容根 slots 整包转给会调用 `defineLayer` 的后代。详见 ADR 0016。
 - **内部 compat 分端**（无公开 API 变更）— `toValue` / `set` / `del` 从共用 `polyfill.ts` 拆到 `compat/vue2` 与 `compat/vue3`。Vue 3 使用官方 `toValue`；Vue 2.7 仍用库内 polyfill 与 `Vue.set` / `Vue.delete`。
 - **内部渲染策略目录**（无公开 API 变更）— `runtime/render` 按 `nested` / `teleport` 分目录；策略从 `@/compat` 取 `h`。详见 ADR 0018。
 - **内部渲染文件与 vnode 工厂**（无公开 API 变更）— `runtime/render` 改为 `nested.ts` / `teleport.ts`；`createLayerVNode` / `createLayerContentVNode` 落在 `runtime/layer-vnode.ts`。详见 ADR 0019。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.3.3` or `vue-layerx@latest`
+- 无公开 API breaking；普通 content 无需改动。透明包装转发 slots 即可（1.3.1 起已须转发 slots）。详见 ADR 0016。
 
 ## [1.3.2] - 2026-12-21
 
@@ -472,7 +479,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/xuyimingwork/vue-layerx/compare/v1.2.10...v1.3.0
