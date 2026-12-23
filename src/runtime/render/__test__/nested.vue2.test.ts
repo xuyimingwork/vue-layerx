@@ -40,11 +40,14 @@ function componentName(vnode: Vue2VNode | undefined): string | undefined {
 
 function renderTree(bound: LayerBound) {
   let tree!: Vue2VNode
+  let content: Vue2VNode | undefined
   const Renderer = defineComponent({
     setup() {
       const render = useNestedLayerViewRender(shallowRef(bound), shallowRef(true))
       return () => {
         tree = render(1) as Vue2VNode
+        // Vue 2.7 h() requires an active component instance.
+        content = tree.data?.scopedSlots?.default?.()
         return h('div')
       }
     },
@@ -58,6 +61,7 @@ function renderTree(bound: LayerBound) {
   vm.$mount()
   return {
     tree,
+    content,
     vm,
     destroy() {
       vm.$destroy()
@@ -77,7 +81,7 @@ describe('useNestedLayerViewRender string component names (Vue 2.7)', () => {
 
     try {
       for (const [containerName, contentName] of pairs) {
-        const { tree, destroy } = renderTree({
+        const { tree, content, destroy } = renderTree({
           container: {
             component: containerName as never,
             props: {},
@@ -90,7 +94,6 @@ describe('useNestedLayerViewRender string component names (Vue 2.7)', () => {
           },
         })
         expect(componentName(tree)).toBe('NamedShell')
-        const content = tree.data?.scopedSlots?.default?.()
         expect(componentName(content)).toBe('NamedContent')
         destroy()
       }
