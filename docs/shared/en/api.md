@@ -66,24 +66,6 @@ Returns a `LayerDefine`:
 
 > The return value is used as `:to` for `LayerTemplate`; it does not provide `open` / `close`
 
-### createLayerLink
-
-Creates a declarative projection channel: `LinkContent` is the content root that receives `defineLayer` / `LayerTemplate`; `LinkContainer` / `LinkSlot` read the peeled container props and slots. One link maps to one content root. Create one per business instance; avoid a module-level singleton unless you intentionally share a channel.
-
-```ts
-function createLayerLink(): LayerLink
-```
-
-#### createLayerLink return value
-
-| Name | Description | Type |
-| --- | --- | --- |
-| `LinkContent` | Content shell: `:as` is a content component or registered name; Vue 3 also accepts a VNode (e.g. `RouterView` slot `Component`). Forwards attrs / slots and marks the content root | `Component` |
-| `LinkContainer` | Container shell: `:as` is a container component or registered name; Vue 3 also accepts a VNode. Projects `defineLayer` container props / slots; local attrs / slots override the same names | `Component` |
-| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own default slot when nothing is projected | `Component` |
-
-> A template ref stays on the `LinkContainer` / `LinkContent` shell; read the inner `:as` instance from `container` / `content` on that shell. On Vue 3 a VNode `:as` is cloned so its props, ref, and vnode hooks stay in place; Link attrs overlay those props. On Vue 2, pass the `RouterView` component itself as `LinkContent` `:as`.
-
 ### LayerInstance
 
 The layer instance returned by `useLayer` / `clone`.
@@ -265,3 +247,21 @@ The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `
 | `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |
 
 See the [docs]({{docsUrl}}/en/guide/reference/api) for more details.
+
+### createLayerLink
+
+Creates a declarative projection channel: `LinkContent` is the content root that receives `defineLayer` / `LayerTemplate`; `LinkContainer` / `LinkSlot` read the peeled container props and slots. One link maps to one content root. Create one per business instance; avoid a module-level singleton unless you intentionally share a channel.
+
+```ts
+function createLayerLink(): LayerLink
+```
+
+#### createLayerLink return value
+
+| Name | Description | Type |
+| --- | --- | --- |
+| `LinkContent` | Content shell: `:as` is a content component or registered name; Vue 3 also accepts a VNode (e.g. `RouterView` slot `Component`). Forwards attrs / slots and marks the content root | `Component` |
+| `LinkContainer` | Container shell: `:as` is a container component or registered name; Vue 3 also accepts a VNode. Projects `defineLayer` container props / slots; local attrs / slots override the same names | `Component` |
+| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own default slot when nothing is projected | `Component` |
+
+> A template ref stays on the `LinkContainer` / `LinkContent` shell; read the inner `:as` instance from `container` / `content` on that shell. On Vue 3 a VNode `:as` is cloned so its props, ref, and vnode hooks stay in place; Link attrs overlay those props. On Vue 2, pass the `RouterView` component itself as `LinkContent` `:as`.

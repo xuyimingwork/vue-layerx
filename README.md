@@ -102,11 +102,11 @@ npm install vue-layerx
   - [createLayer](#createlayer)
   - [useLayer](#uselayer)
   - [defineLayer](#definelayer)
-  - [createLayerLink](#createlayerlink)
   - [LayerInstance](#layerinstance)
   - [LayerTemplate](#layertemplate)
   - [LayerNoContainer](#layernocontainer)
   - [类型](#类型)
+  - [createLayerLink](#createlayerlink)
 - [扩展阅读](#扩展阅读)
 - [贡献](#贡献)
 - [License](#license)
@@ -923,24 +923,6 @@ function defineLayer(config?): LayerDefine
 
 > 返回值用作 `LayerTemplate` 的 `:to`，不提供 `open` / `close`
 
-### createLayerLink
-
-创建一条声明式投影通道：`LinkContent` 作为内容根承接 `defineLayer` / `LayerTemplate`，`LinkContainer` / `LinkSlot` 读取剥出的容器 props 与 slots。一条 link 对应一个内容根；按业务实例创建，避免无必要的模块级单例。
-
-```ts
-function createLayerLink(): LayerLink
-```
-
-#### createLayerLink 返回值
-
-| 属性名 | 说明 | 类型 |
-| --- | --- | --- |
-| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册名；Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）。透传 attrs / slots，并标记为内容根 | `Component` |
-| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册名；Vue 3 还可传 VNode。投影 `defineLayer` 的容器 props / slots；本地 attrs / slots 覆盖同名投影 | `Component` |
-| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；没有投影时回落到自身 default 插槽 | `Component` |
-
-> 模板 ref 落在 `LinkContainer` / `LinkContent` 壳上；内部 `:as` 实例分别从壳上的 `container` / `content` 读取。Vue 3 传入 VNode 时会克隆该 vnode 并保留其上的 props、ref 与 vnode hook，Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `LinkContent` 的 `:as`。
-
 ### LayerInstance
 
 `useLayer` / `clone` 返回的弹窗实例。
@@ -1122,6 +1104,24 @@ function createLayerLink(): LayerLink
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
 更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。
+
+### createLayerLink
+
+创建一条声明式投影通道：`LinkContent` 作为内容根承接 `defineLayer` / `LayerTemplate`，`LinkContainer` / `LinkSlot` 读取剥出的容器 props 与 slots。一条 link 对应一个内容根；按业务实例创建，避免无必要的模块级单例。
+
+```ts
+function createLayerLink(): LayerLink
+```
+
+#### createLayerLink 返回值
+
+| 属性名 | 说明 | 类型 |
+| --- | --- | --- |
+| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册名；Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）。透传 attrs / slots，并标记为内容根 | `Component` |
+| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册名；Vue 3 还可传 VNode。投影 `defineLayer` 的容器 props / slots；本地 attrs / slots 覆盖同名投影 | `Component` |
+| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；没有投影时回落到自身 default 插槽 | `Component` |
+
+> 模板 ref 落在 `LinkContainer` / `LinkContent` 壳上；内部 `:as` 实例分别从壳上的 `container` / `content` 读取。Vue 3 传入 VNode 时会克隆该 vnode 并保留其上的 props、ref 与 vnode hook，Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `LinkContent` 的 `:as`。
 <!-- /shared:api -->
 
 ## 扩展阅读
