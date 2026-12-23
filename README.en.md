@@ -105,8 +105,8 @@ npm install vue-layerx
   - [LayerInstance](#layerinstance)
   - [LayerTemplate](#layertemplate)
   - [LayerNoContainer](#layernocontainer)
-  - [Types](#types)
   - [createLayerLink](#createlayerlink)
+  - [Types](#types)
 - [Further reading](#further-reading)
 - [Contributing](#contributing)
 - [License](#license)
@@ -995,6 +995,35 @@ After switching to `LayerNoContainer`:
 - With no outer container to host them, container slots (`slots` and `LayerTemplate`s delivered to the container) are not rendered; slots the caller delivers to the content component are unaffected;
 - When specified in `defineLayer`, since `defineLayer` takes effect during setup, opening first renders the container already determined by outer config and then switches to `LayerNoContainer` (unnoticeable in most cases)
 
+### createLayerLink
+
+Creates a declarative projection channel: `LinkContent` is the content root that receives `defineLayer` / `LayerTemplate`; `LinkContainer` projects the peeled container props / slots onto `:as`; `LinkSlot` / `getLinkProp` read a peeled container slot / prop from anywhere. One link maps to one content root. Create one per business instance; avoid a module-level singleton unless you intentionally share a channel.
+
+```ts
+function createLayerLink(): LayerLink
+```
+
+#### createLayerLink return value
+
+| Name | Description | Type |
+| --- | --- | --- |
+| `LinkContent` | Content shell: `:as` is a content component or registered name; Vue 3 also accepts a VNode (e.g. `RouterView` slot `Component`). Forwards attrs / slots and marks the content root | `Component` |
+| `LinkContainer` | Container shell: `:as` is a container component or registered name; Vue 3 also accepts a VNode. Projects `defineLayer` container props / slots; local attrs / slots override the same names | `Component` |
+| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own default slot when nothing is projected | `Component` |
+| `getLinkProp` | Reads a peeled `defineLayer` container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
+
+`LinkContainer`'s local `default` slot only receives the `:as` container's own slot scope. To read projected container data from anywhere, use `LinkSlot` to render a named slot, or `getLinkProp` to read a container prop:
+
+```vue
+<LinkContainer :as="DetailLayout">
+  <h1>{{ getLinkProp('title', 'User detail') }}</h1>
+</LinkContainer>
+```
+
+`getLinkProp` returns a plain value (not a ref): reading it inside a template / `computed` / `watch` is reactive; a top-level read in setup is a one-shot snapshot, matching `defineProps` semantics. Without a default, `getLinkProp(name)` returns `undefined` when the prop is missing.
+
+> A template ref stays on the `LinkContainer` / `LinkContent` shell; read the inner `:as` instance from `container` / `content` on that shell. On Vue 3 a VNode `:as` is cloned so its props, ref, and vnode hooks stay in place; Link attrs overlay those props. On Vue 2, pass the `RouterView` component itself as `LinkContent` `:as`.
+
 ### Types
 
 #### LayerConfigCreate
@@ -1104,35 +1133,6 @@ The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `
 | `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |
 
 See the [docs](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/api) for more details.
-
-### createLayerLink
-
-Creates a declarative projection channel: `LinkContent` is the content root that receives `defineLayer` / `LayerTemplate`; `LinkContainer` projects the peeled container props / slots onto `:as`; `LinkSlot` / `getLinkProp` read a peeled container slot / prop from anywhere. One link maps to one content root. Create one per business instance; avoid a module-level singleton unless you intentionally share a channel.
-
-```ts
-function createLayerLink(): LayerLink
-```
-
-#### createLayerLink return value
-
-| Name | Description | Type |
-| --- | --- | --- |
-| `LinkContent` | Content shell: `:as` is a content component or registered name; Vue 3 also accepts a VNode (e.g. `RouterView` slot `Component`). Forwards attrs / slots and marks the content root | `Component` |
-| `LinkContainer` | Container shell: `:as` is a container component or registered name; Vue 3 also accepts a VNode. Projects `defineLayer` container props / slots; local attrs / slots override the same names | `Component` |
-| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own default slot when nothing is projected | `Component` |
-| `getLinkProp` | Reads a peeled `defineLayer` container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
-
-`LinkContainer`'s local `default` slot only receives the `:as` container's own slot scope. To read projected container data from anywhere, use `LinkSlot` to render a named slot, or `getLinkProp` to read a container prop:
-
-```vue
-<LinkContainer :as="DetailLayout">
-  <h1>{{ getLinkProp('title', 'User detail') }}</h1>
-</LinkContainer>
-```
-
-`getLinkProp` returns a plain value (not a ref): reading it inside a template / `computed` / `watch` is reactive; a top-level read in setup is a one-shot snapshot, matching `defineProps` semantics. Without a default, `getLinkProp(name)` returns `undefined` when the prop is missing.
-
-> A template ref stays on the `LinkContainer` / `LinkContent` shell; read the inner `:as` instance from `container` / `content` on that shell. On Vue 3 a VNode `:as` is cloned so its props, ref, and vnode hooks stay in place; Link attrs overlay those props. On Vue 2, pass the `RouterView` component itself as `LinkContent` `:as`.
 <!-- /shared:api -->
 
 ## Further reading

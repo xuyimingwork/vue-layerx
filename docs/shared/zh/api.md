@@ -138,6 +138,35 @@ function defineLayer(config?): LayerDefine
 - 没有外层容器可承载，容器插槽（`slots` 及投给容器的 `LayerTemplate`）不会渲染；调用方投给内容组件的插槽不受影响；
 - 在 `defineLayer` 中指定时，由于 `defineLayer` 在 setup 时生效，打开时会先渲染外层已定的容器再切换为 `LayerNoContainer`（多数情况下无感知）
 
+### createLayerLink
+
+创建一条声明式投影通道：`LinkContent` 作为内容根承接 `defineLayer` / `LayerTemplate`，`LinkContainer` 把剥出的容器 props / slots 投影到 `:as`，`LinkSlot` / `getLinkProp` 在任意位置按需读取容器槽与 prop。一条 link 对应一个内容根；按业务实例创建，避免无必要的模块级单例。
+
+```ts
+function createLayerLink(): LayerLink
+```
+
+#### createLayerLink 返回值
+
+| 属性名 | 说明 | 类型 |
+| --- | --- | --- |
+| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册名；Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）。透传 attrs / slots，并标记为内容根 | `Component` |
+| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册名；Vue 3 还可传 VNode。投影 `defineLayer` 的容器 props / slots；本地 attrs / slots 覆盖同名投影 | `Component` |
+| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；没有投影时回落到自身 default 插槽 | `Component` |
+| `getLinkProp` | 按 `name` 读取剥出的 `defineLayer` 容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
+
+`LinkContainer` 的本地 `default` 插槽只拿到 `:as` 容器自身的插槽 scope。要在任意位置读取投影出的容器数据，用 `LinkSlot` 渲染具名插槽，或用 `getLinkProp` 读取容器 prop：
+
+```vue
+<LinkContainer :as="DetailLayout">
+  <h1>{{ getLinkProp('title', '用户详情') }}</h1>
+</LinkContainer>
+```
+
+`getLinkProp` 返回普通值（非 ref）：在模板 / `computed` / `watch` 中读取是响应式的；在 setup 顶层裸读是一次性快照，与 `defineProps` 语义一致。`getLinkProp(name)` 不带默认值时，缺失返回 `undefined`。
+
+> 模板 ref 落在 `LinkContainer` / `LinkContent` 壳上；内部 `:as` 实例分别从壳上的 `container` / `content` 读取。Vue 3 传入 VNode 时会克隆该 vnode 并保留其上的 props、ref 与 vnode hook，Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `LinkContent` 的 `:as`。
+
 ### 类型
 
 #### LayerConfigCreate
@@ -247,32 +276,3 @@ function defineLayer(config?): LayerDefine
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
 更多说明见 [文档]({{docsUrl}}/guide/reference/api)。
-
-### createLayerLink
-
-创建一条声明式投影通道：`LinkContent` 作为内容根承接 `defineLayer` / `LayerTemplate`，`LinkContainer` 把剥出的容器 props / slots 投影到 `:as`，`LinkSlot` / `getLinkProp` 在任意位置按需读取容器槽与 prop。一条 link 对应一个内容根；按业务实例创建，避免无必要的模块级单例。
-
-```ts
-function createLayerLink(): LayerLink
-```
-
-#### createLayerLink 返回值
-
-| 属性名 | 说明 | 类型 |
-| --- | --- | --- |
-| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册名；Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）。透传 attrs / slots，并标记为内容根 | `Component` |
-| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册名；Vue 3 还可传 VNode。投影 `defineLayer` 的容器 props / slots；本地 attrs / slots 覆盖同名投影 | `Component` |
-| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；没有投影时回落到自身 default 插槽 | `Component` |
-| `getLinkProp` | 按 `name` 读取剥出的 `defineLayer` 容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
-
-`LinkContainer` 的本地 `default` 插槽只拿到 `:as` 容器自身的插槽 scope。要在任意位置读取投影出的容器数据，用 `LinkSlot` 渲染具名插槽，或用 `getLinkProp` 读取容器 prop：
-
-```vue
-<LinkContainer :as="DetailLayout">
-  <h1>{{ getLinkProp('title', '用户详情') }}</h1>
-</LinkContainer>
-```
-
-`getLinkProp` 返回普通值（非 ref）：在模板 / `computed` / `watch` 中读取是响应式的；在 setup 顶层裸读是一次性快照，与 `defineProps` 语义一致。`getLinkProp(name)` 不带默认值时，缺失返回 `undefined`。
-
-> 模板 ref 落在 `LinkContainer` / `LinkContent` 壳上；内部 `:as` 实例分别从壳上的 `container` / `content` 读取。Vue 3 传入 VNode 时会克隆该 vnode 并保留其上的 props、ref 与 vnode hook，Link 上的 attrs 覆盖同名 props。Vue 2 可把 `RouterView` 组件本身传给 `LinkContent` 的 `:as`。
