@@ -1,4 +1,9 @@
-import type { Component, ComponentPublicInstance, Ref } from 'vue'
+import type {
+  Component,
+  ComponentPublicInstance,
+  Ref,
+  VNode,
+} from 'vue'
 import type {
   AnyComponent,
   LayerConfigContentOf,
@@ -125,17 +130,31 @@ export interface LayerHook<ContainerProps = LooseProps> {
 }
 
 /**
+ * Vue 3 `h` / `<component :is>` clone a VNode, so RouterView slot `Component` fits here.
+ * Vue 2 `:as` can be the `RouterView` component itself.
+ */
+export type LinkAs = Component | string | VNode
+
+/** `createLayerLink`'s `getLinkProp`: read a peeled container prop by name. */
+export type LinkPropGetter = {
+  <T>(name: string, defaultValue: T): T
+  (name: string): unknown
+}
+
+/**
  * Returned by `createLayerLink()`.
  * One link ↔ one content root: `LinkContent` writes via `defineLayer` /
- * `LayerTemplate`; `LinkContainer` / `LinkSlot` read peeled container props + slots.
+ * `LayerTemplate`; `LinkContainer` / `LinkSlot` / `getLinkProp` read peeled
+ * container props + slots.
  *
  * @example
  * ```ts
- * const { LinkContainer, LinkContent, LinkSlot }: LayerLink = createLayerLink()
+ * const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
  * ```
  */
 export type LayerLink = {
   LinkContainer: Component
   LinkContent: Component
   LinkSlot: Component
+  getLinkProp: LinkPropGetter
 }

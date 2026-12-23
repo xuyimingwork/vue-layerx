@@ -231,6 +231,68 @@ describe('createLayerLink', () => {
       wrapper.unmount()
     })
 
+    it('should expose peeled container props via getLinkProp', async () => {
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h('span', { class: 'link-title' }, getLinkProp('title', '')),
+          h(
+            'span',
+            { class: 'link-missing' },
+            getLinkProp('missing', 'fallback'),
+          ),
+          h('span', { class: 'link-narrow' }, String(getLinkProp('width'))),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
+      expect(wrapper.get('.link-missing').text()).toBe('fallback')
+      expect(wrapper.get('.link-narrow').text()).toBe('undefined')
+      wrapper.unmount()
+    })
+
+    it('should still pass the :as slot scope to the local default slot', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const ScopedDialog = defineComponent({
+        name: 'ScopedDialog',
+        props: { title: String },
+        setup(_props, { slots }) {
+          return () =>
+            h(
+              'section',
+              { class: 'scoped-dialog' },
+              slots.default?.({ ok: true }),
+            )
+        },
+      })
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(
+            LinkContainer,
+            { as: ScopedDialog },
+            {
+              default: (scope: { ok: boolean }) =>
+                h(
+                  'span',
+                  { class: 'scope-merged' },
+                  scope.ok ? 'ok' : 'no',
+                ),
+            },
+          ),
+        ]),
+      )
+
+      expect(wrapper.get('.scope-merged').text()).toBe('ok')
+      wrapper.unmount()
+    })
+
     it('should treat a comment-only local default slot as present and drop the projection', () => {
       const { LinkContainer, LinkContent } = createLayerLink()
 

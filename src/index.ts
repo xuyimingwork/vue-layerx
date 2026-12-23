@@ -8,6 +8,8 @@ export type {
   LayerHook,
   LayerDefine,
   LayerLink,
+  LinkAs,
+  LinkPropGetter,
   LayerConfigContent,
   LayerConfigContainer,
   LayerConfigCreate,

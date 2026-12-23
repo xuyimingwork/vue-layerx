@@ -4,14 +4,12 @@ import {
   reactive,
   shallowRef,
   useSlots,
-  type Component,
   type ComponentPublicInstance,
   type PropType,
-  type VNode,
 } from 'vue'
 import { mergeFragment } from '@/config/fragment'
 import { mergeNodeContainer, mergeProps } from '@/config/node'
-import type { LayerLink } from '@/types'
+import type { LayerLink, LinkAs } from '@/types'
 import type {
   LayerConfigNodeContainer,
   LayerProps,
@@ -25,12 +23,8 @@ import {
   createLayerVNode,
 } from '@/runtime/layer-vnode'
 
-/** Vue 3 `h` / `<component :is>` clone a VNode, so RouterView slot `Component` fits here. */
-type LinkAs = Component | string | VNode
-
 const asProp = {
   type: [Object, String, Function] as PropType<LinkAs>,
-  required: true,
 }
 
 /**
@@ -52,7 +46,7 @@ const asProp = {
  *
  * @example
  * ```ts
- * const { LinkContainer, LinkContent, LinkSlot } = createLayerLink()
+ * const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
  * ```
  */
 export function createLayerLink(): LayerLink {
@@ -108,6 +102,7 @@ export function createLayerLink(): LayerLink {
           return null
         }
 
+        // Local slots override projected same-name slots (mergeNodeContainer).
         const merged = mergeNodeContainer(containerNode.value, {
           props: toValue(attrs) as LayerProps,
           slots: ownSlots as Record<string, LayerSlotRender>,
@@ -146,5 +141,20 @@ export function createLayerLink(): LayerLink {
     },
   })
 
-  return { LinkContainer, LinkContent, LinkSlot }
+  /**
+   * Read a peeled define-tier container prop by name, with an optional
+   * default. Returns a plain value (not a ref): read it inside a template /
+   * computed / watch to stay reactive; a top-level snapshot is one-shot,
+   * matching `defineProps` semantics.
+   */
+  function getLinkProp<T>(name: string, defaultValue: T): T
+  function getLinkProp(name: string): unknown
+  function getLinkProp<T = unknown>(
+    name: string,
+    defaultValue?: T,
+  ): T | undefined {
+    return (containerNode.value.props?.[name] as T | undefined) ?? defaultValue
+  }
+
+  return { LinkContainer, LinkContent, LinkSlot, getLinkProp }
 }

@@ -166,6 +166,29 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
+    it('should expose peeled container props via getLinkProp', async () => {
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h('span', { class: 'link-title' }, getLinkProp('title', '')),
+          h(
+            'span',
+            { class: 'link-missing' },
+            getLinkProp('missing', 'fallback'),
+          ),
+          h('span', { class: 'link-narrow' }, String(getLinkProp('width'))),
+        ]),
+      )
+      await nextTick()
+
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
+      expect(root.querySelector('.link-missing')?.textContent).toBe('fallback')
+      expect(root.querySelector('.link-narrow')?.textContent).toBe('undefined')
+      destroy()
+    })
+
     it('should keep the projected default when the local default slot is only a comment', () => {
       const { LinkContainer, LinkContent } = createLayerLink()
       const { root, destroy } = mountLink(() =>
