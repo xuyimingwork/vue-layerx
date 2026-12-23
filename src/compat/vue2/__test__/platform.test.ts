@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { VUE_LAYERX_CONTENT, markLayerContent } from '@/shared/layer-content'
 import { h } from 'vue'
 import {
   h as platformH,
@@ -46,15 +45,14 @@ describe('toPlatformVNodeData', () => {
     })
   })
 
-  it('should leave content props unchanged when marking the content root', () => {
-    const marked = markLayerContent({
+  it('should lift key, ref, class, and style off attrs', () => {
+    const data = toPlatformVNodeData({
       key: 1,
       ref: 'el',
       class: 'x',
       style: { color: 'red' },
       width: 100,
     })
-    const data = toPlatformVNodeData(marked.props)
     expect(data.key).toBe(1)
     expect(data.ref).toBe('el')
     expect(data.class).toBe('x')
@@ -62,9 +60,7 @@ describe('toPlatformVNodeData', () => {
     expect(data.attrs).toEqual({
       width: 100,
     })
-    expect(data.attrs).not.toHaveProperty(VUE_LAYERX_CONTENT)
     expect(data.on).toBeUndefined()
-    expect(typeof marked.slots[VUE_LAYERX_CONTENT]).toBe('function')
   })
 
   it('should pass symbol keys through on the data object', () => {

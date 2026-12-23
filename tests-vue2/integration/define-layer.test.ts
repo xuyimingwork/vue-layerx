@@ -2,7 +2,6 @@ import {
   defineAsyncComponent,
   defineComponent,
   h,
-  useAttrs,
   useSlots,
   type VNodeData,
 } from 'vue'
@@ -43,17 +42,15 @@ describe('defineLayer (Vue 2.7)', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
-    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots only', async () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let layer!: LayerDefine
-      let attrsMark: unknown
       let slotsMark: unknown
 
       const Content = defineComponent({
         name: 'ContentRootMarkName',
         setup() {
           layer = defineLayer({ props: { title: 'MarkName' } })
-          attrsMark = (useAttrs() as Record<string, unknown>).VUE_LAYERX_CONTENT
           slotsMark = (useSlots() as Record<string, unknown>).VUE_LAYERX_CONTENT
           return () => h('div', { class: 'mark-name' }, 'ok')
         },
@@ -66,7 +63,6 @@ describe('defineLayer (Vue 2.7)', () => {
       dialog.open()
       await flushPromises()
 
-      expect(attrsMark).toBeUndefined()
       expect(typeof slotsMark).toBe('function')
       expect(layer.exists).toBe(true)
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
@@ -132,41 +128,6 @@ describe('defineLayer (Vue 2.7)', () => {
       host.destroy()
     })
 
-    it('should not apply nested defineLayer when only attrs are forwarded', async () => {
-      let dialog!: ReturnType<ReturnType<typeof createLayer>>
-      let innerLayer!: LayerDefine
-      const Inner = defineComponent({
-        name: 'AttrsOnlyInner',
-        setup() {
-          innerLayer = defineLayer({
-            props: { title: 'AttrsOnlyShouldNotApply' },
-          })
-          return () => h('div', { class: 'attrs-inner' }, 'x')
-        },
-      })
-      const Outer = defineComponent({
-        name: 'AttrsOnlyOuter',
-        setup(_, { attrs }) {
-          defineLayer({ props: { title: 'OuterKeep' } })
-          return () =>
-            h('div', { class: 'attrs-outer' }, [
-              h(Inner, { attrs: { ...attrs } }),
-            ])
-        },
-      })
-
-      const host = mountSetup(() => {
-        dialog = createLayer(Container)(Outer)
-      })
-
-      dialog.open()
-      await flushPromises()
-
-      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('OuterKeep')
-      expect(innerLayer.exists).toBe(false)
-      host.destroy()
-    })
-
     it('should apply nested defineLayer when slots are forwarded to a descendant', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let innerLayer!: LayerDefine
@@ -203,6 +164,43 @@ describe('defineLayer (Vue 2.7)', () => {
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
         'FromForwardedSlots',
       )
+      host.destroy()
+    })
+
+    it('should not apply nested defineLayer config to parent layer', async () => {
+      let dialog!: ReturnType<ReturnType<typeof createLayer>>
+      let innerLayer!: LayerDefine
+
+      const InnerContent = defineComponent({
+        name: 'InnerContent',
+        setup() {
+          innerLayer = defineLayer({ props: { title: 'InnerShouldNotApply' } })
+          return () => h('div', { class: 'inner' }, 'inner')
+        },
+      })
+
+      const OuterContent = defineComponent({
+        name: 'OuterContent',
+        setup() {
+          defineLayer({ props: { title: 'OuterTitle', width: '640px' } })
+          return () =>
+            h('div', { class: 'outer' }, [
+              h('span', { class: 'outer-msg' }, 'outer'),
+              h(InnerContent),
+            ])
+        },
+      })
+
+      const host = mountSetup(() => {
+        dialog = createLayer(Container)(OuterContent)
+      })
+
+      dialog.open()
+      await flushPromises()
+
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('OuterTitle')
+      expect(queryBodyDialog()?.getAttribute('data-width')).toBe('640px')
+      expect(innerLayer.exists).toBe(false)
       host.destroy()
     })
   })

@@ -11,17 +11,13 @@ function createLayerContentVNode({
   key: string | undefined
   content: LayerBoundNode
 }) {
-  const { props, slots } = markLayerContent(
+  return h(
+    resolveDynamicComponent(content.component) as Component,
     {
       ...content.props,
       key,
     },
-    content.slots,
-  )
-  return h(
-    resolveDynamicComponent(content.component) as Component,
-    props,
-    slots,
+    markLayerContent(content.slots),
   )
 }
 

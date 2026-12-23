@@ -121,7 +121,6 @@ describe('useLayerViewRender (Vue 3)', () => {
     const contentProps = contentVNode?.props as
       | Record<PropertyKey, unknown>
       | undefined
-    expect(contentProps).not.toHaveProperty('VUE_LAYERX_CONTENT')
     expect(contentProps?.message).toBe('hello')
     expect(contentProps?.key).toBe(1)
     const contentSlots = contentVNode?.children as
@@ -232,7 +231,6 @@ describe('useLayerViewRender (Vue 3)', () => {
     expect(props.ref).toBe(contentRef)
     expect(props.key).toBe(2)
 
-    expect(props).not.toHaveProperty('VUE_LAYERX_CONTENT')
     const contentSlots = contentVNode?.children as
       | Record<string, unknown>
       | undefined

@@ -8,15 +8,9 @@ type ContentSlots = Record<
   ((...args: never[]) => VNode | VNode[] | null) | undefined
 >
 
-/** Inject noop slot `VUE_LAYERX_CONTENT`. Props pass through unchanged. */
-export function markLayerContent(
-  props: Record<string | symbol, unknown>,
-  slots: ContentSlots = {},
-) {
-  return {
-    props,
-    slots: { ...slots, [VUE_LAYERX_CONTENT]: () => null },
-  }
+/** Inject noop slot `VUE_LAYERX_CONTENT`. */
+export function markLayerContent(slots: ContentSlots = {}) {
+  return { ...slots, [VUE_LAYERX_CONTENT]: () => null }
 }
 
 /**

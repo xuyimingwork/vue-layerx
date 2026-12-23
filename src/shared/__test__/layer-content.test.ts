@@ -6,13 +6,11 @@ import {
 } from '../layer-content'
 
 describe('layer-content mark (ADR 0016)', () => {
-  it('should inject noop slot under VUE_LAYERX_CONTENT without touching props', () => {
-    const marked = markLayerContent({ a: 1 }, { footer: () => null })
-    expect(marked.props).toEqual({ a: 1 })
-    expect(marked.props).not.toHaveProperty(VUE_LAYERX_CONTENT)
-    expect(typeof marked.slots[VUE_LAYERX_CONTENT]).toBe('function')
-    expect(marked.slots.footer).toBeTypeOf('function')
-    expect(marked.slots[VUE_LAYERX_CONTENT]!()).toBeNull()
+  it('should inject noop slot under VUE_LAYERX_CONTENT', () => {
+    const marked = markLayerContent({ footer: () => null })
+    expect(typeof marked[VUE_LAYERX_CONTENT]).toBe('function')
+    expect(marked.footer).toBeTypeOf('function')
+    expect(marked[VUE_LAYERX_CONTENT]!()).toBeNull()
   })
 
   it('should detect content root from the slot mark alone', () => {

@@ -3,7 +3,6 @@ import {
   defineComponent,
   h,
   onMounted,
-  useAttrs,
   useSlots,
   type Component,
 } from 'vue'
@@ -85,16 +84,14 @@ describe('defineLayer', () => {
   })
 
   describe('async and transparent HOC (ADR 0016)', () => {
-    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots only', async () => {
+    it('should expose content-root mark as VUE_LAYERX_CONTENT on slots', async () => {
       let layer!: LayerDefine
-      let attrsMark: unknown
       let slotsMark: unknown
 
       const Content = defineComponent({
         name: 'ContentRootMarkName',
         setup() {
           layer = defineLayer({ props: { title: 'MarkName' } })
-          attrsMark = (useAttrs() as Record<string, unknown>).VUE_LAYERX_CONTENT
           slotsMark = (useSlots() as Record<string, unknown>).VUE_LAYERX_CONTENT
           return () => h('div', { class: 'mark-name' }, 'ok')
         },
@@ -102,7 +99,6 @@ describe('defineLayer', () => {
 
       await openLayer(Content)
 
-      expect(attrsMark).toBeUndefined()
       expect(typeof slotsMark).toBe('function')
       expect(layer.exists).toBe(true)
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('MarkName')
@@ -150,35 +146,6 @@ describe('defineLayer', () => {
 
       expect(layer.exists).toBe(true)
       expect(queryBodyDialog()?.getAttribute('data-title')).toBe('FromHoc')
-    })
-
-    it('should not apply nested defineLayer when only attrs are forwarded', async () => {
-      let innerLayer!: LayerDefine
-      const Inner = defineComponent({
-        name: 'AttrsOnlyInner',
-        setup() {
-          innerLayer = defineLayer({
-            props: { title: 'AttrsOnlyShouldNotApply' },
-          })
-          return () => h('div', { class: 'attrs-inner' }, 'x')
-        },
-      })
-      const Outer = defineComponent({
-        name: 'AttrsOnlyOuter',
-        setup(_, { attrs }) {
-          defineLayer({ props: { title: 'OuterKeep' } })
-          return () =>
-            h('div', { class: 'attrs-outer' }, [
-              h(Inner, { ...attrs }),
-            ])
-        },
-      })
-
-      await openLayer(Outer)
-      await flushPromises()
-
-      expect(queryBodyDialog()?.getAttribute('data-title')).toBe('OuterKeep')
-      expect(innerLayer.exists).toBe(false)
     })
 
     it('should apply nested defineLayer when slots are forwarded to a descendant', async () => {

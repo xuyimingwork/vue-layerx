@@ -128,16 +128,10 @@ isLayerContent ⇔ hasMarkSlot(…)
 
 ```ts
 // 渲染（示意）
-const { props: markedProps, slots: markedSlots } = markLayerContent(
-  { ...props, key },
-  slots,
-)
-h(content.component, markedProps, markedSlots)
+const markedSlots = markLayerContent(slots)
+h(content.component, { ...props, key }, markedSlots)
 
-// markLayerContent → {
-//   props,  // 不注入探测 prop
-//   slots: { ...slots, VUE_LAYERX_CONTENT: () => null },
-// }
+// markLayerContent → { ...slots, VUE_LAYERX_CONTENT: () => null }
 
 // 判定（示意）
 hasMarkSlot  // 键为 'VUE_LAYERX_CONTENT'
@@ -181,7 +175,7 @@ hasMarkSlot  // 键为 'VUE_LAYERX_CONTENT'
 | Async + `defineLayer` | 预期仍有效 |
 | 透明 HOC + `defineLayer` | 转发 slots 即可 |
 | 误伤 | 普通嵌套默认拿不到父 slots；整包转发 `$slots` 仍可能误伤 |
-| 测试 | async + `defineLayer` title；HOC 转发 slots 成功；仅 attrs → `exists === false`；整包转发 slots 的后代 → `exists === true` |
+| 测试 | async + `defineLayer` title；HOC 转发 slots 成功；整包转发 slots 的后代 → `exists === true` |
 | ADR 0008 D5.4 | 目标不变；**探测实现**以本篇为准 |
 
 ---
