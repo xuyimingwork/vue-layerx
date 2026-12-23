@@ -31,11 +31,12 @@ ADR 0008 把所有 Vue 2.7 / 3 分叉收进 `compat/vue2` + `compat/vue3`，由 
 ```text
 src/
   compat/                         # 薄适配：API / 实例形状 / 框架语义
-    polyfill.ts
     vue2/vnode.ts                 # 原 platform.ts
     vue3/vnode.ts
     vue2/setup-instance.ts
     vue3/setup-instance.ts
+    vue2/polyfill.ts              # toValue polyfill、Vue.set / Vue.delete
+    vue3/polyfill.ts              # 官方 toValue、赋值 / delete
   runtime/
     host/                         # 宿主桥接
       vue2/create-host-root.ts    # 原 createPlatformRoot
@@ -66,7 +67,7 @@ src/
 | `PlatformRootHandle` | `HostRootHandle` |
 | `create-platform-root.ts` | `create-host-root.ts` |
 
-保持不变：`useLayerViewRender`、`getHostComponents`、`getSetupInstance`、`toComponentRoot`、`CompatH`、`polyfill.ts`。Vue 2 内部的 `toPlatformVNodeData` / `toPlatformSlots` 也不改名：这里的 Platform 指 Vue 2 `h()` data 形态。
+保持不变：`useLayerViewRender`、`getHostComponents`、`getSetupInstance`、`toComponentRoot`、`CompatH`。`isVue2` 留在 `compat/index` 做一次选择。`toValue` / `set` / `del` 分端：Vue 3 用官方 `toValue`，Vue 2.7 用库内 polyfill 与 `Vue.set` / `Vue.delete`。Vue 2 内部的 `toPlatformVNodeData` / `toPlatformSlots` 也不改名：这里的 Platform 指 Vue 2 `h()` data 形态。
 
 ---
 

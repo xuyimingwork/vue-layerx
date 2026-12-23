@@ -1,6 +1,6 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { toValue } from '@/compat/polyfill'
+import { toValue } from '../polyfill'
 import { toComponentRoot, useAttrs } from '../vnode'
 
 /**
