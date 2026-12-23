@@ -22,6 +22,6 @@ export default defineConfig({
     port: 5174,
   },
   optimizeDeps: {
-    include: ['element-ui'],
+    include: ['element-ui', 'vue-router', 'vue-router/composables'],
   },
 })

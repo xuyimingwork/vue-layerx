@@ -4,12 +4,13 @@ import BasicDemo from './01-basic/index.vue'
 import CrudDemo from './02-crud/index.vue'
 import ConfirmDemo from './03-confirm/index.vue'
 import AttrsShellDemo from './04-attrs-shell/index.vue'
+import RouterLinkDemo from './05-router-link/index.vue'
 
 export const demoGroups: DemoGroup[] = [
   {
     id: 'basics',
     title: 'Element UI · Vue 2.7',
-    subtitle: 'model: visible · LayerTemplate · confirm()',
+    subtitle: 'model: visible · LayerTemplate · confirm() · RouterView :as',
     items: [
       {
         id: 'basic-open',
@@ -46,6 +47,15 @@ export const demoGroups: DemoGroup[] = [
         tags: ['$attrs', '$listeners', 'model: visible'],
         component: AttrsShellDemo,
         files: filesFor('04-attrs-shell'),
+      },
+      {
+        id: 'router-link',
+        title: 'RouterView 作 :as',
+        description:
+          '详情路由把 RouterView 组件直接交给 LinkContent。defineLayer 的 title / actions 落到 PageShell。',
+        tags: ['createLayerLink', 'LinkContent :as', 'RouterView'],
+        component: RouterLinkDemo,
+        files: filesFor('05-router-link'),
       },
     ],
   },

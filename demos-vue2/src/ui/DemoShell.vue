@@ -5,6 +5,13 @@ import DemoSource from './DemoSource.vue'
 defineProps<{
   groups: DemoGroup[]
 }>()
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  })
+}
 </script>
 
 <template>
@@ -24,14 +31,15 @@ defineProps<{
         <div v-for="group in groups" :key="group.id" class="demo-shell-nav__group">
           <p class="demo-shell-nav__group-title">{{ group.title }}</p>
           <p class="demo-shell-nav__group-sub">{{ group.subtitle }}</p>
-          <a
+          <button
             v-for="item in group.items"
             :key="item.id"
-            :href="`#${item.id}`"
+            type="button"
             class="demo-shell-nav__link"
+            @click="scrollToSection(item.id)"
           >
             {{ item.title }}
-          </a>
+          </button>
         </div>
       </nav>
 
@@ -139,11 +147,16 @@ defineProps<{
 
 .demo-shell-nav__link {
   display: block;
+  width: 100%;
   padding: 6px 8px;
+  border: 0;
   border-radius: 4px;
+  background: transparent;
   color: var(--pg-text);
+  text-align: left;
   text-decoration: none;
   font-size: 13px;
+  cursor: pointer;
 }
 
 .demo-shell-nav__link:hover {

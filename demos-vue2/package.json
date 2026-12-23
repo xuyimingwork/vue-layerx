@@ -12,7 +12,8 @@
     "element-ui": "^2.15.14",
     "shiki": "^2.5.0",
     "vue": "^2.7.16",
-    "vue-layerx": "workspace:*"
+    "vue-layerx": "workspace:*",
+    "vue-router": "3.6.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue2": "^2.3.3",
