@@ -1,0 +1,358 @@
+import { Comment, defineComponent, h, nextTick, ref } from 'vue'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { createLayerLink } from 'vue-layerx'
+import LayerLinkContent from '../fixtures/layer-link-content.vue'
+import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
+import LayerLinkPropContent from '../fixtures/layer-link-prop-content.vue'
+
+function mountLink(render: () => unknown) {
+  return mount(
+    defineComponent({
+      setup() {
+        return render
+      },
+    }),
+  )
+}
+
+describe('createLayerLink', () => {
+  describe('LinkContent', () => {
+    it('should render the :as root when LinkContent is mounted', () => {
+      const { LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() => h(LinkContent, { as: LayerLinkContent }))
+
+      expect(wrapper.get('.form').text()).toBe('form')
+      wrapper.unmount()
+    })
+
+    it('should expose the inner :as instance on content', () => {
+      const { LinkContent } = createLayerLink()
+      const contentRef = ref<{ content: unknown } | null>(null)
+
+      const wrapper = mountLink(() =>
+        h(LinkContent, { as: LayerLinkContent, ref: contentRef }),
+      )
+
+      expect(contentRef.value?.content).toBeTruthy()
+      wrapper.unmount()
+    })
+
+    it('should render nothing when :as is missing', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const { LinkContent } = createLayerLink()
+      const wrapper = mount(LinkContent)
+
+      expect(wrapper.html()).toBe('')
+      warn.mockRestore()
+      wrapper.unmount()
+    })
+
+    it('should render the vnode type when LinkContent :as is a VNode', () => {
+      const { LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h(LinkContent, { as: h(LayerLinkPropContent, { userId: '42' }) }),
+      )
+
+      expect(wrapper.get('.form').text()).toBe('42')
+      wrapper.unmount()
+    })
+
+    it('should keep vnode props and project defineLayer when LinkContent :as is a VNode', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: h(LayerLinkPropContent, { userId: '42' }) }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+        ]),
+      )
+
+      expect(wrapper.get('.form').text()).toBe('42')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromVNode:42')
+      wrapper.unmount()
+    })
+
+    it('should let LinkContent attrs override vnode props when :as is a VNode', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, {
+            as: h(LayerLinkPropContent, { userId: '42' }),
+            userId: '99',
+          }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+        ]),
+      )
+
+      expect(wrapper.get('.form').text()).toBe('99')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromVNode:99')
+      wrapper.unmount()
+    })
+
+    it('should merge the vnode ref with the inner content ref when LinkContent :as is a VNode', () => {
+      const { LinkContent } = createLayerLink()
+      const contentRef = ref<{ content: { userId?: string } | null } | null>(
+        null,
+      )
+      let vnodeInstance: { userId?: string } | null = null
+
+      const wrapper = mountLink(() =>
+        h(LinkContent, {
+          as: h(LayerLinkPropContent, {
+            userId: '42',
+            ref: (el: unknown) => {
+              vnodeInstance = el as { userId?: string } | null
+            },
+          }),
+          ref: contentRef,
+        }),
+      )
+
+      expect(contentRef.value?.content).toBeTruthy()
+      expect(vnodeInstance).toBeTruthy()
+      expect(contentRef.value?.content).toBe(vnodeInstance)
+      wrapper.unmount()
+    })
+
+    it('should invoke vnode hooks when LinkContent :as is a VNode', () => {
+      const { LinkContent } = createLayerLink()
+      let mounted = 0
+
+      const wrapper = mountLink(() =>
+        h(LinkContent, {
+          as: h(LayerLinkPropContent, {
+            userId: '42',
+            onVnodeMounted: () => {
+              mounted += 1
+            },
+          }),
+        }),
+      )
+
+      expect(wrapper.get('.form').text()).toBe('42')
+      expect(mounted).toBe(1)
+      wrapper.unmount()
+    })
+  })
+
+  describe('LinkContainer', () => {
+    it('should project defineLayer container props and slots onto :as when LinkContent is mounted', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+        ]),
+      )
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-default').text()).toBe('Projected')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+
+    it('should let local attrs override projected props', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog, title: 'Local' }),
+        ]),
+      )
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('Local')
+      wrapper.unmount()
+    })
+
+    it('should update overridden attrs when the local title changes', async () => {
+      const title = ref('Local')
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog, title: title.value }),
+        ]),
+      )
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('Local')
+      title.value = 'Updated'
+      await nextTick()
+      expect(wrapper.get('.dialog').attributes('title')).toBe('Updated')
+      wrapper.unmount()
+    })
+
+    it('should forward local listeners onto :as', async () => {
+      const clicks: string[] = []
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, {
+            as: LayerLinkDialog,
+            onClick: () => clicks.push('clicked'),
+          }),
+        ]),
+      )
+
+      await wrapper.get('.dialog').trigger('click')
+      expect(clicks).toEqual(['clicked'])
+      wrapper.unmount()
+    })
+
+    it('should let present local slots override projected slots', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(
+            LinkContainer,
+            { as: LayerLinkDialog },
+            {
+              default: () => h('p', { class: 'local-default' }, 'Local body'),
+              footer: () => h('button', { class: 'local-footer' }, 'Local'),
+            },
+          ),
+        ]),
+      )
+
+      expect(wrapper.get('.local-default').text()).toBe('Local body')
+      expect(wrapper.get('.local-footer').text()).toBe('Local')
+      expect(wrapper.find('.projected-default').exists()).toBe(false)
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('should treat a comment-only local default slot as present and drop the projection', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog }, () => [h(Comment, 'empty')]),
+        ]),
+      )
+
+      expect(wrapper.find('.projected-default').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('should expose the inner :as instance on container', () => {
+      const { LinkContainer } = createLayerLink()
+      const containerRef = ref<{ container: unknown } | null>(null)
+
+      const wrapper = mountLink(() =>
+        h(LinkContainer, { as: LayerLinkDialog, ref: containerRef }),
+      )
+
+      expect(containerRef.value?.container).toBeTruthy()
+      wrapper.unmount()
+    })
+
+    it('should render nothing when :as is missing', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const { LinkContainer } = createLayerLink()
+      const wrapper = mount(LinkContainer)
+
+      expect(wrapper.html()).toBe('')
+      warn.mockRestore()
+      wrapper.unmount()
+    })
+
+    it('should keep vnode props when LinkContainer :as is a VNode', () => {
+      const { LinkContainer } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h(LinkContainer, { as: h(LayerLinkDialog, { title: 'FromVNode' }) }),
+      )
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromVNode')
+      wrapper.unmount()
+    })
+
+    it('should project defineLayer onto a vnode :as when LinkContainer is mounted', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: h(LayerLinkDialog, { title: 'FromVNode' }) }),
+        ]),
+      )
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+  })
+
+  describe('LinkSlot', () => {
+    it('should render the projected named slot when LinkContent has defined it', () => {
+      const { LinkContent, LinkSlot } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkSlot, { name: 'footer' }),
+        ]),
+      )
+
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+
+    it('should fall back to the default slot when the projected name is missing', () => {
+      const { LinkSlot } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h(LinkSlot, { name: 'footer' }, () =>
+          h('span', { class: 'slot-fallback' }, 'Fallback'),
+        ),
+      )
+
+      expect(wrapper.get('.slot-fallback').text()).toBe('Fallback')
+      wrapper.unmount()
+    })
+
+    it('should render nothing when neither the projected slot nor the default slot is present', () => {
+      const { LinkSlot } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [h(LinkSlot, { name: 'footer' })]),
+      )
+
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      expect(wrapper.find('.slot-fallback').exists()).toBe(false)
+      expect(wrapper.text()).toBe('')
+      wrapper.unmount()
+    })
+
+    it('should read the projected slot from inside a local LinkContainer slot', () => {
+      const { LinkContainer, LinkContent, LinkSlot } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(
+            LinkContainer,
+            { as: LayerLinkDialog },
+            {
+              footer: () => h(LinkSlot, { name: 'footer' }),
+            },
+          ),
+        ]),
+      )
+
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+  })
+})
