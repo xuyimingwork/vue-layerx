@@ -2,7 +2,9 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-12-23
-- **关联**：[ADR 0017](./0017-compat-host-render-layers.md)（compat / host / render 分层）；[ADR 0008](./0008-vue-2-7-adaptation.md) D0.2 / D0.4 / D0.19；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
+- **关联**：[ADR 0017](./0017-compat-host-render-layers.md)（compat / host / render 分层）；[ADR 0008](./0008-vue-2-7-adaptation.md) D0.2 / D0.4 / D0.19；[ADR 0019](./0019-flat-render-and-layer-vnode.md)（扁平策略文件与 vnode 工厂）；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
+
+> 下文是 0018 落地时的目录。现行落点见 [ADR 0019](./0019-flat-render-and-layer-vnode.md)：`runtime/render/nested.ts` 与 `runtime/render/teleport.ts`；bound node vnode 在 `runtime/layer-vnode.ts`。
 
 ---
 
@@ -50,4 +52,4 @@ src/runtime/render/
 
 - `runtime/render` 的目录名与 ADR 0017 的职责定义落在同一层。
 - 策略文件不再绑定某一端的 `h` 实现。
-- 0017 的分层仍然有效；**渲染子目录落点以本篇为准**。
+- 0017 的分层仍然有效；策略按树形命名仍然有效。**扁平文件落点以 ADR 0019 为准**。

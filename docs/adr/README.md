@@ -22,3 +22,4 @@
 | [0016](./0016-content-root-props-and-slots.md) | `defineLayer` 内容根判定 | Accepted（已实现） |
 | [0017](./0017-compat-host-render-layers.md) | 拆开 compat：API 适配 / 宿主桥接 / 渲染策略 | Accepted（已实现） |
 | [0018](./0018-render-strategy-directories.md) | 渲染策略目录按树形命名 | Accepted（已实现） |
+| [0019](./0019-flat-render-and-layer-vnode.md) | 扁平渲染策略，并把 bound node 收成 vnode 工厂 | Accepted（已实现） |

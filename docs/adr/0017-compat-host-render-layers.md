@@ -2,9 +2,9 @@
 
 - **状态**：Accepted（已实现）
 - **日期**：2026-12-23
-- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md)（Vue 2.7 适配；D0.12 源码组织、D0.19 导入安全、D0.21 Host 窄接口）；[ADR 0016](./0016-content-root-props-and-slots.md)（内容根 slot 标记）；[ADR 0018](./0018-render-strategy-directories.md)（渲染子目录按树形命名）；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
+- **关联**：[ADR 0008](./0008-vue-2-7-adaptation.md)（Vue 2.7 适配；D0.12 源码组织、D0.19 导入安全、D0.21 Host 窄接口）；[ADR 0016](./0016-content-root-props-and-slots.md)（内容根 slot 标记）；[ADR 0018](./0018-render-strategy-directories.md)（渲染策略按树形命名）；[ADR 0019](./0019-flat-render-and-layer-vnode.md)（扁平策略文件与 vnode 工厂）；目录约定见 [CONTRIBUTING](../../CONTRIBUTING.md)
 
-> 下文是 0017 落地时的目录。渲染子目录现行落点见 [ADR 0018](./0018-render-strategy-directories.md)：`runtime/render/nested` 与 `runtime/render/teleport`。
+> 下文是 0017 落地时的目录。渲染策略现行落点见 [ADR 0019](./0019-flat-render-and-layer-vnode.md)：`runtime/render/nested.ts` 与 `runtime/render/teleport.ts`。
 
 ---
 
@@ -58,7 +58,7 @@ src/
 - `getSetupInstance` / `hasSetupContext` 留在 `compat`：它们是实例访问形状适配。
 - `config` 继续只从 `compat` 取 `DEFAULT_CONTAINER_MODEL` / `toModelUpdateProp`，不引用 `runtime`。
 - 版本选择仍在各层 `index` 加载时绑定一次。`config` / `api` / 普通 runtime 业务文件不写 `isVue2`。
-- D0.19 仍然有效：Vue 3-only 符号只在对应 `vue3/` 文件里用 `import * as Vue from 'vue'` 取值。现在这些文件分布在 `compat/vue3`、`runtime/host/vue3`、`runtime/render/vue3`。
+- D0.19 仍然有效：Vue 3-only 符号只在对应实现文件里用 `import * as Vue from 'vue'` 取值。现在这些文件分布在 `compat/vue3`、`runtime/host/vue3`、`runtime/render/teleport.ts`。
 
 命名对照（内部 API，非公开导出）：
 

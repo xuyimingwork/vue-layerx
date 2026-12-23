@@ -15,7 +15,7 @@
 - 从 `main` 切分支，PR 提回 `main`。
 - 新功能请先开 Issue 讨论；Bug 修复请在 PR 中注明 `fix #xxx`。
 - 新功能或修复都需要附带测试。
-- 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。版本分端放在 `src/compat/vue2|vue3`、`src/runtime/host/vue2|vue3`；渲染策略放在 `src/runtime/render/nested|teleport`。业务文件不写 `isVue2`。
+- 同一份 `dist` 同时运行在 Vue 2.7 和 Vue 3 上，请确认两端行为一致。版本分端放在 `src/compat/vue2|vue3`、`src/runtime/host/vue2|vue3`；渲染策略放在 `src/runtime/render/nested.ts` 与 `teleport.ts`。bound node 的 vnode 在 `src/runtime/layer-vnode.ts`。业务文件不写 `isVue2`。
 - 不引入运行时依赖。
 - 改动公开 API 或行为时，同步更新：
   - `docs/shared/**`（用法三章、徽章、guide 目录与 llms 头的唯一源；改完跑 `pnpm docs:sync`）
@@ -79,9 +79,9 @@ docs/           文档站与 ADR（用法三章源在 docs/shared；GitHub issue
 - `shared` 只依赖 `types`
 - `compat` 只依赖 `types` 与 `shared`，只做 Vue API / 实例形状 / 框架语义抹平（`h`、`useAttrs`、`toValue`、`DEFAULT_CONTAINER_MODEL` 等）
 - `config` 可依赖 `types`、`shared`、`compat`，不引用 `runtime`、`api`
-- `runtime` 不引用 `api`。宿主桥接在 `runtime/host`，渲染策略在 `runtime/render`（`nested` 嵌套树；`teleport` Teleport + parking）
+- `runtime` 不引用 `api`。宿主桥接在 `runtime/host`，bound node vnode 在 `runtime/layer-vnode`，渲染策略在 `runtime/render`（`nested.ts` 嵌套树；`teleport.ts` Teleport + parking）
 - `api` 在最外层，可以引用以上各层
-- Vue 2.7 / 3 分端实现只放在 `compat` / `runtime/host` 的 `vue2` / `vue3` 目录；渲染策略放在 `runtime/render/nested|teleport`。各层 `index` 在加载时选一次实现
+- Vue 2.7 / 3 分端实现只放在 `compat` / `runtime/host` 的 `vue2` / `vue3` 目录；渲染策略放在 `runtime/render/nested.ts` 与 `teleport.ts`。各层 `index` 在加载时选一次实现
 
 ## 测试
 
