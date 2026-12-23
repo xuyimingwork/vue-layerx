@@ -93,7 +93,7 @@ export default defineConfig({
     },
   },
   // /demos/* 由 site:build 在 docs 构建后拷入，VitePress 源树里不存在对应页面
-  ignoreDeadLinks: [/TESTING$/, /README$/, /^\/demos\//, /^\/llms/],
+  ignoreDeadLinks: [/TESTING$/, /README$/, /CONTRIBUTING$/, /^\/demos\//, /^\/llms/],
   transformPageData(pageData) {
     if (pageData.relativePath === 'index.md' || pageData.relativePath === 'en/index.md') {
       rewriteHomeStaticLinks(pageData.frontmatter)
