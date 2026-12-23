@@ -13,7 +13,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   done: [trackingNo: string]
-  cancel: []
 }>()
 
 const { shipment, queryShipmentLoading } = useAsyncData(
@@ -33,7 +32,7 @@ const layer = defineLayer(() => ({
     size: '420px',
   },
   content: {
-    closeOn: ['done', 'cancel'],
+    closeOn: ['done'],
   },
 }))
 
@@ -45,10 +44,6 @@ const { subscribeShipment, subscribeShipmentLoading } = useAsync('subscribeShipm
     emit('done', trackingNo)
   })
 })
-
-function cancel() {
-  emit('cancel')
-}
 </script>
 
 <template>
@@ -69,18 +64,15 @@ function cancel() {
     </template>
   </div>
 
-  <LayerTemplate :to="layer" name="footer" visible-outside>
-    <div :class="['shipment-footer', { 'shipment-footer--inline': !layer.exists }]">
-      <ElButton
-        type="primary"
-        :loading="subscribeShipmentLoading"
-        :disabled="queryShipmentLoading || !shipment"
-        @click="subscribeShipment"
-      >
-        订阅更新
-      </ElButton>
-      <ElButton v-if="layer.exists" @click="cancel">关闭</ElButton>
-    </div>
+  <LayerTemplate :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="subscribeShipmentLoading"
+      :disabled="queryShipmentLoading || !shipment"
+      @click="subscribeShipment"
+    >
+      订阅更新
+    </ElButton>
   </LayerTemplate>
 </template>
 
@@ -102,19 +94,5 @@ function cancel() {
 .shipment__no {
   font-size: 13px;
   color: var(--el-text-color-secondary);
-}
-
-.shipment-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.shipment-footer--inline {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 </style>

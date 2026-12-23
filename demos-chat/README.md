@@ -1,15 +1,18 @@
 # vue-layerx Demos · AI Chat
 
-模拟 AI 聊天：消息携带 **Widget**（`content + host + props`）。气泡内 `component :is` 平铺；弹窗/抽屉同一 layer 按次切 `container`。内容经 `import.meta.glob` + `defineAsyncComponent` 注册（与内容内 `defineLayer` 兼容，见 ADR 0016）。
+模拟 AI 聊天：消息携带 **Widget**（`content + host + props`）。气泡内用 `createLayerLink` 平铺同一份 content，`LinkSlot name="actions"` 就地投影业务按钮；弹窗/抽屉同一 layer 按次切 `container`。`ChatDialog` / `ChatDrawer` 自带「关闭」，内容只投递 `actions`。内容经 `import.meta.glob` + `defineAsyncComponent` 注册（与内容内 `defineLayer` 兼容，见 ADR 0016）。
 
 ## 目录结构
 
 ```
 src/
   app/App.vue
-  core/layers.ts           # useChatLayer（支持按次换 ElDrawer）
+  core/
+    layers.ts              # useChatLayer（支持按次换 ChatDrawer）
+    ChatDialog.vue         # 壳内关闭 + actions
+    ChatDrawer.vue
   chat/
-    MessageBubble.vue      # useChatLayer + open({ component: async content })
+    MessageBubble.vue      # inline: createLayerLink；弹层: useChatLayer
     types.ts               # ChatWidget 协议
     script.ts              # 脚本化意图
   content/

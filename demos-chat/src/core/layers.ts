@@ -1,5 +1,6 @@
-import { ElDialog, ElDrawer } from 'element-plus'
 import { createLayer } from 'vue-layerx'
+import ChatDialog from './ChatDialog.vue'
+import ChatDrawer from './ChatDrawer.vue'
 
 const MOBILE_MQ = '(max-width: 768px)'
 
@@ -7,8 +8,8 @@ function isMobileViewport() {
   return typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches
 }
 
-/** Default Dialog; open({ container: { component: ElDrawer } }) swaps shell and adapts by final container. */
-export const useChatLayer = createLayer(ElDialog, {
+/** Default Dialog; open({ container: { component: ChatDrawer } }) swaps shell and adapts by final container. */
+export const useChatLayer = createLayer(ChatDialog, {
   props: {
     width: '480px',
     destroyOnClose: true,
@@ -16,12 +17,10 @@ export const useChatLayer = createLayer(ElDialog, {
   },
   adapter: (fragment) => {
     const container = fragment.container ?? {}
-    const slots = container.slots ?? {}
-    const isDrawer = container.component === ElDrawer
+    const isDrawer = container.component === ChatDrawer
     const mobile = isMobileViewport()
 
     if (isDrawer) {
-      const { title, footer, ...rest } = slots
       const props = Object.fromEntries(
         Object.entries(container.props ?? {}).filter(([key]) => key !== 'width'),
       )
@@ -33,17 +32,14 @@ export const useChatLayer = createLayer(ElDialog, {
             ...props,
             ...(mobile ? { direction: 'btt', size: '78%' } : {}),
           },
-          slots: {
-            ...rest,
-            ...('title' in slots ? { header: title } : {}),
-            ...('footer' in slots ? { footer } : {}),
-          },
         },
       }
     }
 
     const props = Object.fromEntries(
-      Object.entries(container.props ?? {}).filter(([key]) => key !== 'direction'),
+      Object.entries(container.props ?? {}).filter(
+        ([key]) => key !== 'direction' && key !== 'size',
+      ),
     )
     return {
       ...fragment,
@@ -57,3 +53,5 @@ export const useChatLayer = createLayer(ElDialog, {
     }
   },
 })
+
+export { ChatDialog, ChatDrawer }

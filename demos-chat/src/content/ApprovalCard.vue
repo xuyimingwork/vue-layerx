@@ -19,7 +19,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   done: [payload: { requestId: string; action: 'approve' | 'reject' }]
-  cancel: []
 }>()
 
 const { approval, queryApprovalLoading } = useAsyncData(
@@ -39,7 +38,7 @@ const layer = defineLayer(() => ({
     size: '400px',
   },
   content: {
-    closeOn: ['done', 'cancel'],
+    closeOn: ['done'],
   },
 }))
 
@@ -60,10 +59,6 @@ const { rejectRequest, rejectRequestLoading } = useAsync('rejectRequest', () => 
     emit('done', { requestId, action: 'reject' })
   })
 })
-
-function cancel() {
-  emit('cancel')
-}
 </script>
 
 <template>
@@ -78,27 +73,24 @@ function cancel() {
     </ElDescriptions>
   </div>
 
-  <LayerTemplate :to="layer" name="footer" visible-outside>
-    <div :class="['approval-footer', { 'approval-footer--inline': !layer.exists }]">
-      <ElButton
-        type="primary"
-        :loading="approveRequestLoading"
-        :disabled="queryApprovalLoading || !approval"
-        @click="approveRequest"
-      >
-        同意
-      </ElButton>
-      <ElButton
-        type="danger"
-        plain
-        :loading="rejectRequestLoading"
-        :disabled="queryApprovalLoading || !approval"
-        @click="rejectRequest"
-      >
-        驳回
-      </ElButton>
-      <ElButton v-if="layer.exists" @click="cancel">关闭</ElButton>
-    </div>
+  <LayerTemplate :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="approveRequestLoading"
+      :disabled="queryApprovalLoading || !approval"
+      @click="approveRequest"
+    >
+      同意
+    </ElButton>
+    <ElButton
+      type="danger"
+      plain
+      :loading="rejectRequestLoading"
+      :disabled="queryApprovalLoading || !approval"
+      @click="rejectRequest"
+    >
+      驳回
+    </ElButton>
   </LayerTemplate>
 </template>
 
@@ -107,19 +99,5 @@ function cancel() {
   position: relative;
   min-width: 0;
   min-height: 120px;
-}
-
-.approval-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.approval-footer--inline {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 </style>

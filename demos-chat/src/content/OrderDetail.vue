@@ -19,7 +19,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   done: [orderId: string]
-  cancel: []
 }>()
 
 const { order, queryOrderLoading } = useAsyncData(
@@ -39,7 +38,7 @@ const layer = defineLayer(() => ({
     size: '420px',
   },
   content: {
-    closeOn: ['done', 'cancel'],
+    closeOn: ['done'],
   },
 }))
 
@@ -51,10 +50,6 @@ const { confirmOrder, confirmOrderLoading } = useAsync('confirmOrder', () => {
     emit('done', orderId)
   })
 })
-
-function cancel() {
-  emit('cancel')
-}
 </script>
 
 <template>
@@ -70,18 +65,15 @@ function cancel() {
     </ElDescriptions>
   </div>
 
-  <LayerTemplate :to="layer" name="footer" visible-outside>
-    <div :class="['order-footer', { 'order-footer--inline': !layer.exists }]">
-      <ElButton
-        type="primary"
-        :loading="confirmOrderLoading"
-        :disabled="queryOrderLoading || !order"
-        @click="confirmOrder"
-      >
-        确认
-      </ElButton>
-      <ElButton v-if="layer.exists" @click="cancel">关闭</ElButton>
-    </div>
+  <LayerTemplate :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="confirmOrderLoading"
+      :disabled="queryOrderLoading || !order"
+      @click="confirmOrder"
+    >
+      确认
+    </ElButton>
   </LayerTemplate>
 </template>
 
@@ -90,19 +82,5 @@ function cancel() {
   position: relative;
   min-width: 0;
   min-height: 120px;
-}
-
-.order-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.order-footer--inline {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 </style>

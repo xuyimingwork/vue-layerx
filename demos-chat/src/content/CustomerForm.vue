@@ -7,7 +7,6 @@ import { createCustomerApi, getCustomerFormSeedApi } from './api'
 
 const emit = defineEmits<{
   done: [name: string]
-  cancel: []
 }>()
 
 const name = ref('')
@@ -31,7 +30,7 @@ const layer = defineLayer({
     size: '420px',
   },
   content: {
-    closeOn: ['done', 'cancel'],
+    closeOn: ['done'],
   },
 })
 
@@ -46,10 +45,6 @@ const { createCustomer, createCustomerLoading } = useAsync('createCustomer', () 
     emit('done', value)
   })
 })
-
-function cancel() {
-  emit('cancel')
-}
 </script>
 
 <template>
@@ -64,18 +59,15 @@ function cancel() {
     </ElForm>
   </div>
 
-  <LayerTemplate :to="layer" name="footer" visible-outside>
-    <div :class="['form-footer', { 'form-footer--inline': !layer.exists }]">
-      <ElButton
-        type="primary"
-        :loading="createCustomerLoading"
-        :disabled="queryFormSeedLoading"
-        @click="createCustomer"
-      >
-        创建
-      </ElButton>
-      <ElButton v-if="layer.exists" @click="cancel">关闭</ElButton>
-    </div>
+  <LayerTemplate :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="createCustomerLoading"
+      :disabled="queryFormSeedLoading"
+      @click="createCustomer"
+    >
+      创建
+    </ElButton>
   </LayerTemplate>
 </template>
 
@@ -83,19 +75,5 @@ function cancel() {
 .customer-body {
   position: relative;
   min-height: 96px;
-}
-
-.form-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.form-footer--inline {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 </style>

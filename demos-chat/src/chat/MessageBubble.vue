@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ElDialog, ElDrawer } from 'element-plus'
+import { createLayerLink } from 'vue-layerx'
 import { contentComponents } from '@/content/registry'
-import { useChatLayer } from '@/core/layers'
+import { ChatDialog, ChatDrawer, useChatLayer } from '@/core/layers'
 import type { ChatMessage } from './types'
 
 const props = defineProps<{
@@ -9,6 +9,7 @@ const props = defineProps<{
 }>()
 
 const layer = useChatLayer()
+const { LinkContent, LinkSlot } = createLayerLink()
 
 function resolveContent(name: string) {
   const component = contentComponents[name]
@@ -28,7 +29,7 @@ function onOpenLink() {
     component: resolveContent(widget.content),
     props: widget.props,
     container: {
-      component: isDrawer ? ElDrawer : ElDialog,
+      component: isDrawer ? ChatDrawer : ChatDialog,
       props: isDrawer
         ? mobile
           ? { size: '78%', direction: 'btt' }
@@ -44,10 +45,13 @@ function onOpenLink() {
     <p v-if="message.text" class="bubble__text">{{ message.text }}</p>
 
     <div v-if="message.widget?.host === 'inline'" class="bubble__embed">
-      <component
-        :is="resolveContent(message.widget.content)"
+      <LinkContent
+        :as="resolveContent(message.widget.content)"
         v-bind="message.widget.props ?? {}"
       />
+      <div class="bubble__actions">
+        <LinkSlot name="actions" />
+      </div>
     </div>
 
     <button
@@ -95,6 +99,16 @@ function onOpenLink() {
   background: var(--chat-surface);
   border: 1px solid var(--chat-border);
   border-radius: 10px;
+}
+
+.bubble__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 .bubble__link {

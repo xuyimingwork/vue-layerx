@@ -21,7 +21,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   done: [payload: { orderId: string; amount: number; reason: string }]
-  cancel: []
 }>()
 
 const amount = ref(0)
@@ -48,7 +47,7 @@ const layer = defineLayer(() => ({
     size: '420px',
   },
   content: {
-    closeOn: ['done', 'cancel'],
+    closeOn: ['done'],
   },
 }))
 
@@ -67,10 +66,6 @@ const { submitRefund, submitRefundLoading } = useAsync('submitRefund', () => {
     emit('done', payload)
   })
 })
-
-function cancel() {
-  emit('cancel')
-}
 </script>
 
 <template>
@@ -88,18 +83,15 @@ function cancel() {
     </ElForm>
   </div>
 
-  <LayerTemplate :to="layer" name="footer" visible-outside>
-    <div :class="['form-footer', { 'form-footer--inline': !layer.exists }]">
-      <ElButton
-        type="primary"
-        :loading="submitRefundLoading"
-        :disabled="queryRefundSeedLoading || !refundSeed"
-        @click="submitRefund"
-      >
-        提交
-      </ElButton>
-      <ElButton v-if="layer.exists" @click="cancel">关闭</ElButton>
-    </div>
+  <LayerTemplate :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="submitRefundLoading"
+      :disabled="queryRefundSeedLoading || !refundSeed"
+      @click="submitRefund"
+    >
+      提交
+    </ElButton>
   </LayerTemplate>
 </template>
 
@@ -107,19 +99,5 @@ function cancel() {
 .refund-body {
   position: relative;
   min-height: 120px;
-}
-
-.form-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.form-footer--inline {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-lighter);
 }
 </style>
