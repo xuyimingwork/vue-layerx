@@ -5,17 +5,16 @@ import {
   del,
   type MaybeRefOrGetter,
 } from './polyfill'
-import type { CompatH, LayerHost, PlatformRootHandle } from './types'
+import type { CompatH } from './types'
 
 import * as vue3Platform from './vue3/platform'
 import * as vue2Platform from './vue2/platform'
 import * as vue3Setup from './vue3/setup-instance'
 import * as vue2Setup from './vue2/setup-instance'
-import { createPlatformRoot as createPlatformRootVue3 } from './vue3/create-platform-root'
-import { createPlatformRoot as createPlatformRootVue2 } from './vue2/create-platform-root'
 
 export { isVue2, toValue, set, del }
-export type { MaybeRefOrGetter, CompatH, LayerHost, PlatformRootHandle }
+export type { MaybeRefOrGetter, CompatH }
+export type { LayerHost } from '@/types/instance'
 
 function compat<V2, V3>(v2: V2, v3: V3): V2 | V3 {
   if (isVue2) return v2
@@ -37,6 +36,3 @@ export const toComponentRoot = platform.toComponentRoot
 export const resolveDynamicComponent = platform.resolveDynamicComponent
 export const useAttrs = platform.useAttrs
 export { markLayerContent, isLayerContent } from '@/shared/layer-content'
-export const getHostComponents = platform.getHostComponents
-
-export const createPlatformRoot = compat(createPlatformRootVue2, createPlatformRootVue3)

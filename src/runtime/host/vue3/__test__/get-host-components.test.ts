@@ -1,8 +1,8 @@
 import { defineComponent, getCurrentInstance, h, type Component } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import type { LayerHost } from '@/compat/types'
-import { getHostComponents } from '../platform'
+import type { LayerHost } from '@/types/instance'
+import { getHostComponents } from '../host-components'
 
 const Local = defineComponent({
   name: 'Local',

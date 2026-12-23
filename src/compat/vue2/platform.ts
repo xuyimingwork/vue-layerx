@@ -6,7 +6,6 @@ import {
   type Component,
   type VNode,
 } from 'vue'
-import type { LayerHost } from '@/compat/types'
 import type { MaybeRefOrGetter } from '@/types/instance'
 import { fromOn, isOn, toOn } from '@/shared/utils'
 
@@ -151,17 +150,6 @@ export function toPlatformSlots(
   }
   if (Object.keys(scopedSlots).length === 0) return {}
   return { scopedSlots }
-}
-
-/**
- * Host `$options.components`, returned by reference.
- * Global components live on that object's prototype.
- */
-export function getHostComponents(
-  host: LayerHost | null,
-): Record<string, Component> | undefined {
-  if (!host) return
-  return (host as { $options?: { components?: Record<string, Component> } }).$options?.components
 }
 
 const camelizeRE = /-(\w)/g

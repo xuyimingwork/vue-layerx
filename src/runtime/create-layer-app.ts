@@ -7,12 +7,12 @@ import type { LayerInstanceStoreWithTemplate } from '@/types/store'
 import type { LayerClosePayload } from '@/types/confirm'
 import type { LayerHost } from '@/types/instance'
 import { createLayerView } from '@/runtime/layer-view'
+import { h } from '@/compat'
 import {
-  createPlatformRoot,
+  createHostRoot,
   getHostComponents,
-  h,
-  type PlatformRootHandle,
-} from '@/compat'
+  type HostRootHandle,
+} from '@/runtime/host'
 
 export interface LayerAppState {
   visible: boolean
@@ -31,7 +31,7 @@ let uid = 0
 
 /**
  * Mount LayerView into document.body while `state.visible` is used for open.
- * Platform attach lives in compat `createPlatformRoot` (`setup` / `mount` / `unmount`).
+ * Host attach lives in `createHostRoot` (`setup` / `mount` / `unmount`).
  */
 export function createLayerApp(options: {
   store: LayerInstanceStoreWithTemplate
@@ -42,12 +42,12 @@ export function createLayerApp(options: {
   const { store, state, host, close } = options
 
   let el: HTMLElement | null = null
-  let platform: PlatformRootHandle | null = null
+  let hostRoot: HostRootHandle | null = null
 
   const LayerApp = defineComponent({
     name: `LayerApp${++uid}`,
     setup() {
-      platform!.setup()
+      hostRoot!.setup()
       const LayerView = createLayerView({
         components: getHostComponents(host.value),
       })
@@ -67,14 +67,14 @@ export function createLayerApp(options: {
 
   function mount() {
     if (!canUseDom()) return
-    if (platform && platform.host !== host.value) unmount()
-    if (platform) return
+    if (hostRoot && hostRoot.host !== host.value) unmount()
+    if (hostRoot) return
     prepare()
     try {
-      platform = createPlatformRoot({ root: LayerApp, host: host.value })
-      platform.mount(el!)
+      hostRoot = createHostRoot({ root: LayerApp, host: host.value })
+      hostRoot.mount(el!)
     } catch (err) {
-      // Roll back the portal (`el` / `platform`) and rethrow the mount error.
+      // Roll back the portal (`el` / `hostRoot`) and rethrow the mount error.
       // Do not call `close()` or reset Instance state (`visible`, pending confirm):
       // a mount failure is an infrastructure error, not a session close.
       // Automatically settling confirm here would conflate the two and require
@@ -88,8 +88,8 @@ export function createLayerApp(options: {
   }
 
   function unmount() {
-    platform?.unmount()
-    platform = null
+    hostRoot?.unmount()
+    hostRoot = null
     el?.remove()
     el = null
   }
@@ -105,7 +105,7 @@ export function createLayerApp(options: {
 
   return {
     get mounted() {
-      return platform !== null
+      return hostRoot !== null
     },
     unmount,
   }

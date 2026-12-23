@@ -1,9 +1,9 @@
 import * as Vue from 'vue'
 import type { Component } from 'vue'
-import type { LayerHost, PlatformRootHandle } from '@/compat/types'
-import { getSetupInstance } from './setup-instance'
+import type { HostRootHandle, LayerHost } from '@/runtime/host/types'
+import { getSetupInstance } from '@/compat/vue3/setup-instance'
 
-export type { PlatformRootHandle }
+export type { HostRootHandle }
 
 const { createApp } = Vue
 
@@ -55,13 +55,13 @@ function bridgeHost(instance: Vue3Host, host: Vue3Host | null) {
 /**
  * Vue 3: `createApp(root)`. Host bridging runs in `setup()` (call from root setup).
  */
-export function createPlatformRoot({
+export function createHostRoot({
   root,
   host,
 }: {
   root: Component
   host: LayerHost | null
-}): PlatformRootHandle {
+}): HostRootHandle {
   let app: { mount: (el: Element) => void; unmount: () => void } | null = null
 
   return {

@@ -1,8 +1,8 @@
 import * as VueNS from 'vue'
 import type { Component } from 'vue'
-import type { LayerHost, PlatformRootHandle } from '@/compat/types'
+import type { HostRootHandle, LayerHost } from '@/runtime/host/types'
 
-export type { PlatformRootHandle }
+export type { HostRootHandle }
 
 type HostVueConstructor = {
   extend: (options: unknown) => new (options?: object) => PlatformVm
@@ -29,13 +29,13 @@ function resolveHostConstructor(host: object | null): HostVueConstructor {
 /**
  * Vue 2.7: `HostVue.extend` + `parent`. Host is wired at construct time; `setup` is a no-op.
  */
-export function createPlatformRoot({
+export function createHostRoot({
   root,
   host,
 }: {
   root: Component
   host: LayerHost | null
-}): PlatformRootHandle {
+}): HostRootHandle {
   let vm: PlatformVm | null = null
   const HostVue = resolveHostConstructor(host)
   const Ctor = HostVue.extend(root)

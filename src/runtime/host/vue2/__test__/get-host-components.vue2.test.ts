@@ -1,7 +1,7 @@
 import Vue, { defineComponent, h } from 'vue'
 import { describe, expect, it } from 'vitest'
-import type { LayerHost } from '@/compat/types'
-import { getHostComponents } from '../platform'
+import type { LayerHost } from '@/types/instance'
+import { getHostComponents } from '../host-components'
 
 /**
  * Vue 2.7 only (`*.vue2.test.ts`). `$options.components` must be returned by

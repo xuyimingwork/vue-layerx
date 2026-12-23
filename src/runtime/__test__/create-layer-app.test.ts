@@ -8,7 +8,7 @@ import {
 } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import * as compat from '@/compat'
+import * as host from '@/runtime/host'
 import { withLayerStore } from '@/runtime/layer-store'
 import { createLayerApp } from '@/runtime/create-layer-app'
 import type { LayerHost } from '@/types/instance'
@@ -77,9 +77,9 @@ describe('createLayerApp', () => {
     expect(() => layerApp.unmount()).not.toThrow()
   })
 
-  it('should remove prepared el and rethrow when createPlatformRoot throws', async () => {
+  it('should remove prepared el and rethrow when createHostRoot throws', async () => {
     const spy = vi
-      .spyOn(compat, 'createPlatformRoot')
+      .spyOn(host, 'createHostRoot')
       .mockImplementation(() => {
         throw new Error('platform fail')
       })
