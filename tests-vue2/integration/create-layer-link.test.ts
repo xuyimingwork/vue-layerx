@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { createLayerLink } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
+import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
+import LayerLinkProjectionHost from '../fixtures/layer-link-projection-host.vue'
 
 function mountLink(render: () => unknown) {
   const Parent = defineComponent({
@@ -189,18 +191,44 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
-    it('should keep the projected default when the local default slot is only a comment', () => {
-      const { LinkContainer, LinkContent } = createLayerLink()
+    it('should project container props and slots from a .vue template host', async () => {
       const { root, destroy } = mountLink(() =>
-        h('div', [
-          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
-          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }, [h()]),
-        ]),
+        h(LayerLinkProjectionHost as never),
       )
+      await nextTick()
 
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromDefine',
+      )
       expect(root.querySelector('.projected-default')?.textContent).toBe(
         'Projected',
       )
+      expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
+      destroy()
+    })
+
+    it('should let a local template slot override the projected slot', () => {
+      const { root, destroy } = mountLink(() =>
+        h(LayerLinkLocalSlotHost as never, { props: { showFooter: true } }),
+      )
+
+      expect(root.querySelector('.form')?.textContent).toBe('form')
+      expect(root.querySelector('.local-footer')?.textContent).toBe('Local')
+      expect(root.querySelector('.projected-footer')).toBeNull()
+      destroy()
+    })
+
+    it('should let an empty local template slot drop the projection', () => {
+      // Same behavior as Vue 3 from a real .vue template: the declared local
+      // slot wins over the projection even when its content is conditionally
+      // empty. Do not emulate Vue 2's resolveSlots comment filtering here.
+      const { root, destroy } = mountLink(() =>
+        h(LayerLinkLocalSlotHost as never, { props: { showFooter: false } }),
+      )
+
+      expect(root.querySelector('.local-footer')).toBeNull()
+      expect(root.querySelector('.projected-footer')).toBeNull()
       destroy()
     })
 

@@ -1,9 +1,11 @@
-import { Comment, defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayerLink } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
+import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
+import LayerLinkProjectionHost from '../fixtures/layer-link-projection-host.vue'
 import LayerLinkPropContent from '../fixtures/layer-link-prop-content.vue'
 
 function mountLink(render: () => unknown) {
@@ -293,17 +295,40 @@ describe('createLayerLink', () => {
       wrapper.unmount()
     })
 
-    it('should treat a comment-only local default slot as present and drop the projection', () => {
-      const { LinkContainer, LinkContent } = createLayerLink()
+    it('should project container props and slots from a .vue template host', async () => {
+      const wrapper = mount(LayerLinkProjectionHost)
+      await nextTick()
 
-      const wrapper = mountLink(() =>
-        h('div', [
-          h(LinkContent, { as: LayerLinkContent }),
-          h(LinkContainer, { as: LayerLinkDialog }, () => [h(Comment, 'empty')]),
-        ]),
-      )
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-default').text()).toBe('Projected')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
+      wrapper.unmount()
+    })
 
-      expect(wrapper.find('.projected-default').exists()).toBe(false)
+    it('should let a local template slot override the projected slot', () => {
+      const wrapper = mount(LayerLinkLocalSlotHost, {
+        props: { showFooter: true },
+      })
+
+      expect(wrapper.get('.form').text()).toBe('form')
+      expect(wrapper.get('.local-footer').text()).toBe('Local')
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('should let an empty local template slot drop the projection', () => {
+      // A declared local slot wins over the projection even when its template
+      // content is conditionally empty. Pin this from a real .vue template
+      // instead of hand-built comment vnodes: probing slot output to emulate
+      // Vue 2 resolveSlots is not safe (slot renders can have side effects,
+      // especially under Vue 3 / Vapor).
+      const wrapper = mount(LayerLinkLocalSlotHost, {
+        props: { showFooter: false },
+      })
+
+      expect(wrapper.find('.local-footer').exists()).toBe(false)
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
       wrapper.unmount()
     })
 
