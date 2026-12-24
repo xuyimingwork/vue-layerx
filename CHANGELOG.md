@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0-beta.1] - 2026-12-24
+
 ### Added
 
 - **`createLayerLink`** — `LinkContent` 承接 `defineLayer`，`LinkContainer` 投影剥出的容器 props / slots，`LinkSlot` / `getLinkProp` 按需读取剥出的容器槽与 prop，便于把同一份内容声明投到独立容器上。`LinkContainer` 本地 attrs / slots 覆盖投影。
@@ -19,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`createLayerLink` KeepAlive 投影生命周期** — 每个 `LinkContent` 按 setup scope 独立持有 define store，只投影当前激活内容；被 `KeepAlive` 缓存的内容失活时清空投影，再激活时恢复原内容的 `defineLayer` / `LayerTemplate` 配置，修复缓存内容切换后投影残留或无法恢复。
+
+### Notes
+
+- Install beta: `pnpm add vue-layerx@beta` or `vue-layerx@1.4.0-beta.1`
+- 无公开 API breaking（相对 1.3.3）；`createLayerLink` 为新增 API，beta 期命名与投影语义仍可能调整，稳定后发布 `1.4.0`
 
 ## [1.3.3] - 2026-12-23
 
@@ -492,7 +499,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.1...HEAD
+[1.4.0-beta.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0-beta.1
 [1.3.3]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.0...v1.3.1
