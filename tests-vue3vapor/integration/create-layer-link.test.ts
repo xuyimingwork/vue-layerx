@@ -4,6 +4,7 @@ import {
   h,
   nextTick,
   ref,
+  shallowRef,
   vaporInteropPlugin,
 } from 'vue'
 import { describe, expect, it } from 'vitest'
@@ -111,6 +112,60 @@ describe('createLayerLink with Vapor components', () => {
         'Local footer',
       )
       expect(container.querySelector('.vapor-link-footer')).toBeNull()
+    } finally {
+      app.unmount()
+      container.remove()
+    }
+  })
+
+  it('should clear projected define when LinkContent :as becomes undefined', async () => {
+    const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+      createLayerLink()
+    const as = shallowRef<unknown>(VaporLinkContent)
+
+    const Host = defineComponent({
+      name: 'LinkClearHost',
+      setup() {
+        return () =>
+          h('div', [
+            h(LinkContent, { as: as.value as never }),
+            h(LinkContainer, { as: VaporLinkDialog }),
+            h(LinkSlot, { name: 'actions' }),
+            h('span', { class: 'link-title' }, String(getLinkProp('title', ''))),
+          ])
+      },
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(Host)
+    app.use(vaporInteropPlugin)
+    app.mount(container)
+
+    try {
+      await flushPromises()
+
+      expect(container.querySelector('.vapor-link-content')).toBeTruthy()
+      expect(
+        container.querySelector('.vapor-link-dialog')?.getAttribute('data-title'),
+      ).toBe('Vapor:form')
+      expect(container.querySelector('.vapor-link-action')?.textContent).toBe(
+        'action',
+      )
+      expect(container.querySelector('.link-title')?.textContent).toBe(
+        'Vapor:form',
+      )
+
+      as.value = undefined
+      await nextTick()
+      await flushPromises()
+
+      expect(container.querySelector('.vapor-link-content')).toBeNull()
+      expect(
+        container.querySelector('.vapor-link-dialog')?.getAttribute('data-title'),
+      ).toBe('')
+      expect(container.querySelector('.vapor-link-action')).toBeNull()
+      expect(container.querySelector('.link-title')?.textContent).toBe('')
     } finally {
       app.unmount()
       container.remove()

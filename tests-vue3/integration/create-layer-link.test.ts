@@ -1,7 +1,7 @@
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { createLayerLink } from 'vue-layerx'
+import { createLayerLink, defineLayer } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
 import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
@@ -522,6 +522,120 @@ describe('createLayerLink', () => {
       )
 
       expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+  })
+
+  describe('define projection lifecycle', () => {
+    const ContentWithoutDefine = defineComponent({
+      name: 'ContentWithoutDefine',
+      setup() {
+        return () => h('div', { class: 'content-without-define' }, 'B')
+      },
+    })
+
+    const ContentWithOtherDefine = defineComponent({
+      name: 'ContentWithOtherDefine',
+      setup() {
+        defineLayer({ props: { title: 'OtherDefine' } })
+        return () => h('div', { class: 'content-other-define' }, 'C')
+      },
+    })
+
+    function mountProjection(as: { value: unknown }) {
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: as.value as never }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h(LinkSlot, { name: 'footer' }),
+          h('span', { class: 'link-title' }, String(getLinkProp('title', ''))),
+        ]),
+      )
+      return { wrapper }
+    }
+
+    it('should clear projected define when LinkContent :as becomes undefined', async () => {
+      const as = shallowRef<unknown>(LayerLinkContent)
+      const { wrapper } = mountProjection(as)
+      await nextTick()
+
+      expect(wrapper.get('.form').text()).toBe('form')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
+
+      as.value = undefined
+      await nextTick()
+
+      expect(wrapper.find('.form').exists()).toBe(false)
+      expect(wrapper.get('.dialog').attributes('title')).toBeUndefined()
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      expect(wrapper.find('.projected-default').exists()).toBe(false)
+      expect(wrapper.get('.link-title').text()).toBe('')
+      wrapper.unmount()
+    })
+
+    it('should clear projected define when LinkContent unmounts while its host stays mounted', async () => {
+      const show = ref(true)
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+      const wrapper = mountLink(() =>
+        h('div', [
+          show.value ? h(LinkContent, { as: LayerLinkContent }) : null,
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h(LinkSlot, { name: 'footer' }),
+          h('span', { class: 'link-title' }, String(getLinkProp('title', ''))),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+
+      show.value = false
+      await nextTick()
+
+      expect(wrapper.find('.form').exists()).toBe(false)
+      expect(wrapper.get('.dialog').attributes('title')).toBeUndefined()
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      expect(wrapper.get('.link-title').text()).toBe('')
+      wrapper.unmount()
+    })
+
+    it('should clear projected define when LinkContent :as switches to content without defineLayer', async () => {
+      const as = shallowRef<unknown>(LayerLinkContent)
+      const { wrapper } = mountProjection(as)
+      await nextTick()
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
+
+      as.value = ContentWithoutDefine
+      await nextTick()
+
+      expect(wrapper.get('.content-without-define').text()).toBe('B')
+      expect(wrapper.get('.dialog').attributes('title')).toBeUndefined()
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      expect(wrapper.get('.link-title').text()).toBe('')
+      wrapper.unmount()
+    })
+
+    it('should replace projected define when LinkContent :as switches to another content with defineLayer', async () => {
+      const as = shallowRef<unknown>(LayerLinkContent)
+      const { wrapper } = mountProjection(as)
+      await nextTick()
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+
+      as.value = ContentWithOtherDefine
+      await nextTick()
+
+      expect(wrapper.get('.content-other-define').text()).toBe('C')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('OtherDefine')
+      expect(wrapper.find('.projected-footer').exists()).toBe(false)
+      expect(wrapper.get('.link-title').text()).toBe('OtherDefine')
       wrapper.unmount()
     })
   })

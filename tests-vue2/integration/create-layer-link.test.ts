@@ -1,6 +1,6 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { createLayerLink } from 'vue-layerx'
+import { createLayerLink, defineLayer } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
 import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
@@ -327,5 +327,77 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
+  })
+
+  // Full matrix lives in tests-vue3; Vue 2 pins the key path only.
+  describe('define projection lifecycle', () => {
+    const ContentWithoutDefine = defineComponent({
+      name: 'ContentWithoutDefine',
+      setup() {
+        return () => h('div', { class: 'content-without-define' }, 'B')
+      },
+    })
+
+    function mountProjection(as: { value: unknown }) {
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+      return mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: as.value } }),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h(LinkSlot as never, { attrs: { name: 'footer' } }),
+          h(
+            'span',
+            { class: 'link-title' },
+            String(getLinkProp('title', '')),
+          ),
+        ]),
+      )
+    }
+
+    it('should clear projected define when LinkContent :as becomes undefined', async () => {
+      const as = ref<unknown>(LayerLinkContent)
+      const { root, destroy } = mountProjection(as)
+      await nextTick()
+
+      expect(root.querySelector('.form')?.textContent).toBe('form')
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromDefine',
+      )
+      expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
+
+      as.value = undefined
+      await nextTick()
+
+      expect(root.querySelector('.form')).toBeNull()
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBeNull()
+      expect(root.querySelector('.projected-footer')).toBeNull()
+      expect(root.querySelector('.projected-default')).toBeNull()
+      expect(root.querySelector('.link-title')?.textContent).toBe('')
+      destroy()
+    })
+
+    it('should clear projected define when LinkContent :as switches to content without defineLayer', async () => {
+      const as = ref<unknown>(LayerLinkContent)
+      const { root, destroy } = mountProjection(as)
+      await nextTick()
+
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromDefine',
+      )
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
+
+      as.value = ContentWithoutDefine
+      await nextTick()
+
+      expect(root.querySelector('.content-without-define')?.textContent).toBe(
+        'B',
+      )
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBeNull()
+      expect(root.querySelector('.projected-footer')).toBeNull()
+      expect(root.querySelector('.link-title')?.textContent).toBe('')
+      destroy()
+    })
   })
 })
