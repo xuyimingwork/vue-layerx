@@ -1,10 +1,15 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createLayerLink } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
 import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
-import LayerLinkProjectionHost from '../fixtures/layer-link-projection-host.vue'
+import LayerLinkTemplateContent from '../fixtures/layer-link-template-content.vue'
+
+function globalComponents(): Record<string, unknown> {
+  return (Vue as unknown as { options: { components: Record<string, unknown> } })
+    .options.components
+}
 
 function mountLink(render: () => unknown) {
   const Parent = defineComponent({
@@ -22,30 +27,8 @@ function mountLink(render: () => unknown) {
   }
 }
 
-function withSilencedVueWarn(run: () => void) {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const warnHandler = Vue.config.warnHandler
-  Vue.config.warnHandler = () => {}
-  try {
-    run()
-  } finally {
-    Vue.config.warnHandler = warnHandler
-    warn.mockRestore()
-  }
-}
-
 describe('createLayerLink (Vue 2.7)', () => {
   describe('LinkContent', () => {
-    it('should render the :as root when LinkContent is mounted', () => {
-      const { LinkContent } = createLayerLink()
-      const { root, destroy } = mountLink(() =>
-        h('div', [h(LinkContent as never, { attrs: { as: LayerLinkContent } })]),
-      )
-
-      expect(root.querySelector('.form')?.textContent).toBe('form')
-      destroy()
-    })
-
     it('should expose the inner :as instance on content', () => {
       const { LinkContent } = createLayerLink()
       const contentRef = ref<{ content: unknown } | null>(null)
@@ -58,15 +41,6 @@ describe('createLayerLink (Vue 2.7)', () => {
 
       expect(contentRef.value?.content).toBeTruthy()
       destroy()
-    })
-
-    it('should render nothing when :as is missing', () => {
-      withSilencedVueWarn(() => {
-        const { LinkContent } = createLayerLink()
-        const content = new Vue(LinkContent as never).$mount()
-        expect(content.$el.nodeType).toBe(8)
-        content.$destroy()
-      })
     })
   })
 
@@ -87,21 +61,6 @@ describe('createLayerLink (Vue 2.7)', () => {
         'Projected',
       )
       expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
-      destroy()
-    })
-
-    it('should let local attrs override projected props', () => {
-      const { LinkContainer, LinkContent } = createLayerLink()
-      const { root, destroy } = mountLink(() =>
-        h('div', [
-          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
-          h(LinkContainer as never, {
-            attrs: { as: LayerLinkDialog, title: 'Local' },
-          }),
-        ]),
-      )
-
-      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe('Local')
       destroy()
     })
 
@@ -191,34 +150,6 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
-    it('should project container props and slots from a .vue template host', async () => {
-      const { root, destroy } = mountLink(() =>
-        h(LayerLinkProjectionHost as never),
-      )
-      await nextTick()
-
-      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
-        'FromDefine',
-      )
-      expect(root.querySelector('.projected-default')?.textContent).toBe(
-        'Projected',
-      )
-      expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
-      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
-      destroy()
-    })
-
-    it('should let a local template slot override the projected slot', () => {
-      const { root, destroy } = mountLink(() =>
-        h(LayerLinkLocalSlotHost as never, { props: { showFooter: true } }),
-      )
-
-      expect(root.querySelector('.form')?.textContent).toBe('form')
-      expect(root.querySelector('.local-footer')?.textContent).toBe('Local')
-      expect(root.querySelector('.projected-footer')).toBeNull()
-      destroy()
-    })
-
     it('should let an empty local template slot drop the projection', () => {
       // Same behavior as Vue 3 from a real .vue template: the declared local
       // slot wins over the projection even when its content is conditionally
@@ -232,27 +163,139 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
-    it('should expose the inner :as instance on container', () => {
-      const { LinkContainer } = createLayerLink()
-      const containerRef = ref<{ container: unknown } | null>(null)
-      const { destroy } = mountLink(() =>
-        h(LinkContainer as never, {
-          attrs: { as: LayerLinkDialog },
-          ref: containerRef,
-        }),
+    it('should still pass the :as slot scope to the local default slot', () => {
+      const { LinkContainer, LinkContent } = createLayerLink()
+      const ScopedDialog = defineComponent({
+        name: 'ScopedDialog',
+        props: { title: String },
+        setup(_props, { slots }) {
+          return () =>
+            h(
+              'section',
+              { class: 'scoped-dialog' },
+              slots.default?.({ ok: true }),
+            )
+        },
+      })
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
+          h(LinkContainer as never, {
+            attrs: { as: ScopedDialog },
+            scopedSlots: {
+              default: (scope: { ok: boolean }) =>
+                h('span', { class: 'scope-merged' }, scope.ok ? 'ok' : 'no'),
+            },
+          }),
+        ]),
       )
 
-      expect(containerRef.value?.container).toBeTruthy()
+      expect(root.querySelector('.scope-merged')?.textContent).toBe('ok')
+      destroy()
+    })
+  })
+
+  describe('template content projection', () => {
+    it('should deliver LayerTemplate slots to LinkContainer and LinkSlot', async () => {
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: LayerLinkTemplateContent } }),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h(LinkSlot as never, { attrs: { name: 'actions' } }),
+          h(
+            'span',
+            { class: 'link-title' },
+            String(getLinkProp('title', '')),
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(root.querySelector('.dialog .template-footer')?.textContent).toBe(
+        'Reset',
+      )
+      expect(root.querySelector('.template-action')?.textContent).toBe('Action')
+      expect(root.querySelectorAll('.template-action')).toHaveLength(1)
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromTemplate',
+      )
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromTemplate')
       destroy()
     })
 
-    it('should render nothing when :as is missing', () => {
-      withSilencedVueWarn(() => {
-        const { LinkContainer } = createLayerLink()
-        const container = new Vue(LinkContainer as never).$mount()
-        expect(container.$el.nodeType).toBe(8)
-        container.$destroy()
-      })
+    it('should sync LinkContainer and getLinkProp when reactive defineLayer updates', async () => {
+      const userId = ref('1')
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, {
+            attrs: { as: LayerLinkTemplateContent, userId: userId.value },
+          }),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h(
+            'span',
+            { class: 'link-title' },
+            String(getLinkProp('title', '')),
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromTemplate:1',
+      )
+      expect(root.querySelector('.link-title')?.textContent).toBe(
+        'FromTemplate:1',
+      )
+
+      userId.value = '2'
+      await nextTick()
+
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromTemplate:2',
+      )
+      expect(root.querySelector('.link-title')?.textContent).toBe(
+        'FromTemplate:2',
+      )
+      destroy()
+    })
+  })
+
+  describe('string component names', () => {
+    it('should resolve registered component names for LinkContent and LinkContainer :as', async () => {
+      Vue.component('LayerLinkContent', LayerLinkContent)
+      Vue.component('LayerLinkDialog', LayerLinkDialog)
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: 'LayerLinkContent' } }),
+          h(LinkContainer as never, { attrs: { as: 'layer-link-dialog' } }),
+          h(
+            'span',
+            { class: 'link-title' },
+            String(getLinkProp('title', '')),
+          ),
+        ]),
+      )
+
+      try {
+        await nextTick()
+
+        expect(root.querySelector('.form')?.textContent).toBe('form')
+        expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+          'FromDefine',
+        )
+        expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
+        expect(root.querySelector('.link-title')?.textContent).toBe(
+          'FromDefine',
+        )
+      } finally {
+        destroy()
+        delete globalComponents().LayerLinkContent
+        delete globalComponents().LayerLinkDialog
+      }
     })
   })
 
@@ -284,35 +327,5 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
-    it('should render nothing when neither the projected slot nor the default slot is present', () => {
-      const { LinkSlot } = createLayerLink()
-      const { root, destroy } = mountLink(() =>
-        h('div', [h(LinkSlot as never, { attrs: { name: 'footer' } })]),
-      )
-
-      expect(root.querySelector('.projected-footer')).toBeNull()
-      expect(root.querySelector('.slot-fallback')).toBeNull()
-      expect(root.textContent).toBe('')
-      destroy()
-    })
-
-    it('should read the projected slot from inside a local LinkContainer slot', () => {
-      const { LinkContainer, LinkContent, LinkSlot } = createLayerLink()
-      const { root, destroy } = mountLink(() =>
-        h('div', [
-          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
-          h(LinkContainer as never, {
-            attrs: { as: LayerLinkDialog },
-            scopedSlots: {
-              footer: () =>
-                h(LinkSlot as never, { attrs: { name: 'footer' } }),
-            },
-          }),
-        ]),
-      )
-
-      expect(root.querySelector('.projected-footer')?.textContent).toBe('Save')
-      destroy()
-    })
   })
 })

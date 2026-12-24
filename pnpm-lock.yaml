@@ -244,6 +244,9 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.4(jsdom@26.1.0)
+      vue-router:
+        specifier: 3.6.5
+        version: 3.6.5(vue@2.7.16)
       vue-template-compiler:
         specifier: ^2.7.16
         version: 2.7.16
@@ -4976,7 +4979,6 @@ packages:
       vue: ^2
     dependencies:
       vue: 2.7.16
-    dev: false
 
   /vue-router@4.6.5(vue@3.5.34):
     resolution: {integrity: sha512-HBoGqixpB2ej1kI17NotdOatUdKIsi3yfOQ5vhwAhcoHk90+JtwtIy7MEeOqdPi1+npmQVMEu5F+Hvw+3TU48w==}

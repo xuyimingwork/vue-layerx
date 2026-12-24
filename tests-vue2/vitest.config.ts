@@ -25,6 +25,13 @@ export default defineConfig({
       junit: '../reports/vue2.junit.xml',
       json: '../reports/test-stats/vue2.json',
     },
+    // Inline vue-router so its `vue` imports go through the alias below and
+    // share this package's Vue 2.7 runtime (composables need getCurrentInstance).
+    server: {
+      deps: {
+        inline: [/vue-router/],
+      },
+    },
     typecheck: {
       enabled: true,
       include: ['./typecheck/**/*.test-d.ts'],

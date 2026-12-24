@@ -7,14 +7,19 @@ import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
 import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
 import LayerLinkProjectionHost from '../fixtures/layer-link-projection-host.vue'
 import LayerLinkPropContent from '../fixtures/layer-link-prop-content.vue'
+import LayerLinkTemplateContent from '../fixtures/layer-link-template-content.vue'
 
-function mountLink(render: () => unknown) {
+function mountLink(
+  render: () => unknown,
+  options?: Parameters<typeof mount>[1],
+) {
   return mount(
     defineComponent({
       setup() {
         return render
       },
     }),
+    options,
   )
 }
 
@@ -377,6 +382,84 @@ describe('createLayerLink', () => {
 
       expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
       expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      wrapper.unmount()
+    })
+  })
+
+  describe('template content projection', () => {
+    it('should deliver LayerTemplate slots to LinkContainer and LinkSlot', async () => {
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkTemplateContent }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h(LinkSlot, { name: 'actions' }),
+          h('span', { class: 'link-title' }, getLinkProp('title', '')),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.dialog .template-footer').text()).toBe('Reset')
+      expect(wrapper.get('.template-action').text()).toBe('Action')
+      expect(wrapper.findAll('.template-action')).toHaveLength(1)
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromTemplate')
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate')
+      wrapper.unmount()
+    })
+
+    it('should sync LinkContainer and getLinkProp when reactive defineLayer updates', async () => {
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const userId = ref('1')
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, {
+            as: LayerLinkTemplateContent,
+            userId: userId.value,
+          }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h('span', { class: 'link-title' }, getLinkProp('title', '')),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromTemplate:1')
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate:1')
+
+      userId.value = '2'
+      await nextTick()
+
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromTemplate:2')
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate:2')
+      wrapper.unmount()
+    })
+  })
+
+  describe('string component names', () => {
+    it('should resolve registered component names for LinkContent and LinkContainer :as', async () => {
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+
+      const wrapper = mountLink(
+        () =>
+          h('div', [
+            h(LinkContent, { as: 'LayerLinkContent' }),
+            h(LinkContainer, { as: 'layer-link-dialog' }),
+            h('span', { class: 'link-title' }, getLinkProp('title', '')),
+          ]),
+        {
+          global: {
+            components: { LayerLinkContent, LayerLinkDialog },
+          },
+        },
+      )
+      await nextTick()
+
+      expect(wrapper.get('.form').text()).toBe('form')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromDefine')
+      expect(wrapper.get('.projected-footer').text()).toBe('Save')
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
       wrapper.unmount()
     })
   })
