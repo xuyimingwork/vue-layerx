@@ -36,6 +36,13 @@ export default defineConfig({
       // Vue 2.7-only internals (excluded from main unit vitest)
       './src/**/__test__/**/*.vue2.test.ts',
     ],
+    // Inline vue-router so its `vue` imports go through the alias above and
+    // share this package's Vue 2.7 runtime (composables need getCurrentInstance).
+    server: {
+      deps: {
+        inline: [/vue-router/],
+      },
+    },
     coverage: {
       provider: 'v8',
       reportsDirectory: './coverage/integration-vue2',
