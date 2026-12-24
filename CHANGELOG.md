@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0-beta.2] - 2026-12-24
+
 ### Added
 
 - **`getLink`** — `createLayerLink` 新增整组读取入口：`getLink().props` / `getLink().slots` 返回当前投递出的容器 props / slots（无投递时均为空对象，不做默认值回落），供 `v-bind` 透传、`h(Comp, props, slots)` 转发或判断具名槽是否存在。`props` / `slots` 为 getter，需在读取处直接取用（解构为当次快照）以保持响应式；与 `getLinkProp` / `LinkSlot` 分工：后者是带默认值 / 回落的位置化消费入口。
@@ -22,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`createLayerLink` 文档术语** — 「投影」统一改称「投递」（`LinkContainer` 接收投递的配置、`getLink` / `getLinkProp` / `LinkSlot` 读取投递出的配置），公开 API 不变。
+
+### Notes
+
+- Install beta: `pnpm add vue-layerx@beta` or `vue-layerx@1.4.0-beta.2`
+- 无公开 API breaking（相对 1.4.0-beta.1）；新增 `getLink` / `LinkData`，修复 `getLinkProp` 对 `null` 的处理、Vue 2 下 `LinkSlot` 多节点回落及空 `model` / `message` 回落；稳定后发布 `1.4.0`
 
 ## [1.4.0-beta.1] - 2026-12-24
 
@@ -515,7 +522,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.1...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.2...HEAD
+[1.4.0-beta.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.1...v1.4.0-beta.2
 [1.4.0-beta.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0-beta.1
 [1.3.3]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.1...v1.3.2
