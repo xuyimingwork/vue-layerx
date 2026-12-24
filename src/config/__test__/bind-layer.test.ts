@@ -185,6 +185,21 @@ describe('bindLayerTree', () => {
     expect(bound).toEqual({})
   })
 
+  it('should fall back to the default model when container.model is empty', () => {
+    const bound = bindLayer({
+      fragment: {
+        container: { component: Container, model: '' },
+      },
+      visible: true,
+      close: vi.fn(),
+      toContainerProps: identity,
+      toContentProps: identity,
+    })
+
+    expect(bound.container.props.modelValue).toBe(true)
+    expect(bound.container.props['onUpdate:modelValue']).toBeTypeOf('function')
+  })
+
   it('should default missing props on container and content', () => {
     const bound = bindLayer({
       fragment: {

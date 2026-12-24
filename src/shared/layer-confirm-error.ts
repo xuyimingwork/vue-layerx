@@ -18,7 +18,7 @@ export class LayerConfirmError extends Error {
   }) {
     const { code, result, message } = options
     super(
-      message ??
+      message ||
         (code === 'busy'
           ? 'confirm() rejected: layer is already open or confirming'
           : `confirm() rejected: closed via ${result!.source}`),

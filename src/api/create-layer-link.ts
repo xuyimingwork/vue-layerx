@@ -166,7 +166,8 @@ export function createLayerLink(): LayerLink {
     name: string,
     defaultValue?: T,
   ): T | undefined {
-    return (getLink().props[name] as T | undefined) ?? defaultValue
+    const value = getLink().props[name]
+    return (value === undefined ? defaultValue : value) as T | undefined
   }
 
   /**

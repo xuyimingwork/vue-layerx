@@ -82,7 +82,7 @@ export function bindLayer(ctx: {
   if (!containerComponent) return {}
 
   const contentComponent = content.component
-  const model = container.model ?? DEFAULT_CONTAINER_MODEL
+  const model = container.model || DEFAULT_CONTAINER_MODEL
 
   const containerBound = {
     component: containerComponent,

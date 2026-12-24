@@ -316,6 +316,33 @@ describe('createLayerLink', () => {
       wrapper.unmount()
     })
 
+    it('should pass null getLinkProp through without applying the default', async () => {
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const NullTitleContent = defineComponent({
+        name: 'NullTitleContent',
+        setup() {
+          defineLayer({ props: { title: null } })
+          return () => h('span', { class: 'null-content' }, 'content')
+        },
+      })
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: NullTitleContent }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h(
+            'span',
+            { class: 'link-null' },
+            String(getLinkProp('title', 'fallback')),
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.link-null').text()).toBe('null')
+      wrapper.unmount()
+    })
+
     it('should still pass the :as slot scope to the local default slot', () => {
       const { LinkContainer, LinkContent } = createLayerLink()
 
