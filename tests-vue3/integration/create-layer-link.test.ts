@@ -518,6 +518,84 @@ describe('createLayerLink', () => {
     })
   })
 
+  describe('getLink', () => {
+    it('should expose peeled container props and slots as a whole', async () => {
+      const { LinkContainer, LinkContent, getLink } = createLayerLink()
+
+      const snapshot = createLayerLink()
+      expect(snapshot.getLink().props).toEqual({})
+      expect(snapshot.getLink().slots).toEqual({})
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: LayerLinkContent }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h('span', { class: 'link-title' }, String(getLink().props.title)),
+          h(
+            'span',
+            { class: 'link-missing' },
+            String(getLink().props.missing),
+          ),
+          h(
+            'span',
+            { class: 'link-footer-exists' },
+            String(typeof getLink().slots.footer),
+          ),
+          h(
+            'span',
+            { class: 'link-actions-exists' },
+            String(typeof getLink().slots.actions),
+          ),
+          h('div', { class: 'link-direct-slot' }, [
+            getLink().slots.footer?.(),
+          ]),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromDefine')
+      expect(wrapper.get('.link-missing').text()).toBe('undefined')
+      expect(wrapper.get('.link-footer-exists').text()).toBe('function')
+      expect(wrapper.get('.link-actions-exists').text()).toBe('undefined')
+      expect(wrapper.get('.link-direct-slot .projected-footer').text()).toBe(
+        'Save',
+      )
+      wrapper.unmount()
+    })
+
+    it('should stay reactive when a stored getLink() result is read after defineLayer updates', async () => {
+      const { LinkContainer, LinkContent, getLink } = createLayerLink()
+      const userId = ref('1')
+      const link = getLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, {
+            as: LayerLinkTemplateContent,
+            userId: userId.value,
+          }),
+          h(LinkContainer, { as: LayerLinkDialog }),
+          h('span', { class: 'link-title' }, String(link.props.title)),
+          h(
+            'span',
+            { class: 'link-has-actions' },
+            String(Boolean(link.slots.actions)),
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate:1')
+      expect(wrapper.get('.link-has-actions').text()).toBe('true')
+
+      userId.value = '2'
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate:2')
+      wrapper.unmount()
+    })
+  })
+
   describe('LinkSlot', () => {
     it('should render the projected named slot when LinkContent has defined it', () => {
       const { LinkContent, LinkSlot } = createLayerLink()

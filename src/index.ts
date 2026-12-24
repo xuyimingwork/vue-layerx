@@ -9,6 +9,7 @@ export type {
   LayerDefine,
   LayerLink,
   LinkAs,
+  LinkData,
   LinkPropGetter,
   LayerConfigContent,
   LayerConfigContainer,

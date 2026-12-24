@@ -154,6 +154,7 @@ function createLayerLink(): LayerLink
 | `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；投影 `defineLayer` 的容器 props / slots，本地同名 attrs / slots 覆盖投影 | `Component` |
 | `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；无投影时回落到自身 `default` 插槽 | `Component` |
 | `getLinkProp` | 按 `name` 读取投影出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
+| `getLink` | 一次读取投影出的整组容器 `props` 与 `slots`；缺失时为空对象，不做回落（默认值 / 回落见 `getLinkProp` / `LinkSlot`）；返回对象上的 `props` / `slots` 是 getter，读取位置决定响应式，解构得到当次快照 | `() => LinkData` |
 
 ### 类型
 

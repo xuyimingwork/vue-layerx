@@ -683,13 +683,15 @@ If you only want to read a specific slot or prop, keep `LinkContent` to collect 
 <script setup lang="ts">
 import { createLayerLink } from 'vue-layerx'
 
-const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
 </script>
 
 <template>
   <h1>{{ getLinkProp('title', 'User detail') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
+  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} / undefined -->
+  <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
 

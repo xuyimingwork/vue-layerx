@@ -12,6 +12,7 @@ import type {
   LooseProps,
   PropsOf,
 } from './config-raw'
+import type { LayerProps, LayerSlotRender } from './config'
 import type { LayerCloseOptions, LayerConfirmResult } from './confirm'
 
 /** Local shim — Vue 2.7 has no MaybeRefOrGetter in its public types. */
@@ -142,14 +143,26 @@ export type LinkPropGetter = {
 }
 
 /**
+ * `createLayerLink`'s `getLink`: peeled container props + slots for the current
+ * projection. Missing values are empty objects; no fallback / default value is
+ * applied (`getLinkProp` / `LinkSlot` do that). Fields are read through getters,
+ * so read them at the use site (template / render / computed); destructuring is
+ * a one-shot snapshot.
+ */
+export interface LinkData {
+  readonly props: Readonly<LayerProps>
+  readonly slots: Readonly<Record<string, LayerSlotRender>>
+}
+
+/**
  * Returned by `createLayerLink()`.
  * One link ↔ one content root: `LinkContent` writes via `defineLayer` /
- * `LayerTemplate`; `LinkContainer` / `LinkSlot` / `getLinkProp` read peeled
- * container props + slots.
+ * `LayerTemplate`; `LinkContainer` / `LinkSlot` / `getLinkProp` / `getLink`
+ * read peeled container props + slots.
  *
  * @example
  * ```ts
- * const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+ * const { LinkContainer, LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
  * ```
  */
 export type LayerLink = {
@@ -157,4 +170,5 @@ export type LayerLink = {
   LinkContent: Component
   LinkSlot: Component
   getLinkProp: LinkPropGetter
+  getLink: () => LinkData
 }

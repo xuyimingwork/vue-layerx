@@ -781,13 +781,15 @@ If you only want to read a specific slot or prop, keep `LinkContent` to collect 
 <script setup lang="ts">
 import { createLayerLink } from 'vue-layerx'
 
-const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
 </script>
 
 <template>
   <h1>{{ getLinkProp('title', 'User detail') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
+  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} / undefined -->
+  <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
 
@@ -1073,6 +1075,7 @@ function createLayerLink(): LayerLink
 | `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; projects `defineLayer` container props / slots, with local attrs / slots of the same name overriding the projection | `Component` |
 | `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own `default` slot when nothing is projected | `Component` |
 | `getLinkProp` | Reads a projected container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
+| `getLink` | Reads the projected container `props` and `slots` as a whole; empty objects when nothing is projected, with no fallback (use `getLinkProp` / `LinkSlot` for defaults / fallbacks); `props` / `slots` on the returned object are getters, so reading them at the use site stays reactive while destructuring yields a one-shot snapshot | `() => LinkData` |
 
 ### Types
 

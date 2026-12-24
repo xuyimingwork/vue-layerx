@@ -18,7 +18,8 @@ function flushPromises() {
 
 describe('createLayerLink with Vapor components', () => {
   it('should link vapor content and vapor container through defineLayer props and LayerTemplate slots', async () => {
-    const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+    const { LinkContainer, LinkContent, LinkSlot, getLinkProp, getLink } =
+      createLayerLink()
     const userId = ref('1')
 
     const Host = defineComponent({
@@ -29,6 +30,16 @@ describe('createLayerLink with Vapor components', () => {
             h(LinkContent, { as: VaporLinkContent, userId: userId.value }),
             h(LinkContainer, { as: VaporLinkDialog }),
             h('span', { class: 'link-title' }, String(getLinkProp('title', ''))),
+            h(
+              'span',
+              { class: 'link-getlink-title' },
+              String(getLink().props.title ?? ''),
+            ),
+            h(
+              'span',
+              { class: 'link-getlink-actions' },
+              typeof getLink().slots.actions,
+            ),
             h(LinkSlot, { name: 'actions' }),
           ])
       },
@@ -57,6 +68,12 @@ describe('createLayerLink with Vapor components', () => {
         'action',
       )
       expect(container.querySelector('.link-title')?.textContent).toBe('Vapor:1')
+      expect(
+        container.querySelector('.link-getlink-title')?.textContent,
+      ).toBe('Vapor:1')
+      expect(
+        container.querySelector('.link-getlink-actions')?.textContent,
+      ).toBe('function')
 
       userId.value = '2'
       await nextTick()
@@ -66,6 +83,9 @@ describe('createLayerLink with Vapor components', () => {
         container.querySelector('.vapor-link-dialog')?.getAttribute('data-title'),
       ).toBe('Vapor:2')
       expect(container.querySelector('.link-title')?.textContent).toBe('Vapor:2')
+      expect(
+        container.querySelector('.link-getlink-title')?.textContent,
+      ).toBe('Vapor:2')
     } finally {
       app.unmount()
       container.remove()

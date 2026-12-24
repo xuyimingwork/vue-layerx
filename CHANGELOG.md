@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`getLink`** — `createLayerLink` 新增整组读取入口：`getLink().props` / `getLink().slots` 返回当前投影剥出的容器 props / slots（缺失时为空对象，不做回落），供 `v-bind` 透传、`h(Comp, props, slots)` 转发或判断具名槽是否存在。与 `getLinkProp` / `LinkSlot` 分工：后者是带默认值 / 回落的位置化消费入口。
+
 ## [1.4.0-beta.1] - 2026-12-24
 
 ### Added

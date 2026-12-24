@@ -150,6 +150,47 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
+    it('should expose peeled container props and slots via getLink', async () => {
+      const { LinkContainer, LinkContent, getLink } = createLayerLink()
+      const empty = createLayerLink()
+      expect(empty.getLink().props).toEqual({})
+      expect(empty.getLink().slots).toEqual({})
+
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h(LinkContent as never, { attrs: { as: LayerLinkContent } }),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h('span', { class: 'link-title' }, String(getLink().props.title)),
+          h(
+            'span',
+            { class: 'link-missing' },
+            String(getLink().props.missing),
+          ),
+          h(
+            'span',
+            { class: 'link-footer-exists' },
+            typeof getLink().slots.footer,
+          ),
+          h(
+            'span',
+            { class: 'link-actions-exists' },
+            typeof getLink().slots.actions,
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromDefine')
+      expect(root.querySelector('.link-missing')?.textContent).toBe('undefined')
+      expect(root.querySelector('.link-footer-exists')?.textContent).toBe(
+        'function',
+      )
+      expect(root.querySelector('.link-actions-exists')?.textContent).toBe(
+        'undefined',
+      )
+      destroy()
+    })
+
     it('should let an empty local template slot drop the projection', () => {
       // Same behavior as Vue 3 from a real .vue template: the declared local
       // slot wins over the projection even when its content is conditionally

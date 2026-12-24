@@ -45,6 +45,7 @@ export type {
   LayerDefine,
   LayerLink,
   LinkAs,
+  LinkData,
   LinkPropGetter,
   LayerHost,
   MaybeRefOrGetter,

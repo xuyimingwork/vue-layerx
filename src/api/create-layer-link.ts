@@ -9,7 +9,7 @@ import {
 } from 'vue'
 import { mergeFragment } from '@/config/fragment'
 import { mergeNodeContainer, mergeProps } from '@/config/node'
-import type { LayerLink, LinkAs } from '@/types'
+import type { LayerLink, LinkAs, LinkData } from '@/types'
 import type {
   LayerConfigNodeContainer,
   LayerProps,
@@ -49,7 +49,7 @@ const asProp = {
  *
  * @example
  * ```ts
- * const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+ * const { LinkContainer, LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
  * ```
  */
 export function createLayerLink(): LayerLink {
@@ -169,5 +169,22 @@ export function createLayerLink(): LayerLink {
     return (containerNode.value.props?.[name] as T | undefined) ?? defaultValue
   }
 
-  return { LinkContainer, LinkContent, LinkSlot, getLinkProp }
+  /**
+   * Read the current projection as a whole: peeled container `props` and
+   * `slots`, empty objects when nothing is projected. No fallback is applied;
+   * use `getLinkProp` / `LinkSlot` for defaults. `props` / `slots` are getters
+   * so reading them at the use site stays reactive (destructuring is one-shot).
+   */
+  function getLink(): LinkData {
+    return {
+      get props() {
+        return containerNode.value.props ?? {}
+      },
+      get slots() {
+        return containerNode.value.slots ?? {}
+      },
+    }
+  }
+
+  return { LinkContainer, LinkContent, LinkSlot, getLinkProp, getLink }
 }

@@ -683,13 +683,15 @@ const { LinkContainer, LinkContent } = createLayerLink()
 <script setup lang="ts">
 import { createLayerLink } from 'vue-layerx'
 
-const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
 </script>
 
 <template>
   <h1>{{ getLinkProp('title', '用户详情') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
+  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时为空对象 / undefined -->
+  <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
 

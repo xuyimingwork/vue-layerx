@@ -781,13 +781,15 @@ const { LinkContainer, LinkContent } = createLayerLink()
 <script setup lang="ts">
 import { createLayerLink } from 'vue-layerx'
 
-const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
 </script>
 
 <template>
   <h1>{{ getLinkProp('title', '用户详情') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
+  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时为空对象 / undefined -->
+  <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
 
@@ -1073,6 +1075,7 @@ function createLayerLink(): LayerLink
 | `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；投影 `defineLayer` 的容器 props / slots，本地同名 attrs / slots 覆盖投影 | `Component` |
 | `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；无投影时回落到自身 `default` 插槽 | `Component` |
 | `getLinkProp` | 按 `name` 读取投影出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
+| `getLink` | 一次读取投影出的整组容器 `props` 与 `slots`；缺失时为空对象，不做回落（默认值 / 回落见 `getLinkProp` / `LinkSlot`）；返回对象上的 `props` / `slots` 是 getter，读取位置决定响应式，解构得到当次快照 | `() => LinkData` |
 
 ### 类型
 
