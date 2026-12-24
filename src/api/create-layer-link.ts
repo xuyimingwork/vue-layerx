@@ -16,6 +16,7 @@ import type {
   LayerSlotRender,
 } from '@/types/config'
 import { toValue, useAttrs } from '@/compat'
+import { createKeepAliveStore } from '@/runtime/keep-alive-store'
 import { provideLayerDefine } from '@/runtime/layer-define'
 import { withLayerStore } from '@/runtime/layer-store'
 import {
@@ -32,7 +33,9 @@ const asProp = {
  * Container / Slot read peeled container props + slots.
  *
  * One link ↔ one content root. Create per business instance; avoid a module-level
- * singleton unless you intentionally share one channel.
+ * singleton unless you intentionally share one channel. When several `LinkContent`
+ * instances share a link (e.g. cached by `KeepAlive`), only the currently active one
+ * projects: deactivation clears the projection, reactivation restores its own store.
  *
  * Template ref on the shell stays on `LinkContainer` / `LinkContent`.
  * Read the inner `:as` instance from `container` / `content` on that shell.
@@ -50,17 +53,24 @@ const asProp = {
  * ```
  */
 export function createLayerLink(): LayerLink {
-  const store = withLayerStore(reactive({}), 'define')
-  const containerNode = computed<LayerConfigNodeContainer>(
-    () => mergeFragment(store['define:template'], store.define).container ?? {},
+  // One define store per LinkContent setup scope (stable across KeepAlive).
+  const { store, useScopeStore } = createKeepAliveStore(() =>
+    withLayerStore(reactive({}), 'define'),
   )
+  const containerNode = computed<LayerConfigNodeContainer>(() => {
+    return store.value
+      ? mergeFragment(store.value['define:template'], store.value.define).container ?? {}
+      : {}
+  })
 
   const LinkContent = defineComponent({
     name: 'LinkContent',
     inheritAttrs: false,
     props: { as: asProp },
     setup(props, { slots, expose }) {
+      const store = useScopeStore()
       provideLayerDefine(store)
+
       const attrs = useAttrs()
       const content = shallowRef<ComponentPublicInstance | Element | null>(null)
       expose({ content })
