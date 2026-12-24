@@ -9,7 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`getLink`** — `createLayerLink` 新增整组读取入口：`getLink().props` / `getLink().slots` 返回当前投影剥出的容器 props / slots（缺失时为空对象，不做回落），供 `v-bind` 透传、`h(Comp, props, slots)` 转发或判断具名槽是否存在。与 `getLinkProp` / `LinkSlot` 分工：后者是带默认值 / 回落的位置化消费入口。
+- **`getLink`** — `createLayerLink` 新增整组读取入口：`getLink().props` / `getLink().slots` 返回当前投递出的容器 props / slots（无投递时均为空对象，不做默认值回落），供 `v-bind` 透传、`h(Comp, props, slots)` 转发或判断具名槽是否存在。`props` / `slots` 为 getter，需在读取处直接取用（解构为当次快照）以保持响应式；与 `getLinkProp` / `LinkSlot` 分工：后者是带默认值 / 回落的位置化消费入口。
+- **`LinkData`** — `getLink()` 返回值类型；公开导出。
+
+### Fixed
+
+- **`getLinkProp` 保留 `null`** — 仅在投递值为 `undefined` 时回落 `defaultValue`；投递的 `null` 原样返回（不再被 `??` 当成缺失）。
+- **Vue 2 下 `LinkSlot` 回落多节点根** — 无投递时回落到自身 `default` 插槽，多节点回落现在会被规范化为单根包裹，避免 Vue 2 多根限制；同时按 key 判断投递槽是否存在，投递了空插槽时不再误回落。内部 `compat` 的 `toComponentRoot` 更名为 `normalizeComponentRoot`（无公开 API 变更）。
+- **`container.model` 为空字符串时回落默认 `modelValue`** — `bindLayer` 改为 `container.model || DEFAULT_CONTAINER_MODEL`，空串 `model: ''` 不再直接作为显隐 prop 名。
+- **`LayerConfirmError` 空 `message` 回落默认文案** — 传入 `message: ''` 时改用内置默认消息，而非抛出空消息的 Error。
+
+### Changed
+
+- **`createLayerLink` 文档术语** — 「投影」统一改称「投递」（`LinkContainer` 接收投递的配置、`getLink` / `getLinkProp` / `LinkSlot` 读取投递出的配置），公开 API 不变。
 
 ## [1.4.0-beta.1] - 2026-12-24
 
