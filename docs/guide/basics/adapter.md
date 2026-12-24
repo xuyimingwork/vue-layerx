@@ -61,7 +61,7 @@ const useLayer = createLayer(ElDialog, {
       ? { ...f, container: { ...f.container, component: LayerNoContainer } }
       : f,
 })
-useLayer(UserDialog) // LayerNoContainer + props 投影，不再外套一层 Dialog
+useLayer(UserDialog) // LayerNoContainer + props 透传，不再外套一层 Dialog
 useLayer(UserForm)   // 普通 ElDialog + 内容
 ```
 

@@ -39,7 +39,7 @@ export default {
     sameReviewInline: 'Same ReviewPanel · Inline (Sidebar Actions)',
     openInLayerFooter: 'Open in Layer (Horizontal Footer)',
     defaultNoteTitle: 'Edit Note',
-    defaultNoteText: 'Same action bar: inline on page, projected into footer in layer.',
+    defaultNoteText: 'Same action bar: inline on page, delivered into footer in layer.',
     preview: 'Preview',
     save: 'Save',
     reviewTitlePrefix: 'Review · ',

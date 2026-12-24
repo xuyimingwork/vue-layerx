@@ -122,7 +122,7 @@ messageBox.bindHost()
 
 这和模板里 `append-to-body` 的 `<ElDialog>` 一样：页被缓存藏起时，开着的层可能仍浮在 `body` 上。需要时把 Host 放在 `keep-alive` 之外的布局壳上，或在页内 `onDeactivated` 里自行 `close()`。
 
-`createLayerLink` 的投影另有一层语义：同一时刻只投影当前激活的 `LinkContent`。若内容被 `keep-alive` 缓存，失活时投影清空（`LinkSlot` 回落默认槽、`getLinkProp` 回落默认值、`getLink()` 返回空 `props` / `slots`），再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
+`createLayerLink` 单独约定：同一时刻只有当前激活的 `LinkContent` 会投递配置。若内容被 `keep-alive` 缓存，失活时清空已投递的配置（`LinkSlot` 回落默认槽、`getLinkProp` 回落默认值、`getLink()` 返回空 `props` / `slots`），再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
 
 ## 下一步
 

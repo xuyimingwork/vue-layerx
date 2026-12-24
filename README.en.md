@@ -727,7 +727,7 @@ dialog.open({ props: { id: 1 } })
 
 When you later split it into a pure form, just remove `LayerNoContainer` and the outer `el-dialog`; callers need no changes.
 
-> - The visibility prop (per `model`, default `modelValue`) is projected onto the content component; the inner dialog's visibility field must share the `model` name, otherwise align them with `defineLayer({ component: LayerNoContainer, model: 'visible' })`;
+> - The visibility prop (per `model`, default `modelValue`) is passed through to the content component; the inner dialog's visibility field must share the `model` name, otherwise align them with `defineLayer({ component: LayerNoContainer, model: 'visible' })`;
 > - If you have many such all-in-one components, you can also create a dedicated composable with `createLayer(LayerNoContainer)`, or specify it per instance with `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 Related API: [LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
@@ -788,7 +788,7 @@ const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
   <h1>{{ getLinkProp('title', 'User detail') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
-  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} / undefined -->
+  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} for both -->
   <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
@@ -1061,7 +1061,7 @@ After switching to `LayerNoContainer`:
 
 ### createLayerLink
 
-Creates a declarative projection channel that delivers the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` projects at a time: when a `KeepAlive`-cached content deactivates its projection is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
+Creates a declarative delivery channel that passes the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` delivers config at a time: when a `KeepAlive`-cached content deactivates, its delivered config is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
 
 ```ts
 function createLayerLink(): LayerLink
@@ -1072,10 +1072,10 @@ function createLayerLink(): LayerLink
 | Name | Description | Type |
 | --- | --- | --- |
 | `LinkContent` | Content shell: `:as` is a content component or a registered component name; Vue 3 also accepts a VNode (e.g. the `Component` from a `RouterView` slot) | `Component` |
-| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; projects `defineLayer` container props / slots, with local attrs / slots of the same name overriding the projection | `Component` |
-| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own `default` slot when nothing is projected | `Component` |
-| `getLinkProp` | Reads a projected container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
-| `getLink` | Reads the projected container `props` and `slots` as a whole; empty objects when nothing is projected, with no fallback (use `getLinkProp` / `LinkSlot` for defaults / fallbacks); `props` / `slots` on the returned object are getters, so reading them at the use site stays reactive while destructuring yields a one-shot snapshot | `() => LinkData` |
+| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; receives the container props / slots delivered by `defineLayer`, with local attrs / slots of the same name overriding the delivered config | `Component` |
+| `LinkSlot` | Renders the delivered named container slot for `name`; falls back to its own `default` slot when nothing is delivered | `Component` |
+| `getLinkProp` | Reads a delivered container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
+| `getLink` | Reads the delivered container `props` and `slots`; both are empty objects when nothing is delivered, with no default fallback (use `getLinkProp` / `LinkSlot` for defaults). Read `getLink().props` / `.slots` directly to stay reactive; destructuring only yields a one-shot snapshot | `() => LinkData` |
 
 ### Types
 

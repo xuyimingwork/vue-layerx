@@ -140,7 +140,7 @@ After switching to `LayerNoContainer`:
 
 ### createLayerLink
 
-Creates a declarative projection channel that delivers the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` projects at a time: when a `KeepAlive`-cached content deactivates its projection is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
+Creates a declarative delivery channel that passes the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` delivers config at a time: when a `KeepAlive`-cached content deactivates, its delivered config is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
 
 ```ts
 function createLayerLink(): LayerLink
@@ -151,10 +151,10 @@ function createLayerLink(): LayerLink
 | Name | Description | Type |
 | --- | --- | --- |
 | `LinkContent` | Content shell: `:as` is a content component or a registered component name; Vue 3 also accepts a VNode (e.g. the `Component` from a `RouterView` slot) | `Component` |
-| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; projects `defineLayer` container props / slots, with local attrs / slots of the same name overriding the projection | `Component` |
-| `LinkSlot` | Renders the projected named container slot for `name`; falls back to its own `default` slot when nothing is projected | `Component` |
-| `getLinkProp` | Reads a projected container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
-| `getLink` | Reads the projected container `props` and `slots` as a whole; empty objects when nothing is projected, with no fallback (use `getLinkProp` / `LinkSlot` for defaults / fallbacks); `props` / `slots` on the returned object are getters, so reading them at the use site stays reactive while destructuring yields a one-shot snapshot | `() => LinkData` |
+| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; receives the container props / slots delivered by `defineLayer`, with local attrs / slots of the same name overriding the delivered config | `Component` |
+| `LinkSlot` | Renders the delivered named container slot for `name`; falls back to its own `default` slot when nothing is delivered | `Component` |
+| `getLinkProp` | Reads a delivered container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
+| `getLink` | Reads the delivered container `props` and `slots`; both are empty objects when nothing is delivered, with no default fallback (use `getLinkProp` / `LinkSlot` for defaults). Read `getLink().props` / `.slots` directly to stay reactive; destructuring only yields a one-shot snapshot | `() => LinkData` |
 
 ### Types
 

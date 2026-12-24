@@ -629,7 +629,7 @@ dialog.open({ props: { id: 1 } })
 
 日后拆成纯表单时，去掉 `LayerNoContainer` 与外层 `el-dialog` 即可，调用方无需改动。
 
-> - 显隐 props（按 `model`，默认 `modelValue`）会投影到内容组件上，内部弹窗的显隐字段需与 `model` 同名，否则用 `defineLayer({ component: LayerNoContainer, model: 'visible' })` 对齐；
+> - 显隐 props（按 `model`，默认 `modelValue`）会透传到内容组件上，内部弹窗的显隐字段需与 `model` 同名，否则用 `defineLayer({ component: LayerNoContainer, model: 'visible' })` 对齐；
 > - 同类单体较多时，也可以创建专属组合式函数 `createLayer(LayerNoContainer)`，或在实例上指定 `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
@@ -690,7 +690,7 @@ const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
   <h1>{{ getLinkProp('title', '用户详情') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
-  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时为空对象 / undefined -->
+  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时均为空对象 -->
   <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```

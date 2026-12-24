@@ -727,7 +727,7 @@ dialog.open({ props: { id: 1 } })
 
 日后拆成纯表单时，去掉 `LayerNoContainer` 与外层 `el-dialog` 即可，调用方无需改动。
 
-> - 显隐 props（按 `model`，默认 `modelValue`）会投影到内容组件上，内部弹窗的显隐字段需与 `model` 同名，否则用 `defineLayer({ component: LayerNoContainer, model: 'visible' })` 对齐；
+> - 显隐 props（按 `model`，默认 `modelValue`）会透传到内容组件上，内部弹窗的显隐字段需与 `model` 同名，否则用 `defineLayer({ component: LayerNoContainer, model: 'visible' })` 对齐；
 > - 同类单体较多时，也可以创建专属组合式函数 `createLayer(LayerNoContainer)`，或在实例上指定 `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 相关 API：[LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
@@ -788,7 +788,7 @@ const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
   <h1>{{ getLinkProp('title', '用户详情') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
-  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时为空对象 / undefined -->
+  <!-- 整组透传：getLink().props / getLink().slots 不做回落，缺失时均为空对象 -->
   <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```
@@ -1061,7 +1061,7 @@ function defineLayer(config?): LayerDefine
 
 ### createLayerLink
 
-建立声明式投影通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。同一时刻只投影当前激活的 `LinkContent`：被 `KeepAlive` 缓存的内容失活时清空投影，再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
+建立声明式投递通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。同一时刻只有当前激活的 `LinkContent` 会投递配置：被 `KeepAlive` 缓存的内容失活时清空已投递的配置，再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
 
 ```ts
 function createLayerLink(): LayerLink
@@ -1072,10 +1072,10 @@ function createLayerLink(): LayerLink
 | 属性名 | 说明 | 类型 |
 | --- | --- | --- |
 | `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册组件名，Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`） | `Component` |
-| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；投影 `defineLayer` 的容器 props / slots，本地同名 attrs / slots 覆盖投影 | `Component` |
-| `LinkSlot` | 按 `name` 渲染投影出的容器具名插槽；无投影时回落到自身 `default` 插槽 | `Component` |
-| `getLinkProp` | 按 `name` 读取投影出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
-| `getLink` | 一次读取投影出的整组容器 `props` 与 `slots`；缺失时为空对象，不做回落（默认值 / 回落见 `getLinkProp` / `LinkSlot`）；返回对象上的 `props` / `slots` 是 getter，读取位置决定响应式，解构得到当次快照 | `() => LinkData` |
+| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；接收 `defineLayer` 投递的容器 props / slots，本地同名 attrs / slots 覆盖投递的配置 | `Component` |
+| `LinkSlot` | 按 `name` 渲染投递出的容器具名插槽；无投递时回落到自身 `default` 插槽 | `Component` |
+| `getLinkProp` | 按 `name` 读取投递出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
+| `getLink` | 读取投递出的容器 `props` 与 `slots`，无投递时均为空对象，不做默认值回落（默认值请用 `getLinkProp` / `LinkSlot`）；需直接读取 `getLink().props` / `.slots` 以保持响应式，解构只能拿到当次快照 | `() => LinkData` |
 
 ### 类型
 

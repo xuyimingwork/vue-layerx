@@ -144,7 +144,7 @@ export type LinkPropGetter = {
 
 /**
  * `createLayerLink`'s `getLink`: peeled container props + slots for the current
- * projection. Missing values are empty objects; no fallback / default value is
+ * delivered config. Missing values are empty objects; no fallback / default value is
  * applied (`getLinkProp` / `LinkSlot` do that). Fields are read through getters,
  * so read them at the use site (template / render / computed); destructuring is
  * a one-shot snapshot.

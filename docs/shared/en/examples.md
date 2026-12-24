@@ -629,7 +629,7 @@ dialog.open({ props: { id: 1 } })
 
 When you later split it into a pure form, just remove `LayerNoContainer` and the outer `el-dialog`; callers need no changes.
 
-> - The visibility prop (per `model`, default `modelValue`) is projected onto the content component; the inner dialog's visibility field must share the `model` name, otherwise align them with `defineLayer({ component: LayerNoContainer, model: 'visible' })`;
+> - The visibility prop (per `model`, default `modelValue`) is passed through to the content component; the inner dialog's visibility field must share the `model` name, otherwise align them with `defineLayer({ component: LayerNoContainer, model: 'visible' })`;
 > - If you have many such all-in-one components, you can also create a dedicated composable with `createLayer(LayerNoContainer)`, or specify it per instance with `useDialog(UserDialog, { container: { component: LayerNoContainer } })`
 
 Related API: [LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer)
@@ -690,7 +690,7 @@ const { LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
   <h1>{{ getLinkProp('title', 'User detail') }}</h1>
   <LinkContent :as="UserDetail" user-id="1" />
   <LinkSlot name="actions" />
-  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} / undefined -->
+  <!-- Whole-group forwarding: getLink().props / getLink().slots apply no fallback; missing values are {} for both -->
   <DetailPanel v-bind="getLink().props" :has-actions="Boolean(getLink().slots.actions)" />
 </template>
 ```

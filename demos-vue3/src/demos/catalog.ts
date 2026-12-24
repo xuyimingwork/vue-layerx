@@ -50,7 +50,7 @@ export const demoGroups: DemoGroup[] = [
         level: 2,
         title: 'LayerNoContainer 存量单体',
         description:
-          '同一 useLayer：adapter 对内嵌 Dialog 的 content 换成 LayerNoContainer（透明壳 + props 投影）；UserForm 仍走 ElDialog。也可 createLayer(LayerNoContainer)。',
+          '同一 useLayer：adapter 对内嵌 Dialog 的 content 换成 LayerNoContainer（透明壳 + props 透传）；UserForm 仍走 ElDialog。也可 createLayer(LayerNoContainer)。',
         tags: ['LayerNoContainer', 'adapter', '渐进接入'],
         component: LayerNoContainerDemo,
         files: filesFor('10-layer-no-container'),

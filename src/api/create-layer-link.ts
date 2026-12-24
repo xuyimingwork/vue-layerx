@@ -29,13 +29,13 @@ const asProp = {
 }
 
 /**
- * Declarative projection channel: Content writes via `defineLayer` / `LayerTemplate`,
+ * Declarative delivery channel: Content writes via `defineLayer` / `LayerTemplate`,
  * Container / Slot read peeled container props + slots.
  *
  * One link ↔ one content root. Create per business instance; avoid a module-level
  * singleton unless you intentionally share one channel. When several `LinkContent`
  * instances share a link (e.g. cached by `KeepAlive`), only the currently active one
- * projects: deactivation clears the projection, reactivation restores its own store.
+ * delivers: deactivation clears the delivered config, reactivation restores its own store.
  *
  * Template ref on the shell stays on `LinkContainer` / `LinkContent`.
  * Read the inner `:as` instance from `container` / `content` on that shell.
@@ -112,7 +112,7 @@ export function createLayerLink(): LayerLink {
           return null
         }
 
-        // Local slots override projected same-name slots (mergeNodeContainer).
+        // Local slots override delivered same-name slots (mergeNodeContainer).
         const merged = mergeNodeContainer(
           containerNode.value,
           {
@@ -145,10 +145,10 @@ export function createLayerLink(): LayerLink {
       const attrs = useAttrs()
 
       return () => {
-        // Presence of the projected slot is decided by the key, not its output.
-        // Projected slots are already single-rooted by LayerSlotFragment.
-        const projected = containerNode.value.slots?.[props.name]
-        if (projected) return projected(toValue(attrs) as Record<string, unknown>)
+        // Presence of the delivered slot is decided by the key, not its output.
+        // Delivered slots are already single-rooted by LayerSlotFragment.
+        const delivered = getLink().slots[props.name]
+        if (delivered) return delivered(toValue(attrs) as Record<string, unknown>)
         return normalizeComponentRoot(slots.default?.() ?? null)
       }
     },
@@ -166,12 +166,12 @@ export function createLayerLink(): LayerLink {
     name: string,
     defaultValue?: T,
   ): T | undefined {
-    return (containerNode.value.props?.[name] as T | undefined) ?? defaultValue
+    return (getLink().props[name] as T | undefined) ?? defaultValue
   }
 
   /**
-   * Read the current projection as a whole: peeled container `props` and
-   * `slots`, empty objects when nothing is projected. No fallback is applied;
+   * Read the current delivered config as a whole: peeled container `props` and
+   * `slots`, empty objects when nothing is delivered. No fallback is applied;
    * use `getLinkProp` / `LinkSlot` for defaults. `props` / `slots` are getters
    * so reading them at the use site stays reactive (destructuring is one-shot).
    */

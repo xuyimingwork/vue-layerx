@@ -61,7 +61,7 @@ const useLayer = createLayer(ElDialog, {
       ? { ...f, container: { ...f.container, component: LayerNoContainer } }
       : f,
 })
-useLayer(UserDialog) // LayerNoContainer + props projection, no extra Dialog wrapper
+useLayer(UserDialog) // LayerNoContainer + props pass-through, no extra Dialog wrapper
 useLayer(UserForm)   // Regular ElDialog + content
 ```
 
