@@ -357,7 +357,9 @@ describe('layer config closeOn', () => {
       await clickAndFlush(wrapper, 'done-truthy')
       expect(queryBodyDialog()).toBeTruthy()
     })
+  })
 
+  describe('unlisted events', () => {
     it('should keep layer open when emitted event is absent from closeOn', async () => {
       const { wrapper } = await mountOpenLayer(createLayer(Container), {
         Content: SubmitContent,

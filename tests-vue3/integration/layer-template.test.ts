@@ -548,49 +548,6 @@ describe('LayerTemplate', () => {
         expect(footerSetups).toBe(1)
       })
 
-      it('should keep caller container footer mounted when the layer closes and opens again', async () => {
-        const useLayer = createLayer(CloseKeepsFooterDialog)
-        let footerSetups = 0
-        const FooterWidget = defineComponent({
-          name: 'CallerFooterWidget',
-          setup() {
-            footerSetups++
-            return () => h('button', { class: 'caller-btn' }, 'caller')
-          },
-        })
-        const Content = defineComponent({
-          name: 'PlainContent',
-          setup() {
-            return () => h('div', { class: 'content' }, 'body')
-          },
-        })
-
-        let dialog!: LayerInstance
-        const Host = defineComponent({
-          setup() {
-            dialog = useLayer(Content)
-            return () =>
-              h(LayerTemplate, { to: dialog, container: true, name: 'footer' }, () =>
-                h(FooterWidget),
-              )
-          },
-        })
-
-        const wrapper = mount(Host)
-        dialog.open()
-        await wrapper.vm.$nextTick()
-        await flushPromises()
-        expect(footerSetups).toBe(1)
-
-        dialog.close()
-        await wrapper.vm.$nextTick()
-
-        dialog.open()
-        await wrapper.vm.$nextTick()
-        await flushPromises()
-
-        expect(footerSetups).toBe(1)
-      })
     })
 
     describe('outside layer context', () => {
@@ -1113,6 +1070,50 @@ describe('LayerTemplate', () => {
 
         expect(document.body.querySelector('.caller-footer')).toBeFalsy()
         expect(document.body.querySelector('.creator-footer')).toBeTruthy()
+      })
+
+      it('should keep caller container footer mounted when the layer closes and opens again', async () => {
+        const useLayer = createLayer(CloseKeepsFooterDialog)
+        let footerSetups = 0
+        const FooterWidget = defineComponent({
+          name: 'CallerFooterWidget',
+          setup() {
+            footerSetups++
+            return () => h('button', { class: 'caller-btn' }, 'caller')
+          },
+        })
+        const Content = defineComponent({
+          name: 'PlainContent',
+          setup() {
+            return () => h('div', { class: 'content' }, 'body')
+          },
+        })
+
+        let dialog!: LayerInstance
+        const Host = defineComponent({
+          setup() {
+            dialog = useLayer(Content)
+            return () =>
+              h(LayerTemplate, { to: dialog, container: true, name: 'footer' }, () =>
+                h(FooterWidget),
+              )
+          },
+        })
+
+        const wrapper = mount(Host)
+        dialog.open()
+        await wrapper.vm.$nextTick()
+        await flushPromises()
+        expect(footerSetups).toBe(1)
+
+        dialog.close()
+        await wrapper.vm.$nextTick()
+
+        dialog.open()
+        await wrapper.vm.$nextTick()
+        await flushPromises()
+
+        expect(footerSetups).toBe(1)
       })
 
       it('should rebind when name prop changes', async () => {

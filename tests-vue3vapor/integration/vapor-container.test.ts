@@ -379,7 +379,7 @@ describe('Vapor component as layer container', () => {
     })
   })
 
-  describe('Vapor container × Vapor content, container swap, and host context', () => {
+  describe('Vapor container × Vapor content', () => {
     it('should support full Vapor container + Vapor content confirm flow', async () => {
       const VaporContainer = VaporContainerSFC
       const useLayer = createLayer(VaporContainer)
@@ -414,7 +414,9 @@ describe('Vapor component as layer container', () => {
       expect(dialog.visible).toBe(false)
       expect(document.body.querySelector('.vapor-container')).toBeNull()
     })
+  })
 
+  describe('container swap', () => {
     it('should preserve content local state when swapping between VDOM container and Vapor container', async () => {
       const VaporContainer = VaporSwapASFC
       const VaporAltContainer = VaporSwapBSFC
@@ -475,7 +477,9 @@ describe('Vapor component as layer container', () => {
       expect(document.body.querySelector('.vapor-swap-a')).toBeNull()
       expect(document.body.querySelector('.vapor-swap-b .stateful-content')?.textContent).toBe('1')
     })
+  })
 
+  describe('host context inheritance (bindHost)', () => {
     it('should inject host and ancestor values into vapor container via bindHost', async () => {
       const useLayer = createLayer(VaporInjectContainerSFC)
       const VdomContent = defineComponent({

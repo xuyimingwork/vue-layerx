@@ -62,7 +62,7 @@ pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 |------|-----|--------------|
 | `define-layer.test.ts` | `defineLayer` | `definition` / `async and transparent HOC` / `in layer context` / `when config does not register` / `misuse` |
 | `layer-template.test.ts` | `LayerTemplate` | `to defineLayer` / `to LayerInstance` / `mixed usage` / `edge cases` |
-| `create-layer-link.test.ts` | `createLayerLink` | `LinkContent` / `LinkContainer` / `LinkSlot` |
+| `create-layer-link.test.ts` | `createLayerLink` | `LinkContent` / `LinkContainer` / `template content projection` / `string component names` / `LinkSlot` |
 
 ### Caller (LayerInstance)
 
@@ -72,7 +72,7 @@ pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 | `use-layer.test.ts` | `useLayer` / `LayerInstance` | `open and close` / `closeOn` / `instance refs` |
 | `layer-config.test.ts` | config merge（props / model / slots / component / ref / clone defaults） | `partial merge` / `config shape` / `container model` / … |
 | `layer-config.priority.test.ts` | config merge 优先级矩阵 | `PROPS_MERGE_CASES` / `CLONE_PROPS_CASES` / slot merge cases |
-| `layer-config.close-on.test.ts` | `closeOn` 用法与行为 | `declaration sites` / `array sugar` / `record sugar` / `when` / `confirmed` / `cross-tier patch` / `with props.onXxx` / `invalid closeOn` |
+| `layer-config.close-on.test.ts` | `closeOn` 用法与行为 | `declaration sites` / `array sugar` / `record sugar` / `when` / `unlisted events` / `confirmed` / `cross-tier patch` / `with props.onXxx` / `invalid closeOn` |
 | `use-layer.host.test.ts` | `LayerInstance.bindHost` | `provide and inject` / `bindHost` |
 | `use-layer.clone.test.ts` | `LayerInstance.clone` | `parallel instances` / `independent defaults` / `cleanup` / `bindHost` / `instance refs` |
 

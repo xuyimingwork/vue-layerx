@@ -27,14 +27,16 @@ async function mountOpenLayer(
 }
 
 describe('createLayer', () => {
-  it('should return useLayer that yields a LayerInstance with open, close, and clone', () => {
-    const useLayer = createLayer(Container)
-    const instance = useLayer(Content)
+  describe('factory', () => {
+    it('should return useLayer that yields a LayerInstance with open, close, and clone', () => {
+      const useLayer = createLayer(Container)
+      const instance = useLayer(Content)
 
-    expect(typeof useLayer).toBe('function')
-    expect(typeof instance.open).toBe('function')
-    expect(typeof instance.close).toBe('function')
-    expect(typeof instance.clone).toBe('function')
+      expect(typeof useLayer).toBe('function')
+      expect(typeof instance.open).toBe('function')
+      expect(typeof instance.close).toBe('function')
+      expect(typeof instance.clone).toBe('function')
+    })
   })
 
   describe('static config', () => {

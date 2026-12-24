@@ -86,32 +86,6 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
       host.destroy()
     })
 
-    it('should remount content when container.component changes while open', async () => {
-      let dialog!: ReturnType<ReturnType<typeof createLayer>>
-      let mounts = 0
-
-      const TrackingContent = defineComponent({
-        name: 'TrackingContent',
-        setup() {
-          mounts++
-          return () => h('span', { class: 'track' })
-        },
-      })
-
-      const host = mountSetup(() => {
-        dialog = createLayer(Container)(TrackingContent)
-      })
-
-      dialog.open()
-      await flushPromises()
-      const afterOpen = mounts
-
-      dialog.open({ container: { component: DrawerContainer } })
-      await flushPromises()
-      expect(mounts).toBeGreaterThan(afterOpen)
-      host.destroy()
-    })
-
     it('should update content props without remounting when open is called while visible', async () => {
       let setupCount = 0
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
@@ -183,6 +157,34 @@ describe('useLayer / LayerInstance (Vue 2.7)', () => {
       dialog.unmount()
       await flushPromises()
       expect(queryBodyDialog()).toBeFalsy()
+    })
+  })
+
+  describe('container swap', () => {
+    it('should remount content when container.component changes while open', async () => {
+      let dialog!: ReturnType<ReturnType<typeof createLayer>>
+      let mounts = 0
+
+      const TrackingContent = defineComponent({
+        name: 'TrackingContent',
+        setup() {
+          mounts++
+          return () => h('span', { class: 'track' })
+        },
+      })
+
+      const host = mountSetup(() => {
+        dialog = createLayer(Container)(TrackingContent)
+      })
+
+      dialog.open()
+      await flushPromises()
+      const afterOpen = mounts
+
+      dialog.open({ container: { component: DrawerContainer } })
+      await flushPromises()
+      expect(mounts).toBeGreaterThan(afterOpen)
+      host.destroy()
     })
   })
 })

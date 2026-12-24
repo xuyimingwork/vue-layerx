@@ -660,7 +660,7 @@ describe('Vapor component as layer content', () => {
     })
   })
 
-  describe('clone, LayerNoContainer, and container swap', () => {
+  describe('clone', () => {
     it('should support parallel open with independent state via clone using vapor content', async () => {
       const useLayer = createLayer(Container)
 
@@ -704,7 +704,9 @@ describe('Vapor component as layer content', () => {
       expect(base.visible).toBe(true)
       expect(cloned.visible).toBe(false)
     })
+  })
 
+  describe('LayerNoContainer', () => {
     it('should render vapor content directly with createLayer(LayerNoContainer)', async () => {
       const useLayer = createLayer(LayerNoContainer)
 
@@ -733,7 +735,9 @@ describe('Vapor component as layer content', () => {
       expect(document.body.querySelector('.layer-container')).toBeNull()
       expect(document.body.querySelector('.vapor-monolith')?.textContent).toBe('no-container-ok')
     })
+  })
 
+  describe('container swap', () => {
     it('should preserve vapor content local state when container.component swaps while visible', async () => {
       const useLayer = createLayer(Container)
       let mounts = 0

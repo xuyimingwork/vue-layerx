@@ -166,7 +166,9 @@ describe('defineLayer (Vue 2.7)', () => {
       )
       host.destroy()
     })
+  })
 
+  describe('when config does not register', () => {
     it('should not apply nested defineLayer config to parent layer', async () => {
       let dialog!: ReturnType<ReturnType<typeof createLayer>>
       let innerLayer!: LayerDefine
