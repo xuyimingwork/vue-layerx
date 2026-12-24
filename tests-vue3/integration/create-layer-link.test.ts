@@ -1,10 +1,12 @@
 import {
   defineComponent,
   h,
+  isRef,
   KeepAlive,
   nextTick,
   ref,
   shallowRef,
+  watch,
 } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
@@ -29,6 +31,50 @@ function mountLink(
     }),
     options,
   )
+}
+
+/** Probe: records prop values; renders `got-ref` when `message` is a Ref. */
+function createNestedRefDialog() {
+  const seen: unknown[] = []
+  const Dialog = defineComponent({
+    name: 'NestedRefProbeDialog',
+    props: { message: null },
+    setup(props) {
+      watch(
+        () => props.message,
+        (value) => {
+          seen.push(value)
+        },
+        { immediate: true },
+      )
+      return () =>
+        h(
+          'span',
+          { class: 'msg' },
+          isRef(props.message) ? 'got-ref' : String(props.message),
+        )
+    },
+  })
+  return { Dialog, seen }
+}
+
+/** Assert nested Ref is passed through as-is and changing `.value` does not re-push props. */
+async function expectNestedRefPassThrough(
+  wrapper: ReturnType<typeof mountLink>,
+  seen: unknown[],
+  message: { value: string },
+) {
+  expect(wrapper.get('.msg').text()).toBe('got-ref')
+  const refHits = seen.filter((value) => isRef(value))
+  expect(refHits.length).toBeGreaterThanOrEqual(1)
+  expect(refHits[refHits.length - 1]).toBe(message)
+
+  const before = seen.length
+  message.value = 'b'
+  await nextTick()
+  expect(wrapper.get('.msg').text()).toBe('got-ref')
+  expect(seen.some((value) => value === 'b')).toBe(false)
+  expect(seen).toHaveLength(before)
 }
 
 describe('createLayerLink', () => {
@@ -644,6 +690,95 @@ describe('createLayerLink', () => {
       expect(wrapper.get('.dialog').attributes('title')).toBe('OtherDefine')
       expect(wrapper.find('.projected-footer').exists()).toBe(false)
       expect(wrapper.get('.link-title').text()).toBe('OtherDefine')
+      wrapper.unmount()
+    })
+  })
+
+  describe('nested Ref pass-through', () => {
+    it('should pass nested Ref from defineLayer through as-is and not treat it as live', async () => {
+      const message = ref('a')
+      const { LinkContainer, LinkContent } = createLayerLink()
+      const { Dialog, seen } = createNestedRefDialog()
+      const Content = defineComponent({
+        name: 'NestedRefDefineContent',
+        setup() {
+          defineLayer({ props: { message } })
+          return () => h('span', { class: 'form' }, 'form')
+        },
+      })
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: Content }),
+          h(LinkContainer, { as: Dialog }),
+        ]),
+      )
+
+      await expectNestedRefPassThrough(wrapper, seen, message)
+      wrapper.unmount()
+    })
+
+    it('should pass nested Ref from a defineLayer getter through as-is', async () => {
+      const message = ref('a')
+      const { LinkContainer, LinkContent } = createLayerLink()
+      const { Dialog, seen } = createNestedRefDialog()
+      const Content = defineComponent({
+        name: 'NestedRefDefineGetterContent',
+        setup() {
+          defineLayer(() => ({ props: { message } }))
+          return () => h('span', { class: 'form' }, 'form')
+        },
+      })
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: Content }),
+          h(LinkContainer, { as: Dialog }),
+        ]),
+      )
+
+      await expectNestedRefPassThrough(wrapper, seen, message)
+      wrapper.unmount()
+    })
+
+    it('should pass nested Ref from LinkContainer local attrs through as-is', async () => {
+      const message = ref('a')
+      const { LinkContainer } = createLayerLink()
+      const { Dialog, seen } = createNestedRefDialog()
+
+      const wrapper = mountLink(() =>
+        h(LinkContainer, { as: Dialog, message }),
+      )
+
+      await expectNestedRefPassThrough(wrapper, seen, message)
+      wrapper.unmount()
+    })
+
+    it('should return nested Ref from getLinkProp as-is', async () => {
+      const message = ref('a')
+      const { LinkContainer, LinkContent, getLinkProp } = createLayerLink()
+      const { Dialog } = createNestedRefDialog()
+      const Content = defineComponent({
+        name: 'NestedRefGetLinkPropContent',
+        setup() {
+          defineLayer({ props: { message } })
+          return () => h('span', { class: 'form' }, 'form')
+        },
+      })
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: Content }),
+          h(LinkContainer, { as: Dialog }),
+        ]),
+      )
+      await nextTick()
+
+      expect(getLinkProp('message')).toBe(message)
+
+      message.value = 'b'
+      await nextTick()
+      expect(getLinkProp('message')).toBe(message)
       wrapper.unmount()
     })
   })
