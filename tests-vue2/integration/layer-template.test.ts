@@ -320,7 +320,7 @@ describe('LayerTemplate (Vue 2.7)', () => {
   })
 
   /**
-   * Page-local visible-outside uses the same `toComponentRoot` shell when multi-child.
+   * Page-local visible-outside uses the same `normalizeComponentRoot` shell when multi-child.
    */
   it('should render multiple LayerTemplate children on the page with visible-outside', () => {
     let layer!: ReturnType<typeof defineLayer>

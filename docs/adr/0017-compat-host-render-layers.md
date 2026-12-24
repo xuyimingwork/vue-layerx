@@ -69,7 +69,7 @@ src/
 | `PlatformRootHandle` | `HostRootHandle` |
 | `create-platform-root.ts` | `create-host-root.ts` |
 
-保持不变：`useLayerViewRender`、`getHostComponents`、`getSetupInstance`、`toComponentRoot`、`CompatH`。`isVue2` 留在 `compat/index` 做一次选择。`toValue` / `set` / `del` 分端：Vue 3 用官方 `toValue`，Vue 2.7 用库内 polyfill 与 `Vue.set` / `Vue.delete`。Vue 2 内部的 `toPlatformVNodeData` / `toPlatformSlots` 也不改名：这里的 Platform 指 Vue 2 `h()` data 形态。
+保持不变：`useLayerViewRender`、`getHostComponents`、`getSetupInstance`、`normalizeComponentRoot`、`CompatH`。`isVue2` 留在 `compat/index` 做一次选择。`toValue` / `set` / `del` 分端：Vue 3 用官方 `toValue`，Vue 2.7 用库内 polyfill 与 `Vue.set` / `Vue.delete`。Vue 2 内部的 `toPlatformVNodeData` / `toPlatformSlots` 也不改名：这里的 Platform 指 Vue 2 `h()` data 形态。
 
 ---
 

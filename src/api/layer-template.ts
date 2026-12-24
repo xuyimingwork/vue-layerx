@@ -7,7 +7,7 @@ import {
   type SlotsType,
   type VNode,
 } from 'vue'
-import { toComponentRoot } from '@/compat'
+import { normalizeComponentRoot } from '@/compat'
 import {
   renderless,
   resolveTemplateTo,
@@ -87,6 +87,6 @@ export const LayerTemplate = defineComponent({
     onBeforeUnmount(() => content.value.dispose())
 
     return () =>
-      props.visibleOutside ? toComponentRoot(content.value.render()) : null
+      props.visibleOutside ? normalizeComponentRoot(content.value.render()) : null
   },
 })

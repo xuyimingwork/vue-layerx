@@ -35,6 +35,6 @@ export const toModelUpdateProp = vnode.toModelUpdateProp
 export const ON_LIFE_CLAIM = vnode.ON_LIFE_CLAIM
 
 export const h: CompatH = vnode.h as CompatH
-export const toComponentRoot = vnode.toComponentRoot
+export const normalizeComponentRoot = vnode.normalizeComponentRoot
 export const resolveDynamicComponent = vnode.resolveDynamicComponent
 export const useAttrs = vnode.useAttrs

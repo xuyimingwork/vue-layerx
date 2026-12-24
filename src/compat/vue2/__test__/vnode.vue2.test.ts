@@ -1,13 +1,13 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { toValue } from '../polyfill'
-import { toComponentRoot, useAttrs } from '../vnode'
+import { normalizeComponentRoot, useAttrs } from '../vnode'
 
 /**
  * Vue 2.7 only. The integration setup pre-seeds `ignoredElements`, which hides
  * the branch that creates the array when a host has never set it.
  */
-describe('toComponentRoot ignoredElements (Vue 2.7)', () => {
+describe('normalizeComponentRoot ignoredElements (Vue 2.7)', () => {
   it('should register layer-fragment when ignoredElements is unset', () => {
     const config = Vue.config as { ignoredElements?: (string | RegExp)[] }
     const prev = config.ignoredElements
@@ -16,7 +16,7 @@ describe('toComponentRoot ignoredElements (Vue 2.7)', () => {
     let root: unknown
     const Page = defineComponent({
       setup() {
-        root = toComponentRoot([h('span', 'a'), h('span', 'b')])
+        root = normalizeComponentRoot([h('span', 'a'), h('span', 'b')])
         return () => h('div')
       },
     })

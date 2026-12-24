@@ -15,7 +15,7 @@ import type {
   LayerProps,
   LayerSlotRender,
 } from '@/types/config'
-import { toValue, useAttrs } from '@/compat'
+import { normalizeComponentRoot, toValue, useAttrs } from '@/compat'
 import { createKeepAliveStore } from '@/runtime/keep-alive-store'
 import { provideLayerDefine } from '@/runtime/layer-define'
 import { withLayerStore } from '@/runtime/layer-store'
@@ -144,12 +144,13 @@ export function createLayerLink(): LayerLink {
     setup(props, { slots }) {
       const attrs = useAttrs()
 
-      return () =>
-        containerNode.value.slots?.[props.name]?.(
-          toValue(attrs) as Record<string, unknown>,
-        ) ??
-        slots.default?.() ??
-        null
+      return () => {
+        // Presence of the projected slot is decided by the key, not its output.
+        // Projected slots are already single-rooted by LayerSlotFragment.
+        const projected = containerNode.value.slots?.[props.name]
+        if (projected) return projected(toValue(attrs) as Record<string, unknown>)
+        return normalizeComponentRoot(slots.default?.() ?? null)
+      }
     },
   })
 

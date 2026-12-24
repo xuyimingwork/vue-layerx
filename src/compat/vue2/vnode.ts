@@ -119,7 +119,7 @@ export function h(
  * Multiple slot children → `<layer-fragment style="display:contents">`
  * (same custom-element + contents pattern as Vue 3 `layer-content-to`).
  */
-export function toComponentRoot(
+export function normalizeComponentRoot(
   nodes: VNode | VNode[] | null | undefined,
 ): VNode | null {
   if (nodes == null) return null

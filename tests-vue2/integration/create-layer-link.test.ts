@@ -1,5 +1,5 @@
 import Vue, { defineComponent, h, nextTick, ref } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createLayerLink, defineLayer } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
@@ -327,6 +327,31 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
 
+    it('should render multiple fallback nodes without a Vue 2 multiple-root warning', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        const { LinkSlot } = createLayerLink()
+        const { root, destroy } = mountLink(() =>
+          h('div', [
+            h(LinkSlot as never, { attrs: { name: 'footer' } }, [
+              h('span', { class: 'slot-fallback-a' }, 'A'),
+              h('span', { class: 'slot-fallback-b' }, 'B'),
+            ]),
+          ]),
+        )
+
+        expect(root.querySelector('.slot-fallback-a')?.textContent).toBe('A')
+        expect(root.querySelector('.slot-fallback-b')?.textContent).toBe('B')
+        expect(
+          error.mock.calls.some((args) =>
+            String(args[0]).includes('Multiple root nodes'),
+          ),
+        ).toBe(false)
+        destroy()
+      } finally {
+        error.mockRestore()
+      }
+    })
   })
 
   // Full matrix lives in tests-vue3; Vue 2 pins the key path only.

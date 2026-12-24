@@ -14,7 +14,7 @@ import type {
   LayerStoreTemplate,
   LayerStoreMethods,
 } from '@/types/store'
-import { del, h, set, toComponentRoot } from '@/compat'
+import { del, h, set, normalizeComponentRoot } from '@/compat'
 import { warn } from '@/shared/utils'
 
 export type {
@@ -36,12 +36,12 @@ let uid = 0
 
 /**
  * Keyed parent for one setup generation. Passthrough default slot; Vue 2
- * multi-child gets a `<layer-fragment>` shell via `toComponentRoot` (no Fragment).
+ * multi-child gets a `<layer-fragment>` shell via `normalizeComponentRoot` (no Fragment).
  */
 const LayerSlotFragment = defineComponent({
   name: 'LayerSlotFragment',
   setup(_, { slots }) {
-    return () => toComponentRoot(slots.default?.())
+    return () => normalizeComponentRoot(slots.default?.())
   },
 })
 

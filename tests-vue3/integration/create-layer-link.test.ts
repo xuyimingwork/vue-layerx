@@ -546,6 +546,32 @@ describe('createLayerLink', () => {
       wrapper.unmount()
     })
 
+    it('should keep an empty projected slot over the default fallback', () => {
+      const EmptySlotContent = defineComponent({
+        name: 'EmptySlotContent',
+        setup() {
+          defineLayer({
+            slots: { footer: () => null },
+          })
+          return () => h('div', { class: 'empty-slot-content' }, 'content')
+        },
+      })
+      const { LinkContent, LinkSlot } = createLayerLink()
+
+      const wrapper = mountLink(() =>
+        h('div', [
+          h(LinkContent, { as: EmptySlotContent }),
+          h(LinkSlot, { name: 'footer' }, () =>
+            h('span', { class: 'slot-fallback' }, 'Fallback'),
+          ),
+        ]),
+      )
+
+      expect(wrapper.find('.slot-fallback').exists()).toBe(false)
+      expect(wrapper.find('.empty-slot-content').exists()).toBe(true)
+      wrapper.unmount()
+    })
+
     it('should render nothing when neither the projected slot nor the default slot is present', () => {
       const { LinkSlot } = createLayerLink()
 

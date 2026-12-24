@@ -12,7 +12,7 @@ export const DEFAULT_CONTAINER_MODEL = 'modelValue' as const
 export const ON_LIFE_CLAIM = 'onVnodeBeforeMount' as const
 
 /** Vue 3 allows Fragment roots; passthrough as-is. */
-export function toComponentRoot(
+export function normalizeComponentRoot(
   nodes: VNode | VNode[] | null | undefined,
 ): VNode | VNode[] | null {
   return nodes ?? null

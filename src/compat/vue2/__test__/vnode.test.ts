@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import {
   h as platformH,
-  toComponentRoot,
+  normalizeComponentRoot,
   toPlatformSlots,
   toPlatformVNodeData,
 } from '../vnode'
@@ -140,23 +140,23 @@ describe('h', () => {
   })
 })
 
-describe('toComponentRoot', () => {
+describe('normalizeComponentRoot', () => {
   it('should return null for empty input', () => {
-    expect(toComponentRoot(null)).toBeNull()
-    expect(toComponentRoot(undefined)).toBeNull()
-    expect(toComponentRoot([])).toBeNull()
+    expect(normalizeComponentRoot(null)).toBeNull()
+    expect(normalizeComponentRoot(undefined)).toBeNull()
+    expect(normalizeComponentRoot([])).toBeNull()
   })
 
   it('should passthrough a single vnode', () => {
     const node = h('button', { class: 'one' }, 'ok')
-    expect(toComponentRoot(node)).toBe(node)
-    expect(toComponentRoot([node])).toBe(node)
+    expect(normalizeComponentRoot(node)).toBe(node)
+    expect(normalizeComponentRoot([node])).toBe(node)
   })
 
   it('should wrap multiple vnodes in a display:contents layer-fragment', () => {
     const a = h('button', { class: 'a' }, 'a')
     const b = h('button', { class: 'b' }, 'b')
-    const root = toComponentRoot([a, b]) as {
+    const root = normalizeComponentRoot([a, b]) as {
       tag?: string
       type?: unknown
       data?: { style?: unknown }
