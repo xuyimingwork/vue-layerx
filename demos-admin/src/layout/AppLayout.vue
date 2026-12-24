@@ -1,22 +1,50 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+// 按匹配到的路由记录缓存：同一布局/页面只保留一份实例，
+// 不随 params / query 变化拆出多份（例如 /users/u1001 与 /users/u1002）。
+const viewKey = computed(() => route.matched[1]?.path ?? route.path)
+
+// 外层只缓存列表页；详情布局不作为 KeepAlive 缓存项，避免失活的布局
+// 仍跟随全局路由驱动内部 RouterView。详情页缓存在 DetailLayout 内层。
+const cachedViews = ['UserList', 'OrderList']
+
+const activeMenu = computed(() =>
+  route.path.startsWith('/orders') ? '/orders' : '/users',
+)
+
+const sectionTitle = computed(() =>
+  activeMenu.value === '/orders' ? '订单管理' : '用户管理',
+)
+</script>
+
 <template>
   <el-container class="app-layout">
     <el-aside width="180px" class="app-layout__aside">
       <div class="app-layout__brand">运营后台</div>
-      <el-menu :default-active="'/users'" router>
+      <el-menu :default-active="activeMenu" router>
         <el-menu-item index="/users">用户管理</el-menu-item>
+        <el-menu-item index="/orders">订单管理</el-menu-item>
       </el-menu>
     </el-aside>
 
     <el-container>
       <el-header class="app-layout__header">
-        <span>用户管理</span>
+        <span>{{ sectionTitle }}</span>
         <span class="app-layout__hint">
-          同一份 UserDetail：详情页底部浮动 toolbar、Dialog footer、Drawer header-end
+          同一份 UserDetail / OrderDetail：详情页底部浮动 toolbar、Dialog footer、Drawer header-end
         </span>
       </el-header>
 
       <el-main class="app-layout__main">
-        <slot />
+        <RouterView v-slot="{ Component }">
+          <KeepAlive :include="cachedViews">
+            <component v-if="Component" :is="Component" :key="viewKey" />
+          </KeepAlive>
+        </RouterView>
       </el-main>
     </el-container>
   </el-container>

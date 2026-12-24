@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onDeactivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ElButton,
@@ -47,6 +47,11 @@ function openDialog(user: User) {
 function openDrawer(user: User) {
   drawer.open({ props: { userId: user.id } })
 }
+
+onDeactivated(() => {
+  dialog.close()
+  drawer.close()
+})
 </script>
 
 <template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import {
   ElButton,
   ElDescriptions,
@@ -24,7 +25,12 @@ const emit = defineEmits<{
   updated: [userId: string]
 }>()
 
+const router = useRouter()
 const user = computed(() => getUser(props.userId))
+
+function openBareDetail() {
+  void router.push({ name: 'user-bare-detail', params: { userId: props.userId } })
+}
 
 const layer = defineLayer(() => ({
   props: {
@@ -72,6 +78,9 @@ const { disableAccount, disableAccountLoading } = useAsync('disableAccount', () 
       </ElDescriptionsItem>
     </ElDescriptions>
     <p v-else class="user-detail__empty">未找到该用户。</p>
+    <ElButton class="user-detail__bare-link" @click="openBareDetail">
+      切到无 LayerTemplate 详情页
+    </ElButton>
   </div>
 
   <LayerTemplate :to="layer" name="actions">
@@ -102,5 +111,9 @@ const { disableAccount, disableAccountLoading } = useAsync('disableAccount', () 
 .user-detail__empty {
   margin: 0;
   color: var(--el-text-color-secondary);
+}
+
+.user-detail__bare-link {
+  margin-top: 12px;
 }
 </style>

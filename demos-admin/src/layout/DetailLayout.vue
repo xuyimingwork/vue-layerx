@@ -1,32 +1,41 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElButton } from 'element-plus'
+import { createLayerLink } from 'vue-layerx'
 
-defineOptions({ inheritAttrs: false })
-
-defineProps<{
-  title?: string
-}>()
-
+const route = useRoute()
 const router = useRouter()
-
-function backToList() {
-  void router.push({ name: 'users' })
-}
+const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
 </script>
 
 <template>
   <section class="detail-layout">
     <header class="detail-layout__header">
-      <h1>{{ title || '用户详情' }}</h1>
+      <h1>{{ getLinkProp('title', route.meta.title ?? '详情') }}</h1>
     </header>
     <div class="detail-layout__body">
-      <slot />
+      <RouterView v-slot="{ Component }">
+        <KeepAlive>
+          <LinkContent
+            v-if="Component"
+            :as="Component"
+            :key="route.name"
+          />
+        </KeepAlive>
+      </RouterView>
     </div>
     <footer class="detail-layout__toolbar">
-      <ElButton @click="backToList">返回列表</ElButton>
+      <ElButton
+        @click="
+          router.push({
+            name: (route.meta.backTo as string | undefined) ?? 'users',
+          })
+        "
+      >
+        返回列表
+      </ElButton>
       <div class="detail-layout__actions">
-        <slot name="actions" />
+        <LinkSlot name="actions" />
       </div>
     </footer>
   </section>
