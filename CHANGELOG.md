@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`demos-admin`** — 后台用户管理场景：同一 Content 只投 `actions`，详情页 / Dialog / Drawer 分别落到底部浮动 toolbar、footer、header-end。
 - **`demos-vue2`** — hash 路由示例：列表页普通 `<RouterView />`，详情页 `LinkContent :as="RouterView"`。
 
+### Fixed
+
+- **`createLayerLink` KeepAlive 投影生命周期** — 每个 `LinkContent` 按 setup scope 独立持有 define store，只投影当前激活内容；被 `KeepAlive` 缓存的内容失活时清空投影，再激活时恢复原内容的 `defineLayer` / `LayerTemplate` 配置，修复缓存内容切换后投影残留或无法恢复。
+
 ## [1.3.3] - 2026-12-23
 
 ### Changed

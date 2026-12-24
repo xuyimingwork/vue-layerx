@@ -122,6 +122,8 @@ The library only clears the binding and unmounts the layer when the Host **truly
 
 This matches an `<ElDialog>` with `append-to-body` in a template: when a page is cached and hidden, an open layer may still float on `body`. If needed, place the Host on a layout shell outside `keep-alive`, or call `close()` manually in the page's `onDeactivated`.
 
+`createLayerLink` projection has its own rule: only the currently active `LinkContent` projects at a time. When a content cached by `keep-alive` deactivates, its projection is cleared (`LinkSlot` falls back to its default slot, `getLinkProp` to its default value); activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
+
 ## Next Steps
 
 See [API: LayerInstance](/en/guide/reference/api#layerinstance) for `clone`, `content` / `container` refs, and the full member table.

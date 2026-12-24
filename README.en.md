@@ -1059,7 +1059,7 @@ After switching to `LayerNoContainer`:
 
 ### createLayerLink
 
-Creates a declarative projection channel that delivers the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance.
+Creates a declarative projection channel that delivers the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` projects at a time: when a `KeepAlive`-cached content deactivates its projection is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
 
 ```ts
 function createLayerLink(): LayerLink

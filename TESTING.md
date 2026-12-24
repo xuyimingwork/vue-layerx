@@ -62,7 +62,7 @@ pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 |------|-----|--------------|
 | `define-layer.test.ts` | `defineLayer` | `definition` / `async and transparent HOC` / `in layer context` / `when config does not register` / `misuse` |
 | `layer-template.test.ts` | `LayerTemplate` | `to defineLayer` / `to LayerInstance` / `mixed usage` / `edge cases` |
-| `create-layer-link.test.ts` | `createLayerLink` | `LinkContent` / `LinkContainer` / `template content projection` / `string component names` / `LinkSlot` |
+| `create-layer-link.test.ts` | `createLayerLink` | `LinkContent` / `LinkContainer` / `template content projection` / `string component names` / `LinkSlot` / `define projection lifecycle` / `keep-alive projection lifecycle` |
 
 ### Caller (LayerInstance)
 
@@ -96,7 +96,7 @@ Same public-API file names as vue3 where covered; suite is a **public-API critic
 | `reactive-config.test.ts` | live content / container props while open |
 | `define-layer.test.ts` | `defineLayer` on content root；async / 透明 HOC（ADR 0016） |
 | `layer-template.test.ts` | `LayerTemplate` / slots / remount |
-| `create-layer-link.test.ts` | `createLayerLink` 投影 / 本地覆盖 / `LinkSlot` |
+| `create-layer-link.test.ts` | `createLayerLink` 投影 / 本地覆盖 / `LinkSlot` / KeepAlive 投影 |
 | `container-attrs.test.ts` | Vue 2 `$attrs` / `$listeners` passthrough |
 | `layer-no-container.test.ts` | `LayerNoContainer` |
 | `ssr.test.ts` | no-`document` mount skip |

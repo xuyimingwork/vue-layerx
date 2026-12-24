@@ -1059,7 +1059,7 @@ function defineLayer(config?): LayerDefine
 
 ### createLayerLink
 
-建立声明式投影通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。
+建立声明式投影通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。同一时刻只投影当前激活的 `LinkContent`：被 `KeepAlive` 缓存的内容失活时清空投影，再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
 
 ```ts
 function createLayerLink(): LayerLink
