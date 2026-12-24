@@ -1,9 +1,16 @@
-import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
+import {
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  shallowRef,
+} from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayerLink, defineLayer } from 'vue-layerx'
 import LayerLinkContent from '../fixtures/layer-link-content.vue'
 import LayerLinkDialog from '../fixtures/layer-link-dialog.vue'
+import LayerLinkKeepAliveHost from '../fixtures/layer-link-keep-alive-host.vue'
 import LayerLinkLocalSlotHost from '../fixtures/layer-link-local-slot-host.vue'
 import LayerLinkProjectionHost from '../fixtures/layer-link-projection-host.vue'
 import LayerLinkPropContent from '../fixtures/layer-link-prop-content.vue'
@@ -636,6 +643,73 @@ describe('createLayerLink', () => {
       expect(wrapper.get('.dialog').attributes('title')).toBe('OtherDefine')
       expect(wrapper.find('.projected-footer').exists()).toBe(false)
       expect(wrapper.get('.link-title').text()).toBe('OtherDefine')
+      wrapper.unmount()
+    })
+  })
+
+  describe('keep-alive projection lifecycle', () => {
+    it('should clear projected define when a cached LinkContent deactivates to content without defineLayer', async () => {
+      const wrapper = mount(LayerLinkKeepAliveHost, {
+        props: { page: 'detail' },
+      })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate')
+      expect(wrapper.get('.template-action').text()).toBe('Action')
+      expect(wrapper.get('.template-footer').text()).toBe('Reset')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromTemplate')
+
+      await wrapper.setProps({ page: 'bare' })
+      await nextTick()
+
+      expect(wrapper.get('.keep-alive-bare').text()).toBe('bare')
+      expect(wrapper.get('.link-title').text()).toBe('')
+      expect(wrapper.find('.template-action').exists()).toBe(false)
+      expect(wrapper.find('.template-footer').exists()).toBe(false)
+      expect(wrapper.get('.dialog').attributes('title')).toBeUndefined()
+
+      await wrapper.setProps({ page: 'detail' })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate')
+      expect(wrapper.get('.template-action').text()).toBe('Action')
+      expect(wrapper.get('.template-footer').text()).toBe('Reset')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('FromTemplate')
+
+      wrapper.unmount()
+    })
+
+    it('should swap projected define between KeepAlive-cached contents that both call defineLayer', async () => {
+      const wrapper = mount(LayerLinkKeepAliveHost, {
+        props: { page: 'a' },
+      })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleA')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleA')
+      expect(wrapper.find('.keep-alive-action-a').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-footer-a').exists()).toBe(true)
+
+      await wrapper.setProps({ page: 'b' })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleB')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleB')
+      expect(wrapper.find('.keep-alive-action-b').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-footer-b').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-action-a').exists()).toBe(false)
+      expect(wrapper.find('.keep-alive-footer-a').exists()).toBe(false)
+
+      await wrapper.setProps({ page: 'a' })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleA')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleA')
+      expect(wrapper.find('.keep-alive-action-a').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-footer-a').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-action-b').exists()).toBe(false)
+      expect(wrapper.find('.keep-alive-footer-b').exists()).toBe(false)
+
       wrapper.unmount()
     })
   })

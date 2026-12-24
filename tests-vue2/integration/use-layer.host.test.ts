@@ -1,4 +1,4 @@
-import { defineComponent, h } from 'vue'
+import Vue, { defineComponent, h, nextTick, onMounted, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, defineLayer, LayerTemplate, type LayerInstance } from 'vue-layerx'
 import {
@@ -287,6 +287,71 @@ describe('LayerInstance.bindHost (Vue 2.7)', () => {
           }
         })
       })
+    })
+  })
+
+  describe('keep-alive host contract', () => {
+    it('should keep an open layer when the host is deactivated and dispose it only when the host unmounts', async () => {
+      const page = ref<'host' | 'other'>('host')
+      const HostPage = defineComponent({
+        name: 'KeepAliveHostPage',
+        setup() {
+          const dialog = createLayer(Container)(Content)
+          onMounted(() => {
+            dialog.open({ props: { message: 'host' } })
+          })
+          return () => h('div', { class: 'keep-alive-host-page' }, 'host')
+        },
+      })
+      const OtherPage = defineComponent({
+        name: 'KeepAliveHostOther',
+        render(h) {
+          return h('div', { class: 'keep-alive-host-other' }, 'other')
+        },
+      })
+      const pages = { host: HostPage, other: OtherPage }
+      const Root = defineComponent({
+        setup() {
+          return () =>
+            h('keep-alive', [
+              h(pages[page.value], { key: page.value }),
+            ])
+        },
+      })
+      const vm = new Vue(Root as never).$mount()
+      document.body.appendChild(vm.$el)
+
+      try {
+        await nextTick()
+        await flushPromises()
+
+        expect(queryBodyDialog()).toBeTruthy()
+        expect(document.body.querySelector('.content')).toBeTruthy()
+
+        page.value = 'other'
+        await nextTick()
+        await flushPromises()
+
+        expect(document.body.querySelector('.keep-alive-host-other')).toBeTruthy()
+        expect(queryBodyDialog()).toBeTruthy()
+        expect(document.body.querySelector('.content')).toBeTruthy()
+
+        page.value = 'host'
+        await nextTick()
+        await flushPromises()
+
+        expect(queryBodyDialog()).toBeTruthy()
+        expect(document.body.querySelector('.content')).toBeTruthy()
+      } finally {
+        vm.$destroy()
+        vm.$el.remove()
+      }
+
+      await nextTick()
+      await flushPromises()
+
+      expect(queryBodyDialog()).toBeNull()
+      expect(document.body.querySelector('.content')).toBeNull()
     })
   })
 })

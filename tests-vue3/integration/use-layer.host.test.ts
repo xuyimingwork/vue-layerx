@@ -3,6 +3,7 @@ import {
   getCurrentInstance,
   h,
   inject,
+  nextTick,
   onMounted,
   provide,
 } from 'vue'
@@ -10,6 +11,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createLayer, defineLayer, LayerTemplate, type LayerInstance } from 'vue-layerx'
 import { flushPromises, mountWithRouter } from '../helpers/dom'
+import KeepAliveHostWrapper from '../fixtures/keep-alive-host-wrapper.vue'
 import {
   Container,
   ContainerInjectKey,
@@ -535,6 +537,52 @@ describe('LayerInstance.bindHost', () => {
           )
         })
       })
+    })
+  })
+
+  describe('keep-alive host contract', () => {
+    it('should keep an open layer across host deactivation and dispose only when the host unmounts', async () => {
+      const wrapper = mount(KeepAliveHostWrapper, {
+        props: { page: 'host' },
+      })
+      await nextTick()
+      await flushPromises()
+
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
+        'HostKeepAliveTitle',
+      )
+      expect(
+        document.body.querySelector('.keep-alive-host-footer')?.textContent,
+      ).toBe('ok')
+
+      await wrapper.setProps({ page: 'other' })
+      await nextTick()
+      await flushPromises()
+
+      expect(wrapper.get('.keep-alive-host-other').text()).toBe('other')
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
+        'HostKeepAliveTitle',
+      )
+      expect(document.body.querySelector('.keep-alive-host-content')).toBeTruthy()
+      expect(
+        document.body.querySelector('.keep-alive-host-footer')?.textContent,
+      ).toBe('ok')
+
+      await wrapper.setProps({ page: 'host' })
+      await nextTick()
+      await flushPromises()
+
+      expect(queryBodyDialog()?.getAttribute('data-title')).toBe(
+        'HostKeepAliveTitle',
+      )
+      expect(document.body.querySelector('.keep-alive-host-content')).toBeTruthy()
+
+      wrapper.unmount()
+      await nextTick()
+      await flushPromises()
+
+      expect(queryBodyDialog()).toBeNull()
+      expect(document.body.querySelector('.keep-alive-host-content')).toBeNull()
     })
   })
 })

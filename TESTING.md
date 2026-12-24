@@ -73,7 +73,7 @@ pnpm test:integration:all     # 内嵌 build，再并行 vue3 + vue3vapor + vue2
 | `layer-config.test.ts` | config merge（props / model / slots / component / ref / clone defaults） | `partial merge` / `config shape` / `container model` / … |
 | `layer-config.priority.test.ts` | config merge 优先级矩阵 | `PROPS_MERGE_CASES` / `CLONE_PROPS_CASES` / slot merge cases |
 | `layer-config.close-on.test.ts` | `closeOn` 用法与行为 | `declaration sites` / `array sugar` / `record sugar` / `when` / `unlisted events` / `confirmed` / `cross-tier patch` / `with props.onXxx` / `invalid closeOn` |
-| `use-layer.host.test.ts` | `LayerInstance.bindHost` | `provide and inject` / `bindHost` |
+| `use-layer.host.test.ts` | `LayerInstance.bindHost` | `provide and inject` / `bindHost` / `keep-alive host contract` |
 | `use-layer.clone.test.ts` | `LayerInstance.clone` | `parallel instances` / `independent defaults` / `cleanup` / `bindHost` / `instance refs` |
 
 ### Environment
@@ -91,7 +91,7 @@ Same public-API file names as vue3 where covered; suite is a **public-API critic
 | `entry-smoke.test.ts` | D0.19 published entry under Vue 2.7 |
 | `use-layer.test.ts` | open / close / model / remount / outside setup |
 | `use-layer.confirm.test.ts` | `$confirm` / `confirm` resolve & reject |
-| `use-layer.host.test.ts` | Host `provide` / `inject` |
+| `use-layer.host.test.ts` | Host `provide` / `inject` / `keep-alive` host contract |
 | `layer-config.close-on.test.ts` | `closeOn` happy path |
 | `reactive-config.test.ts` | live content / container props while open |
 | `define-layer.test.ts` | `defineLayer` on content root；async / 透明 HOC（ADR 0016） |
