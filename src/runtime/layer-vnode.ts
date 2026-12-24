@@ -11,12 +11,12 @@ type LayerVNodeSlots = Record<string, LayerSlotRender | undefined>
 /** Bound fields → vnode. Resolves string component names from the rendering instance. */
 export function createLayerVNode(
   component: LayerVNodeAs,
-  props: LayerProps,
+  props?: LayerProps,
   slots?: LayerVNodeSlots,
 ): VNode {
   return h(
     resolveDynamicComponent(component) as Component | VNode,
-    props as Record<string | symbol, unknown>,
+    props as Record<string | symbol, unknown> | undefined,
     slots,
   )
 }
@@ -24,7 +24,7 @@ export function createLayerVNode(
 /** Content root: same as `createLayerVNode`, plus the `defineLayer` slot mark. */
 export function createLayerContentVNode(
   component: LayerVNodeAs,
-  props: LayerProps,
+  props?: LayerProps,
   slots?: LayerVNodeSlots,
 ): VNode {
   return createLayerVNode(component, props, markLayerContent(slots))

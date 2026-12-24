@@ -103,19 +103,21 @@ export function createLayerLink(): LayerLink {
         }
 
         // Local slots override projected same-name slots (mergeNodeContainer).
-        const merged = mergeNodeContainer(containerNode.value, {
-          props: toValue(attrs) as LayerProps,
-          slots: ownSlots as Record<string, LayerSlotRender>,
-        })
-        return createLayerVNode(
-          props.as,
-          mergeProps(merged.props, {
-            ref: (el: ComponentPublicInstance | null) => {
-              container.value = el
+        const merged = mergeNodeContainer(
+          containerNode.value,
+          {
+            props: toValue(attrs) as LayerProps,
+            slots: ownSlots as Record<string, LayerSlotRender>,
+          },
+          {
+            props: {
+              ref: (el: ComponentPublicInstance | null) => {
+                container.value = el
+              },
             },
-          }) as Record<string | symbol, unknown>,
-          merged.slots,
+          },
         )
+        return createLayerVNode(props.as, merged.props, merged.slots)
       }
     },
   })
