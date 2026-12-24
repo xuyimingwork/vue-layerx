@@ -11,6 +11,7 @@ defineOptions({ name: 'LayerLinkKeepAliveHost' })
 
 const props = defineProps<{
   page: 'detail' | 'bare' | 'a' | 'b'
+  max?: number
 }>()
 
 const { LinkContainer, LinkContent, LinkSlot, getLinkProp } = createLayerLink()
@@ -27,7 +28,7 @@ const as = computed(() => pages[props.page])
 
 <template>
   <div>
-    <KeepAlive>
+    <KeepAlive :max="max">
       <LinkContent :as="as" :key="page" />
     </KeepAlive>
     <LinkContainer :as="LayerLinkDialog" />

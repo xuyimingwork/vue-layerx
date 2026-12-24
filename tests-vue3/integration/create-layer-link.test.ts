@@ -1,6 +1,7 @@
 import {
   defineComponent,
   h,
+  KeepAlive,
   nextTick,
   ref,
   shallowRef,
@@ -709,6 +710,92 @@ describe('createLayerLink', () => {
       expect(wrapper.find('.keep-alive-footer-a').exists()).toBe(true)
       expect(wrapper.find('.keep-alive-action-b').exists()).toBe(false)
       expect(wrapper.find('.keep-alive-footer-b').exists()).toBe(false)
+
+      wrapper.unmount()
+    })
+
+    it('should keep the newly active content projected when KeepAlive evicts the previous cache', async () => {
+      const wrapper = mount(LayerLinkKeepAliveHost, {
+        props: { page: 'a', max: 1 },
+      })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleA')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleA')
+
+      await wrapper.setProps({ page: 'b' })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleB')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleB')
+      expect(wrapper.find('.keep-alive-action-b').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-footer-b').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-action-a').exists()).toBe(false)
+
+      await wrapper.setProps({ page: 'a' })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('TitleA')
+      expect(wrapper.get('.dialog').attributes('title')).toBe('TitleA')
+      expect(wrapper.find('.keep-alive-action-a').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-footer-a').exists()).toBe(true)
+      expect(wrapper.find('.keep-alive-action-b').exists()).toBe(false)
+
+      wrapper.unmount()
+    })
+
+    it('should clear projected define when an ancestor KeepAlive deactivates the active LinkContent and restore it on activation', async () => {
+      const page = ref<'detail' | 'other'>('detail')
+      const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+      const CachedLinkPage = defineComponent({
+        name: 'CachedLinkPage',
+        props: {
+          LinkContent: { type: Object, required: true },
+        },
+        setup(componentProps) {
+          return () =>
+            h('div', { class: 'cached-link-page' }, [
+              h(
+                componentProps.LinkContent as never,
+                { as: LayerLinkTemplateContent } as never,
+              ),
+            ])
+        },
+      })
+      const OtherPage = defineComponent({
+        name: 'OtherCachedPage',
+        setup() {
+          return () => h('div', { class: 'link-other-page' }, 'other')
+        },
+      })
+      const wrapper = mountLink(() => {
+        const current =
+          page.value === 'detail'
+            ? h(CachedLinkPage, { key: 'detail', LinkContent })
+            : h(OtherPage, { key: 'other' })
+        return h('div', [
+          h(KeepAlive, null, { default: () => current }),
+          h(LinkSlot, { name: 'footer' }),
+          h('span', { class: 'link-title' }, String(getLinkProp('title', ''))),
+        ])
+      })
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate')
+      expect(wrapper.get('.template-footer').text()).toBe('Reset')
+
+      page.value = 'other'
+      await nextTick()
+
+      expect(wrapper.get('.link-other-page').text()).toBe('other')
+      expect(wrapper.get('.link-title').text()).toBe('')
+      expect(wrapper.find('.template-footer').exists()).toBe(false)
+
+      page.value = 'detail'
+      await nextTick()
+
+      expect(wrapper.get('.link-title').text()).toBe('FromTemplate')
+      expect(wrapper.get('.template-footer').text()).toBe('Reset')
 
       wrapper.unmount()
     })

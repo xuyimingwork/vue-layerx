@@ -400,4 +400,62 @@ describe('createLayerLink (Vue 2.7)', () => {
       destroy()
     })
   })
+
+  describe('keep-alive projection lifecycle', () => {
+    it('should clear projected define when a cached LinkContent deactivates to content without defineLayer and restore it on activation', async () => {
+      const BareContent = defineComponent({
+        name: 'KeepAliveBareContent',
+        setup() {
+          return () => h('div', { class: 'keep-alive-bare' }, 'bare')
+        },
+      })
+      const page = ref<'detail' | 'bare'>('detail')
+      const pages = { detail: LayerLinkTemplateContent, bare: BareContent }
+      const { LinkContainer, LinkContent, LinkSlot, getLinkProp } =
+        createLayerLink()
+      const { root, destroy } = mountLink(() =>
+        h('div', [
+          h('keep-alive', [
+            h(LinkContent as never, {
+              key: page.value,
+              attrs: { as: pages[page.value] },
+            }),
+          ]),
+          h(LinkContainer as never, { attrs: { as: LayerLinkDialog } }),
+          h(LinkSlot as never, { attrs: { name: 'footer' } }),
+          h(
+            'span',
+            { class: 'link-title' },
+            String(getLinkProp('title', '')),
+          ),
+        ]),
+      )
+      await nextTick()
+
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromTemplate')
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromTemplate',
+      )
+      expect(root.querySelector('.template-footer')?.textContent).toBe('Reset')
+
+      page.value = 'bare'
+      await nextTick()
+
+      expect(root.querySelector('.keep-alive-bare')?.textContent).toBe('bare')
+      expect(root.querySelector('.link-title')?.textContent).toBe('')
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBeNull()
+      expect(root.querySelector('.template-footer')).toBeNull()
+
+      page.value = 'detail'
+      await nextTick()
+
+      expect(root.querySelector('.link-title')?.textContent).toBe('FromTemplate')
+      expect(root.querySelector('.dialog')?.getAttribute('title')).toBe(
+        'FromTemplate',
+      )
+      expect(root.querySelector('.template-footer')?.textContent).toBe('Reset')
+
+      destroy()
+    })
+  })
 })
