@@ -98,7 +98,7 @@ export function createLayerLink(): LayerLink {
   const { store, useScopeStore } = createKeepAliveStore(() =>
     withLayerStore(reactive({}), 'define'),
   )
-  const containerNode = computed<LayerConfigNodeContainer>(() => {
+  const data = computed<LayerConfigNodeContainer>(() => {
     return store.value
       ? mergeFragment(store.value['define:template'], store.value.define).container ?? {}
       : {}
@@ -141,7 +141,7 @@ export function createLayerLink(): LayerLink {
     props: { as: asProp },
     setup(props, { expose }) {
       const attrs = useAttrs()
-      const ownSlots = useSlots()
+      const slots = useSlots()
       const container = shallowRef<ComponentPublicInstance | Element | null>(
         null,
       )
@@ -155,10 +155,10 @@ export function createLayerLink(): LayerLink {
 
         // Local slots override delivered same-name slots (mergeNodeContainer).
         const merged = mergeNodeContainer(
-          containerNode.value,
+          data.value,
           {
             props: toValue(attrs) as LayerProps,
-            slots: ownSlots as Record<string, LayerSlotRender>,
+            slots: slots as Record<string, LayerSlotRender>,
           },
           {
             props: {
@@ -220,10 +220,10 @@ export function createLayerLink(): LayerLink {
   function getLink(): LinkData {
     return {
       get props() {
-        return containerNode.value.props ?? {}
+        return data.value.props ?? {}
       },
       get slots() {
-        return containerNode.value.slots ?? {}
+        return data.value.slots ?? {}
       },
     }
   }
