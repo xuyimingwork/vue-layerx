@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue2'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const vue2 = path.resolve(root, 'tests-vue2/node_modules/vue/dist/vue.runtime.esm.js')
@@ -35,6 +35,12 @@ export default defineConfig({
       './tests-vue2/integration/**/*.test.ts',
       // Vue 2.7-only internals (excluded from main unit vitest)
       './src/**/__test__/**/*.vue2.test.ts',
+    ],
+    exclude: [
+      ...configDefaults.exclude,
+      // Dist-only check (reads dist/index.js): covered by the dist gate
+      // `pnpm test:integration:vue2`, not by src-alias coverage runs.
+      './tests-vue2/integration/entry-smoke.test.ts',
     ],
     // Inline vue-router so its `vue` imports go through the alias above and
     // share this package's Vue 2.7 runtime (composables need getCurrentInstance).
