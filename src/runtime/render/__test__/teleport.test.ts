@@ -168,6 +168,30 @@ describe('useTeleportLayerViewRender (Teleport + parking)', () => {
     unmount()
   })
 
+  it('should clear placement when the container disappears before the anchor detaches', () => {
+    const bound = shallowRef({
+      container: {
+        component: MinimalContainer,
+        props: { modelValue: true },
+        slots: {},
+      },
+      content: {
+        component: StubContent,
+        props: { message: 'hello' },
+        slots: {},
+      },
+    } as LayerBound)
+    const { render, unmount } = setupRender(bound)
+    const [containerVNode] = asArrayTree(render(1))
+    const target = document.createElement('div')
+    setAnchor(containerVNode, target)
+
+    bound.value = { content: bound.value.content } as LayerBound
+    setAnchor(containerVNode, null)
+    expect(render(1)).toBeNull()
+    unmount()
+  })
+
   it('should omit content branch when content is undefined', () => {
     const bound = shallowRef({
       container: {
