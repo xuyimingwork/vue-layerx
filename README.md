@@ -485,7 +485,7 @@ const layer = defineLayer({
 </template>
 ```
 
-> LayerTemplate 包裹的模板仅在 UserForm 作为弹窗内容时才有效
+> LayerTemplate 包裹的模板仅在 UserForm 作为弹窗内容时才投递到容器；如需在普通组件场景页内渲染，使用 `visible-outside`（见 [弹窗外的内容组件](#弹窗外的内容组件)）
 >
 > 兼容性：Vue 2 不支持 Fragment，多个根节点（如上例两个按钮）会自动包一层 `display: contents` 的 `<layer-fragment>`，不影响布局。
 
@@ -1011,7 +1011,7 @@ function defineLayer(config?): LayerDefine
 | `$confirm` | Promise 式打开，`$confirm(props)` ≡ `confirm({ props })` | `(props?: LayerPropsInput) => Promise<LayerConfirmResult>` |
 | `confirm` | Promise 式打开；以 `confirmed: true` 关闭时 resolve，否则 reject `LayerConfirmError`；已打开或确认中时 reject `busy`。见 [LayerConfirmResult](#layerconfirmresult)、[LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |
 | `close` | 关闭弹窗；`confirmed` 决定 `confirm` 的结果，`args` 为携带的参数，见 [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |
-| `unmount` | 卸载弹窗 DOM；进行中的 `confirm` 会被 reject | `() => void` |
+| `unmount` | 卸载弹窗 DOM；不清 Host 绑定；进行中的 `confirm` 会被 reject | `() => void` |
 | `clone` | 基于当前实例创建新实例：共享 `createLayer` 的配置（含 create 层 `ref`），继承 `useLayer` 的配置但不含 use 层 `props.ref`，并合并 `config`；**不**继承源实例上 `<LayerTemplate :to>` 注册的插槽；`config` 支持响应式 | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
 | `bindHost` | 将实例绑定到当前 `setup` 所在组件，继承其 provide、`$router` 等上下文；用于模块级单例。`useLayer` / `clone` 在 `setup` 内调用时已自动绑定，重复绑定同一组件无副作用 | `() => void` |
 
@@ -1026,7 +1026,7 @@ function defineLayer(config?): LayerDefine
 | `to` | 投递目标（必填）：调用方传弹窗实例，内容组件内传 `defineLayer()` 返回值 | `LayerInstance \| LayerDefine` | — |
 | `name` | 目标插槽名（必填） | `string` | — |
 | `container` | 仅 `to` 为弹窗实例时有效，投递给容器而非内容 | `boolean` | `false` |
-| `visible-outside` | 弹窗外显示：内容组件作为普通组件使用（不在弹窗内）时仍渲染内容 | `boolean` | `false` |
+| `visible-outside` | 弹窗外显示：内容组件作为普通组件使用（不在弹窗内）时仍渲染内容；在弹层内或 `to` 为弹窗实例时忽略 | `boolean` | `false` |
 
 #### LayerTemplate 插槽
 

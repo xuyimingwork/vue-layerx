@@ -29,7 +29,10 @@ export type LayerHost = object
  * Not a layer controller — no `open` / `close`.
  */
 export interface LayerDefine {
-  /** Whether this define is backed by a live LayerView context (direct layer content). */
+  /**
+   * Whether this content root has a live define host (a layer container or
+   * `createLayerLink`'s `LinkContent`), so this define config takes effect.
+   */
   readonly exists: boolean
 }
 
@@ -54,6 +57,8 @@ export interface LayerInstance<
   /**
    * Open with a plain config snapshot (not MaybeRefOrGetter).
    * Empty `open()` uses current instance defaults. Prefer `$open` for content props only.
+   * Calling again while open fully replaces the previous open config; ignored while a
+   * `confirm` / `$confirm` session is pending.
    */
   open: (config?: LayerConfigContentOf<ContentProps, ContainerProps>) => void
   /**
@@ -62,8 +67,9 @@ export interface LayerInstance<
    */
   $open: (props?: LayerPropsInput<ContentProps>) => void
   /**
-   * Open as a confirm session. Settles when the layer closes.
-   * Rejects with LayerConfirmError (code: 'busy') if already open or confirming.
+   * Open as a confirm session. Resolves when closed with `confirmed: true`;
+   * otherwise rejects with LayerConfirmError. Rejects with `busy` if already
+   * open or confirming.
    */
   confirm: (
     config?: LayerConfigContentOf<ContentProps, ContainerProps>,
@@ -73,9 +79,15 @@ export interface LayerInstance<
    * No-arg ≡ `confirm()`. Does not accept LayerConfigContent (use `confirm` for container/slots/…).
    */
   $confirm: (props?: LayerPropsInput<ContentProps>) => Promise<LayerConfirmResult>
-  /** Close the layer; optional `confirmed` for confirm sessions. */
+  /**
+   * Close the layer; `confirmed` decides the pending `confirm` result and
+   * `args` are carried into `LayerConfirmResult.args`.
+   */
   close: (options?: LayerCloseOptions) => void
-  /** Tear down portal / host binding for this instance. */
+  /**
+   * Unmount this instance's portal DOM; does not clear the Host binding; a
+   * pending `confirm` is rejected.
+   */
   unmount: () => void
   /**
    * New instance sharing create-tier defaults (incl. create-tier refs);

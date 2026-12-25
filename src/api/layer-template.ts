@@ -53,7 +53,10 @@ export const LayerTemplate = defineComponent({
       type: Boolean,
       default: false,
     },
-    /** Also render in-place on the page; still delivered into the layer when open */
+    /**
+     * Render in place when the content is used outside a layer (e.g. as a regular
+     * page component); ignored inside a layer context and when `to` is a `LayerInstance`.
+     */
     visibleOutside: {
       type: Boolean,
       default: false,

@@ -87,7 +87,7 @@ export const messageBox = useDialog(MessageContent)
 messageBox.bindHost()
 ```
 
-注意：须在 **setup 内同步**调用。不允许重复绑定，也不允许在 Host 仍存活时换绑到另一个组件（再调会忽略并告警）。`ElConfigProvider` 须是 bindHost 所在组件的祖先。
+注意：须在 **setup 内同步**调用。重复绑定同一 Host 会静默忽略；换绑到另一个组件（Host 仍存活时）或未在 setup 内调用会忽略并告警。`ElConfigProvider` 须是 bindHost 所在组件的祖先。
 
 适合：全局 MessageBox、跨路由复用的同一 instance。
 

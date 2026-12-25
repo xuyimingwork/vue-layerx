@@ -90,7 +90,7 @@ The layer instance returned by `useLayer` / `clone`.
 | `$confirm` | Promise-style open; `$confirm(props)` ≡ `confirm({ props })` | `(props?: LayerPropsInput) => Promise<LayerConfirmResult>` |
 | `confirm` | Promise-style open; resolves when closed with `confirmed: true`, otherwise rejects with `LayerConfirmError`; rejects with `busy` if already open or confirming. See [LayerConfirmResult](#layerconfirmresult), [LayerConfirmError](#layerconfirmerror) | `(config?: LayerConfigContent) => Promise<LayerConfirmResult>` |
 | `close` | Closes the layer; `confirmed` decides the `confirm` result and `args` are the carried arguments. See [LayerCloseOptions](#layercloseoptions) | `(options?: LayerCloseOptions) => void` |
-| `unmount` | Unmounts the layer DOM; a pending `confirm` is rejected | `() => void` |
+| `unmount` | Unmounts the layer DOM without clearing the Host binding; a pending `confirm` is rejected | `() => void` |
 | `clone` | Creates a new instance from the current one: shares the `createLayer` config (including create-tier `ref`), inherits the `useLayer` config excluding use-tier `props.ref`, and merges `config`; does **not** inherit `<LayerTemplate :to>` slots from the source; `config` may be reactive | `(config?: MaybeRefOrGetter<LayerConfigContent>) => LayerInstance` |
 | `bindHost` | Binds the instance to the component whose `setup` is currently running, inheriting its provide, `$router`, and other context; intended for module-level singletons. `useLayer` / `clone` bind automatically when called inside `setup`; binding the same component again has no side effects | `() => void` |
 
@@ -105,7 +105,7 @@ Delivers named slots to the layer container or content via templates.
 | `to` | Delivery target (required): a layer instance at the call site, or the return value of `defineLayer()` inside a content component | `LayerInstance \| LayerDefine` | — |
 | `name` | Target slot name (required) | `string` | — |
 | `container` | Only valid when `to` is a layer instance; delivers to the container instead of the content | `boolean` | `false` |
-| `visible-outside` | Render outside the layer: still renders when the content component is used as a regular component (not inside a layer) | `boolean` | `false` |
+| `visible-outside` | Render outside the layer: still renders when the content component is used as a regular component (not inside a layer); ignored inside a layer or when `to` is a layer instance | `boolean` | `false` |
 
 #### LayerTemplate slots
 

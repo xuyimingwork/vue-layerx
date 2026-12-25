@@ -87,7 +87,7 @@ export const messageBox = useDialog(MessageContent)
 messageBox.bindHost()
 ```
 
-Note: `bindHost()` must be called **synchronously inside `setup`**. Duplicate binding is not allowed, nor is rebinding to another component while the current Host is still alive (subsequent calls are ignored with a warning). `ElConfigProvider` must be an ancestor of the component calling `bindHost`.
+Note: `bindHost()` must be called **synchronously inside `setup`**. Re-binding the same Host is a silent no-op; rebinding to another component while the current Host is still alive, or calling outside `setup`, is ignored with a warning. `ElConfigProvider` must be an ancestor of the component calling `bindHost`.
 
 Best for: global MessageBox or a shared instance reused across routes.
 

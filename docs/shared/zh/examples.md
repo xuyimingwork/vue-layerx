@@ -383,7 +383,7 @@ const layer = defineLayer({
 </template>
 ```
 
-> LayerTemplate 包裹的模板仅在 UserForm 作为弹窗内容时才有效
+> LayerTemplate 包裹的模板仅在 UserForm 作为弹窗内容时才投递到容器；如需在普通组件场景页内渲染，使用 `visible-outside`（见 [弹窗外的内容组件](#弹窗外的内容组件)）
 >
 > 兼容性：Vue 2 不支持 Fragment，多个根节点（如上例两个按钮）会自动包一层 `display: contents` 的 `<layer-fragment>`，不影响布局。
 

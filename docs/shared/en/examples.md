@@ -383,7 +383,7 @@ const layer = defineLayer({
 </template>
 ```
 
-> Templates wrapped in LayerTemplate only take effect when UserForm is the layer content
+> Templates wrapped in LayerTemplate are only delivered to the container when UserForm is the layer content; to render in place as a regular component, use `visible-outside` (see [Content Components Outside a Layer](#content-components-outside-a-layer))
 >
 > Compatibility: Vue 2 does not support Fragments; multiple roots (like the two buttons above) are wrapped in a `<layer-fragment>` with `display: contents`, so layout is unaffected.
 

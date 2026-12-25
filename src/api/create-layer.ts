@@ -21,8 +21,9 @@ import { toValue, type MaybeRefOrGetter } from '@/compat'
  * Bind a container component (Dialog / Drawer / …) into a reusable `useLayer` factory.
  *
  * Top-level fields in `config` describe the **container** (no top-level `component` —
- * that is the first argument). Optional `content` / `adapter` apply as create-tier
- * defaults. `config` may be plain, ref, getter, or computed.
+ * that is the first argument). Optional `content` applies as create-tier content
+ * defaults; `adapter` runs after all tiers merge and before render as the final
+ * override (not a default). `config` may be plain, ref, getter, or computed.
  *
  * @example
  * ```ts
