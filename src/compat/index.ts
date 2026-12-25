@@ -14,7 +14,7 @@ export type { MaybeRefOrGetter, CompatH }
 /** True when running under Vue 2.x (incl. 2.7). Bound once at module load. */
 export const isVue2 = version.startsWith('2.')
 
-function compat<V2, V3>(v2: V2, v3: V3): V2 | V3 {
+export function compat<V2, V3>(v2: V2, v3: V3): V2 | V3 {
   if (isVue2) return v2
   return v3
 }
