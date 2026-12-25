@@ -145,28 +145,12 @@ describe('normalizeComponentRoot', () => {
     expect(normalizeComponentRoot(null)).toBeNull()
     expect(normalizeComponentRoot(undefined)).toBeNull()
     expect(normalizeComponentRoot([])).toBeNull()
+    expect(normalizeComponentRoot([null as never])).toBeNull()
   })
 
   it('should passthrough a single vnode', () => {
     const node = h('button', { class: 'one' }, 'ok')
     expect(normalizeComponentRoot(node)).toBe(node)
     expect(normalizeComponentRoot([node])).toBe(node)
-  })
-
-  it('should wrap multiple vnodes in a display:contents layer-fragment', () => {
-    const a = h('button', { class: 'a' }, 'a')
-    const b = h('button', { class: 'b' }, 'b')
-    const root = normalizeComponentRoot([a, b]) as {
-      tag?: string
-      type?: unknown
-      data?: { style?: unknown }
-      props?: { style?: unknown }
-      children?: unknown
-    } | null
-    expect(root).toBeTruthy()
-    // Root vitest resolves `vue` to 3 (type/props); vue2-coverage uses 2.7 (tag/data).
-    expect(root!.tag ?? root!.type).toBe('layer-fragment')
-    expect(root!.data?.style ?? root!.props?.style).toEqual({ display: 'contents' })
-    expect(root!.children).toEqual([a, b])
   })
 })

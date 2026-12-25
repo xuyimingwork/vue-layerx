@@ -3,20 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { toValue } from '../polyfill'
 import { normalizeComponentRoot, useAttrs } from '../vnode'
 
-/**
- * Vue 2.7 only. The integration setup pre-seeds `ignoredElements`, which hides
- * the branch that creates the array when a host has never set it.
- */
 describe('normalizeComponentRoot ignoredElements (Vue 2.7)', () => {
-  it('should register layer-fragment when ignoredElements is unset', () => {
-    const config = Vue.config as { ignoredElements?: (string | RegExp)[] }
+  it('should wrap multiple vnodes and register layer-fragment once', () => {
+    const config = Vue.config as { ignoredElements: (string | RegExp)[] }
     const prev = config.ignoredElements
-    delete config.ignoredElements
+    config.ignoredElements = []
 
     let root: unknown
     const Page = defineComponent({
       setup() {
         root = normalizeComponentRoot([h('span', 'a'), h('span', 'b')])
+        normalizeComponentRoot([h('span', 'c'), h('span', 'd')])
         return () => h('div')
       },
     })
@@ -24,6 +21,14 @@ describe('normalizeComponentRoot ignoredElements (Vue 2.7)', () => {
     try {
       vm.$mount()
       expect(root).toBeTruthy()
+      const vnode = root as {
+        tag?: string
+        data?: { style?: unknown }
+        children?: unknown
+      }
+      expect(vnode.tag).toBe('layer-fragment')
+      expect(vnode.data?.style).toEqual({ display: 'contents' })
+      expect(vnode.children).toHaveLength(2)
       expect(config.ignoredElements).toEqual(['layer-fragment'])
     } finally {
       config.ignoredElements = prev

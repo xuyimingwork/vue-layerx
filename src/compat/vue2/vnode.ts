@@ -24,15 +24,13 @@ export const ON_LIFE_CLAIM = 'onHook:created' as const
 const LAYER_FRAGMENT_TAG = 'layer-fragment'
 
 function ensureIgnoredElements(): void {
-  const mod = Vue as unknown as {
-    default?: { config?: { ignoredElements?: (string | RegExp)[] } }
-    config?: { ignoredElements?: (string | RegExp)[] }
-  }
-  const config = (mod.default ?? mod).config
-  if (!config) return
-  const ignored = config.ignoredElements ?? (config.ignoredElements = [])
-  if (ignored.includes(LAYER_FRAGMENT_TAG)) return
-  ignored.push(LAYER_FRAGMENT_TAG)
+  const { ignoredElements } = (
+    Vue as unknown as {
+      default: { config: { ignoredElements: (string | RegExp)[] } }
+    }
+  ).default.config
+  if (ignoredElements.includes(LAYER_FRAGMENT_TAG)) return
+  ignoredElements.push(LAYER_FRAGMENT_TAG)
 }
 
 /**
