@@ -29,28 +29,69 @@ const asProp = {
 }
 
 /**
- * Declarative delivery channel: Content writes via `defineLayer` / `LayerTemplate`,
- * Container / Slot read peeled container props + slots.
+ * Create a declarative config delivery channel (a "link") between a content
+ * component and its container side, without opening a layer.
  *
- * One link ↔ one content root. Create per business instance; avoid a module-level
- * singleton unless you intentionally share one channel. When several `LinkContent`
- * instances share a link (e.g. cached by `KeepAlive`), only the currently active one
- * delivers: deactivation clears the delivered config, reactivation restores its own store.
+ * A content component declares its container-tier config next to itself with
+ * `defineLayer()` / `LayerTemplate` (the same declarations it uses inside a
+ * layer: container props / slots / model / component). The link delivers that
+ * config to:
+ * - `LinkContainer`: renders a container component with the delivered props / slots
+ * - `LinkSlot` / `getLinkProp` / `getLink`: read delivered slots / props wherever
+ *   they are rendered (e.g. a layout header or toolbar); `LinkContainer` is optional
  *
- * Template ref on the shell stays on `LinkContainer` / `LinkContent`.
- * Read the inner `:as` instance from `container` / `content` on that shell.
+ * Content and consumer sides do not need to be nested or even related in the
+ * tree — put `LinkContent` where the content should render, and consume the
+ * delivered config elsewhere under the same link (sibling, layout shell, or
+ * inside `LinkContainer`).
  *
- * Vue 3 `:as` accepts a component, a registered name, or a VNode
- * (`RouterView` slot `Component`). The VNode is cloned so its props, ref,
- * and vnode hooks stay in place; Link attrs overlay those props.
- * Vue 2 `:as` can be the `RouterView` component itself: vue-router 3
- * forwards vnode data onto the matched page, so `defineLayer` still sees
- * the content root.
+ * Here "container" means the container side of the layer config (the
+ * presentation component — Dialog / Drawer / layout shell), not a wrapper that
+ * must enclose the content.
+ *
+ * - One link delivers one content root at a time. Create one per business
+ *   instance (page / widget); avoid a module-level singleton unless you
+ *   intentionally share one channel.
+ * - Only the currently active `LinkContent` delivers. When it is cached by
+ *   `KeepAlive`, deactivation clears the delivered config and reactivation
+ *   restores that content's own config.
  *
  * @example
- * ```ts
- * const { LinkContainer, LinkContent, LinkSlot, getLinkProp, getLink } = createLayerLink()
+ * ```vue
+ * <!-- DetailLayout.vue: layout reads the content's declarations, no LinkContainer needed -->
+ * <script setup lang="ts">
+ * import { createLayerLink } from 'vue-layerx'
+ * import UserDetail from './UserDetail.vue'
+ *
+ * const { LinkContent, LinkSlot, getLinkProp } = createLayerLink()
+ * </script>
+ *
+ * <template>
+ *   <header>{{ getLinkProp('title', 'Detail') }}</header>
+ *   <LinkContent :as="UserDetail" user-id="1" />
+ *   <footer><LinkSlot name="actions" /></footer>
+ * </template>
  * ```
+ *
+ * ```vue
+ * <!-- Or render the declared container component directly through LinkContainer -->
+ * <script setup lang="ts">
+ * import { createLayerLink } from 'vue-layerx'
+ * import DetailLayout from './DetailLayout.vue'
+ * import UserDetail from './UserDetail.vue'
+ *
+ * const { LinkContainer, LinkContent } = createLayerLink()
+ * </script>
+ *
+ * <template>
+ *   <LinkContainer :as="DetailLayout">
+ *     <LinkContent :as="UserDetail" user-id="1" />
+ *   </LinkContainer>
+ * </template>
+ * ```
+ *
+ * For routed content, pass the page component (or, in Vue 3, the `Component`
+ * from a `RouterView` slot) as `:as`; see {@link LinkAs}.
  */
 export function createLayerLink(): LayerLink {
   // One define store per LinkContent setup scope (stable across KeepAlive).
@@ -155,10 +196,10 @@ export function createLayerLink(): LayerLink {
   })
 
   /**
-   * Read a peeled define-tier container prop by name, with an optional
-   * default. Returns a plain value (not a ref): read it inside a template /
-   * computed / watch to stay reactive; a top-level snapshot is one-shot,
-   * matching `defineProps` semantics.
+   * Read a delivered container prop by name, with an optional default (`null`
+   * is returned as-is). Returns a plain value (not a ref): read it inside a
+   * template / computed / watch to stay reactive; a top-level snapshot is
+   * one-shot, matching `defineProps` semantics.
    */
   function getLinkProp<T>(name: string, defaultValue: T): T
   function getLinkProp(name: string): unknown

@@ -1077,6 +1077,8 @@ function createLayerLink(): LayerLink
 | `getLinkProp` | 按 `name` 读取投递出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
 | `getLink` | 读取投递出的容器 `props` 与 `slots`，无投递时均为空对象，不做默认值回落（默认值请用 `getLinkProp` / `LinkSlot`）；需直接读取 `getLink().props` / `.slots` 以保持响应式，解构只能拿到当次快照 | `() => LinkData` |
 
+> `LinkContent` 与消费投递配置的组件无需嵌套：`LinkSlot` / `getLinkProp` / `getLink` 可在同一 link 下的任意位置消费投递配置；`LinkContainer` 只是可选的渲染壳。
+
 ### 类型
 
 #### LayerConfigCreate

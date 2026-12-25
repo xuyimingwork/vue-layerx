@@ -156,6 +156,8 @@ function createLayerLink(): LayerLink
 | `getLinkProp` | Reads a delivered container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
 | `getLink` | Reads the delivered container `props` and `slots`; both are empty objects when nothing is delivered, with no default fallback (use `getLinkProp` / `LinkSlot` for defaults). Read `getLink().props` / `.slots` directly to stay reactive; destructuring only yields a one-shot snapshot | `() => LinkData` |
 
+> `LinkContent` does not need to be nested with the components consuming the delivered config: `LinkSlot` / `getLinkProp` / `getLink` can consume the delivered config anywhere under the same link; `LinkContainer` is just an optional rendering shell.
+
 ### Types
 
 #### LayerConfigCreate
