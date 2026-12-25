@@ -22,11 +22,11 @@ export function createKeepAliveStore<T>(create: () => T) {
   const stores = new Map<EffectScope, T>()
   const active = shallowRef<EffectScope | null>(null)
 
-  // Invariant: a published scope is registered, so a missing entry only means
-  // the caller activated a scope it never added (treated as inactive).
+  // Invariant: only registered scopes become active (`activate` runs after
+  // `getOrAdd`), so the lookup is always defined when `active` is set.
   const store = computed<T | null>(() => {
     const scope = active.value
-    return scope ? stores.get(scope) ?? null : null
+    return scope ? stores.get(scope)! : null
   })
 
   function getOrAdd(scope: EffectScope): T {
