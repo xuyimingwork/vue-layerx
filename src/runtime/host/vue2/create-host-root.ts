@@ -1,4 +1,4 @@
-import * as VueNS from 'vue'
+import * as Vue from 'vue'
 import type { Component } from 'vue'
 import type { HostRootHandle, LayerHost } from '@/runtime/host/types'
 
@@ -14,16 +14,13 @@ type PlatformVm = {
   $el: Element
 }
 
-/** Prefer host app's Vue; fall back to this package's `vue` (CJS `default` or namespace). */
+/** Prefer host app's Vue; fall back to this package's `vue` default export. */
 function resolveHostConstructor(host: object | null): HostVueConstructor {
   const proxy = host as {
     $root?: { constructor?: HostVueConstructor }
-    constructor?: HostVueConstructor
   } | null
   if (proxy?.$root?.constructor) return proxy.$root.constructor
-  if (proxy?.constructor) return proxy.constructor
-  const mod = VueNS as unknown as { default?: HostVueConstructor } & HostVueConstructor
-  return (mod.default ?? mod) as HostVueConstructor
+  return (Vue as unknown as { default: HostVueConstructor }).default
 }
 
 /**
