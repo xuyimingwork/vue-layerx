@@ -1,6 +1,6 @@
-import * as Vue from 'vue'
 import type { Component } from 'vue'
 import type { HostRootHandle, LayerHost } from '@/runtime/host/types'
+import { Vue } from '@/compat'
 
 export type { HostRootHandle }
 
@@ -14,13 +14,26 @@ type PlatformVm = {
   $el: Element
 }
 
-/** Prefer host app's Vue; fall back to this package's `vue` default export. */
+function isVueConstructor(value: unknown): value is HostVueConstructor {
+  return (
+    typeof value === 'function' &&
+    typeof (value as unknown as HostVueConstructor).extend === 'function'
+  )
+}
+
+/**
+ * Prefer host app's root Vue constructor; fall back to this package's Vue.
+ * `host.constructor` is the host component's own `Vue.extend` subclass, so
+ * extending from it would merge the host component's options into the layer
+ * root; only `$root.constructor` is application-scoped.
+ */
 function resolveHostConstructor(host: object | null): HostVueConstructor {
-  const proxy = host as {
-    $root?: { constructor?: HostVueConstructor }
-  } | null
-  if (proxy?.$root?.constructor) return proxy.$root.constructor
-  return (Vue as unknown as { default: HostVueConstructor }).default
+  const rootConstructor = (
+    host as { $root?: { constructor?: unknown } } | null
+  )?.$root?.constructor
+  return isVueConstructor(rootConstructor)
+    ? rootConstructor
+    : (Vue as unknown as HostVueConstructor)
 }
 
 /**

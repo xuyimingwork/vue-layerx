@@ -38,3 +38,5 @@ export const h: CompatH = vnode.h as CompatH
 export const normalizeComponentRoot = vnode.normalizeComponentRoot
 export const resolveDynamicComponent = vnode.resolveDynamicComponent
 export const useAttrs = vnode.useAttrs
+
+export { VueNS, Vue } from './vue2/module'
