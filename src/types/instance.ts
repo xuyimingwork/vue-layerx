@@ -155,9 +155,9 @@ export interface LayerHook<ContainerProps = LooseProps> {
 export type LinkAs = Component | string | VNode
 
 /**
- * Reads a delivered container prop by name; the two-argument form returns
- * `defaultValue` when the prop is missing (`null` is returned as-is).
- * See {@link LayerLink.getLinkProp}.
+ * Reads a container prop declared by the content component by name; the
+ * two-argument form returns `defaultValue` when the prop is `undefined` (`null`
+ * is returned as-is). See {@link LayerLink.getLinkProp}.
  */
 export type LinkPropGetter = {
   <T>(name: string, defaultValue: T): T
@@ -165,11 +165,11 @@ export type LinkPropGetter = {
 }
 
 /**
- * Delivered container `props` and `slots`, as returned by `getLink()`.
- * Empty objects when nothing is delivered; no fallback is applied (`getLinkProp`
- * / `LinkSlot` handle defaults). Both fields are getters — read them at the use
- * site (template / render / computed) to stay reactive; destructuring is a
- * one-shot snapshot.
+ * Container `props` and `slots` declared by the content component, as returned
+ * by `getLink()`. Empty objects when nothing is declared; no fallback is applied
+ * (`getLinkProp` / `LinkSlot` handle defaults). Both fields are getters — read
+ * them at the use site (template / render / computed) to stay reactive;
+ * destructuring is a one-shot snapshot.
  */
 export interface LinkData {
   readonly props: Readonly<LayerProps>
@@ -179,10 +179,10 @@ export interface LinkData {
 /**
  * Returned by `createLayerLink()`.
  * One link ↔ one content root at a time: `LinkContent` renders the content and
- * delivers its `defineLayer` / `LayerTemplate` config; `LinkContainer`,
- * `LinkSlot`, `getLinkProp` and `getLink` consume that config. Consumers do not
- * have to be nested under `LinkContent` (or exist at all — `LinkContainer` is
- * optional).
+ * exposes its `defineLayer` / `LayerTemplate` container-side config;
+ * `LinkContainer`, `LinkSlot`, `getLinkProp` and `getLink` read that config.
+ * Readers do not have to be nested under `LinkContent` (or exist at all —
+ * `LinkContainer` is optional).
  *
  * @example
  * ```ts
@@ -192,10 +192,10 @@ export interface LinkData {
 export type LayerLink = {
   /**
    * Container shell. Renders `:as` (see {@link LinkAs}) with the container
-   * props / slots delivered by the active `LinkContent`. Attrs and slots passed
-   * directly to `LinkContainer` override delivered values of the same name.
+   * props / slots declared by the active `LinkContent`. Attrs and slots passed
+   * directly to `LinkContainer` override declared values of the same name.
    *
-   * Optional: if the consumer already renders its own markup, use `LinkSlot` /
+   * Optional: if the reader already renders its own markup, use `LinkSlot` /
    * `getLinkProp` / `getLink` instead. `LinkContainer` does not have to wrap
    * `LinkContent`.
    *
@@ -213,8 +213,8 @@ export type LayerLink = {
   /**
    * Content shell. Renders `:as` (see {@link LinkAs}); attributes passed to
    * `LinkContent` are forwarded to the `:as` component as props.
-   * `defineLayer()` / `LayerTemplate` declarations made inside this content are
-   * delivered through this link. Renders nothing when `:as` is unset.
+   * `defineLayer()` / `LayerTemplate` declarations made inside this content can
+   * be read through this link. Renders nothing when `:as` is unset.
    *
    * Template ref exposes `content`: the rendered inner `:as` instance.
    *
@@ -226,12 +226,12 @@ export type LayerLink = {
   LinkContent: Component
 
   /**
-   * Render a container slot delivered through the link by `name` (required).
-   * Attributes passed to `LinkSlot` are forwarded to the delivered slot as slot
-   * props.
+   * Render a container slot declared by the content component by `name`
+   * (required). Attributes passed to `LinkSlot` are forwarded to the declared
+   * slot as slot props.
    *
    * Falls back to its own default slot only when no slot with that `name` is
-   * delivered; a delivered slot that renders `null` still wins over the fallback.
+   * declared; a declared slot that renders `null` still wins over the fallback.
    *
    * @example
    * ```vue
@@ -242,8 +242,9 @@ export type LayerLink = {
   LinkSlot: Component
 
   /**
-   * Read a delivered container prop by name; the two-argument form returns the
-   * default when the prop is missing (`undefined` only — `null` is preserved).
+   * Read a container prop declared by the content component by name; the
+   * two-argument form returns the default when the prop is `undefined` (`null`
+   * is preserved).
    *
    * Returns a plain value: read it in a template / render / computed to stay
    * reactive; reading it once at setup top level is a snapshot.
@@ -256,9 +257,9 @@ export type LayerLink = {
   getLinkProp: LinkPropGetter
 
   /**
-   * Read all delivered container `props` and `slots`; both are empty objects
-   * when nothing is delivered, with no default fallback (use `getLinkProp` /
-   * `LinkSlot` for defaults).
+   * Read all container `props` and `slots` declared by the content component;
+   * both are empty objects when nothing is declared, with no default fallback
+   * (use `getLinkProp` / `LinkSlot` for defaults).
    *
    * Both fields are getters — read `getLink().props` / `.slots` at the use site
    * (template / render / computed) to stay reactive; destructuring is a

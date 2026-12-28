@@ -29,32 +29,36 @@ const asProp = {
 }
 
 /**
- * Create a declarative config delivery channel (a "link") between a content
- * component and its container side, without opening a layer.
+ * Expose a content component's container-side config through a "link", without
+ * opening a layer.
  *
- * A content component declares its container-tier config next to itself with
+ * A content component declares its container-side config next to itself with
  * `defineLayer()` / `LayerTemplate` (the same declarations it uses inside a
- * layer: container props / slots / model / component). The link delivers that
- * config to:
- * - `LinkContainer`: renders a container component with the delivered props / slots
- * - `LinkSlot` / `getLinkProp` / `getLink`: read delivered slots / props wherever
- *   they are rendered (e.g. a layout header or toolbar); `LinkContainer` is optional
+ * layer). Of that config a link only exposes the container `props` / `slots`:
+ * `component` / `model` are not used (the container component is `:as` on
+ * `LinkContainer`, and visibility belongs to the layer instance). The link
+ * exposes that config for:
+ * - `LinkContainer`: renders a container component with the declared props / slots
+ * - `LinkSlot` / `getLinkProp` / `getLink`: read the declared slots / props
+ *   wherever they are rendered (e.g. a layout header or toolbar); `LinkContainer`
+ *   is optional
  *
- * Content and consumer sides do not need to be nested or even related in the
- * tree — put `LinkContent` where the content should render, and consume the
- * delivered config elsewhere under the same link (sibling, layout shell, or
+ * Content and reader sides do not need to be nested or even related in the
+ * tree — put `LinkContent` where the content should render, and read the
+ * declared config elsewhere under the same link (sibling, layout shell, or
  * inside `LinkContainer`).
  *
  * Here "container" means the container side of the layer config (the
  * presentation component — Dialog / Drawer / layout shell), not a wrapper that
  * must enclose the content.
  *
- * - One link delivers one content root at a time. Create one per business
- *   instance (page / widget); avoid a module-level singleton unless you
- *   intentionally share one channel.
- * - Only the currently active `LinkContent` delivers. When it is cached by
- *   `KeepAlive`, deactivation clears the delivered config and reactivation
- *   restores that content's own config.
+ * - One link exposes one content root's config at a time. Create one per
+ *   business instance (page / widget); avoid a module-level singleton unless
+ *   you intentionally share one link.
+ * - Only the config declared by the currently active `LinkContent` is in
+ *   effect. When that content is cached by `KeepAlive`, deactivation clears
+ *   the link's current config and reactivation restores that content's own
+ *   declarations.
  *
  * @example
  * ```vue
@@ -153,7 +157,7 @@ export function createLayerLink(): LayerLink {
           return null
         }
 
-        // Local slots override delivered same-name slots (mergeNodeContainer).
+        // Local slots override declared same-name slots (mergeNodeContainer).
         const merged = mergeNodeContainer(
           data.value,
           {
@@ -186,20 +190,21 @@ export function createLayerLink(): LayerLink {
       const attrs = useAttrs()
 
       return () => {
-        // Presence of the delivered slot is decided by the key, not its output.
-        // Delivered slots are already single-rooted by LayerSlotFragment.
-        const delivered = getLink().slots[props.name]
-        if (delivered) return delivered(toValue(attrs) as Record<string, unknown>)
+        // Presence of the declared slot is decided by the key, not its output.
+        // Declared slots are already single-rooted by LayerSlotFragment.
+        const declared = getLink().slots[props.name]
+        if (declared) return declared(toValue(attrs) as Record<string, unknown>)
         return normalizeComponentRoot(slots.default?.() ?? null)
       }
     },
   })
 
   /**
-   * Read a delivered container prop by name, with an optional default (`null`
-   * is returned as-is). Returns a plain value (not a ref): read it inside a
-   * template / computed / watch to stay reactive; a top-level snapshot is
-   * one-shot, matching `defineProps` semantics.
+   * Read a container prop declared by the content component by name, with an
+   * optional default (`undefined` only falls back; `null` is returned as-is).
+   * Returns a plain value (not a ref): read it inside a template / computed /
+   * watch to stay reactive; a top-level snapshot is one-shot, matching
+   * `defineProps` semantics.
    */
   function getLinkProp<T>(name: string, defaultValue: T): T
   function getLinkProp(name: string): unknown
@@ -212,10 +217,11 @@ export function createLayerLink(): LayerLink {
   }
 
   /**
-   * Read the current delivered config as a whole: peeled container `props` and
-   * `slots`, empty objects when nothing is delivered. No fallback is applied;
-   * use `getLinkProp` / `LinkSlot` for defaults. `props` / `slots` are getters
-   * so reading them at the use site stays reactive (destructuring is one-shot).
+   * Read the current container-side config as a whole: declared container
+   * `props` and `slots`, empty objects when nothing is declared. No fallback is
+   * applied; use `getLinkProp` / `LinkSlot` for defaults. `props` / `slots` are
+   * getters so reading them at the use site stays reactive (destructuring is
+   * one-shot).
    */
   function getLink(): LinkData {
     return {
