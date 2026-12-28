@@ -140,7 +140,7 @@ function defineLayer(config?): LayerDefine
 
 ### createLayerLink
 
-建立声明式投递通道，将内容组件通过 `defineLayer` / `LayerTemplate` 写的配置投递给任意容器组件。一条 link 对应一个内容根，按业务实例创建。同一时刻只有当前激活的 `LinkContent` 会投递配置：被 `KeepAlive` 缓存的内容失活时清空已投递的配置，再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 配置。
+读取内容组件声明的容器侧配置：内容组件照常通过 `defineLayer` / `LayerTemplate` 声明容器侧配置（容器 props / slots），无需打开弹层，同一 link 下的组件即可读取这些配置，或用 `LinkContainer` 按这些配置渲染容器组件；link 只用到容器 props / slots，`component` / `model` 不参与（容器组件由 `LinkContainer` 的 `:as` 决定）。一条 link 对应一个内容根，按业务实例创建。同一时刻只有当前激活的 `LinkContent` 声明的配置生效：被 `KeepAlive` 缓存的内容失活时，link 清空当前配置（`LinkSlot` 回落默认插槽、`getLinkProp` 回落默认值、`getLink()` 返回空 `props` / `slots`），再激活时恢复该内容自己的 `defineLayer` / `LayerTemplate` 声明。
 
 ```ts
 function createLayerLink(): LayerLink
@@ -150,13 +150,13 @@ function createLayerLink(): LayerLink
 
 | 属性名 | 说明 | 类型 |
 | --- | --- | --- |
-| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册组件名，Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`） | `Component` |
-| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；接收 `defineLayer` 投递的容器 props / slots，本地同名 attrs / slots 覆盖投递的配置 | `Component` |
-| `LinkSlot` | 按 `name` 渲染投递出的容器具名插槽；无投递时回落到自身 `default` 插槽 | `Component` |
-| `getLinkProp` | 按 `name` 读取投递出的容器 prop；`getLinkProp(name, default)` 在缺失时返回 `default` | `(name, default?) => value` |
-| `getLink` | 读取投递出的容器 `props` 与 `slots`，无投递时均为空对象，不做默认值回落（默认值请用 `getLinkProp` / `LinkSlot`）；需直接读取 `getLink().props` / `.slots` 以保持响应式，解构只能拿到当次快照 | `() => LinkData` |
+| `LinkContent` | 内容壳：`:as` 为内容组件 / 已注册组件名，Vue 3 还可传 VNode（如 `RouterView` 插槽的 `Component`）；渲染内容组件，并使其声明的容器侧配置可被同一 link 下的组件读取 | `Component` |
+| `LinkContainer` | 容器壳：`:as` 为容器组件 / 已注册组件名，Vue 3 还可传 VNode；用内容组件声明的容器 props / slots 渲染该容器组件，本地同名 attrs / slots 覆盖这些配置 | `Component` |
+| `LinkSlot` | 按 `name` 渲染内容组件声明的容器具名插槽；无声明时回落到自身 `default` 插槽 | `Component` |
+| `getLinkProp` | 按 `name` 读取内容组件声明的容器 prop；`getLinkProp(name, default)` 仅在 prop 为 `undefined` 时返回 `default`（`null` 原样返回） | `(name, default?) => value` |
+| `getLink` | 读取内容组件声明的全部容器 `props` 与 `slots`，无声明时均为空对象，不做默认值回落（默认值请用 `getLinkProp` / `LinkSlot`）；需直接读取 `getLink().props` / `.slots` 以保持响应式，解构只能拿到当次快照 | `() => LinkData` |
 
-> `LinkContent` 与消费投递配置的组件无需嵌套：`LinkSlot` / `getLinkProp` / `getLink` 可在同一 link 下的任意位置消费投递配置；`LinkContainer` 只是可选的渲染壳。
+> `LinkContent` 与使用这些配置的组件无需嵌套：`LinkSlot` / `getLinkProp` / `getLink` 可在同一 link 下的任意位置读取配置；`LinkContainer` 只是可选的渲染壳。
 
 ### 类型
 

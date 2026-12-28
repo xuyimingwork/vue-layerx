@@ -638,7 +638,7 @@ dialog.open({ props: { id: 1 } })
 
 在弹窗里，内容组件通过 `defineLayer` / `LayerTemplate` 配置弹窗容器的 props 和 slots。本质是**一个组件隔空控制另一个组件**（IoC）：容器只声明自己接收哪些 props / slots，填什么由内容决定。
 
-不在弹窗里时，用 `createLayerLink` 建立链接，就能将内容组件投递到任意地方。
+不在弹窗里时，用 `createLayerLink` 建立 link：内容组件通过 `defineLayer` / `LayerTemplate` 声明的容器侧配置，可在同一 link 下的任意位置读取，或用 `LinkContainer` 按它渲染容器组件。
 
 内容组件的写法和弹窗内完全一致：
 
@@ -667,8 +667,8 @@ const { LinkContainer, LinkContent } = createLayerLink()
 </script>
 
 <template>
-  <!-- LinkContent 渲染 as 指定的内容组件，并收集它用 defineLayer / LayerTemplate 写的配置 -->
-  <!-- LinkContainer 把这些配置投递给 as 指定的容器组件 DetailLayout -->
+  <!-- LinkContent 渲染 as 指定的内容组件，它通过 defineLayer / LayerTemplate 声明的容器侧配置可被同一 link 下的组件读取 -->
+  <!-- LinkContainer 用这些配置渲染 as 指定的容器组件 DetailLayout -->
   <LinkContainer :as="DetailLayout">
     <LinkContent :as="UserDetail" user-id="1" />
   </LinkContainer>
@@ -677,7 +677,7 @@ const { LinkContainer, LinkContent } = createLayerLink()
 
 `UserDetail` 声明的 `title` 和 `actions` 就落到了 `DetailLayout` 上；同一份 `UserDetail` 仍然可以直接用 `useDialog(UserDetail)` 打开——一份内容，多端复用。
 
-如果只想读取某个插槽或 prop，保留 `LinkContent` 收集配置，再用 `LinkSlot` 和 `getLinkProp` 单独取用：
+如果只想读取某个插槽或 prop，保留 `LinkContent` 声明配置，再用 `LinkSlot` 和 `getLinkProp` 单独读取：
 
 ```vue
 <script setup lang="ts">

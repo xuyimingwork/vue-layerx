@@ -140,7 +140,7 @@ After switching to `LayerNoContainer`:
 
 ### createLayerLink
 
-Creates a declarative delivery channel that passes the config a content component writes via `defineLayer` / `LayerTemplate` to any container component. One link maps to one content root; create one per business instance. Only the currently active `LinkContent` delivers config at a time: when a `KeepAlive`-cached content deactivates, its delivered config is cleared, and activating it again restores that content's own `defineLayer` / `LayerTemplate` config.
+Reads the container-side config declared by a content component: the content component declares it (container props / slots) via `defineLayer` / `LayerTemplate` as usual; without opening a layer, components under the same link can read that config, or use `LinkContainer` to render the container component with it. A link only uses the container props / slots; `component` / `model` are ignored (the container component is `:as` on `LinkContainer`). One link maps to one content root; create one per business instance. Only the config declared by the currently active `LinkContent` is in effect at a time: when a `KeepAlive`-cached content deactivates, the link clears its current config (`LinkSlot` falls back to its default slot, `getLinkProp` to its default value, `getLink()` returns empty `props` / `slots`), and activating it again restores that content's own `defineLayer` / `LayerTemplate` declarations.
 
 ```ts
 function createLayerLink(): LayerLink
@@ -150,13 +150,13 @@ function createLayerLink(): LayerLink
 
 | Name | Description | Type |
 | --- | --- | --- |
-| `LinkContent` | Content shell: `:as` is a content component or a registered component name; Vue 3 also accepts a VNode (e.g. the `Component` from a `RouterView` slot) | `Component` |
-| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; receives the container props / slots delivered by `defineLayer`, with local attrs / slots of the same name overriding the delivered config | `Component` |
-| `LinkSlot` | Renders the delivered named container slot for `name`; falls back to its own `default` slot when nothing is delivered | `Component` |
-| `getLinkProp` | Reads a delivered container prop by `name`; `getLinkProp(name, default)` returns `default` when missing | `(name, default?) => value` |
-| `getLink` | Reads the delivered container `props` and `slots`; both are empty objects when nothing is delivered, with no default fallback (use `getLinkProp` / `LinkSlot` for defaults). Read `getLink().props` / `.slots` directly to stay reactive; destructuring only yields a one-shot snapshot | `() => LinkData` |
+| `LinkContent` | Content shell: `:as` is a content component or a registered component name; Vue 3 also accepts a VNode (e.g. the `Component` from a `RouterView` slot); renders the content component and exposes the container-side config it declares to other components under the same link | `Component` |
+| `LinkContainer` | Container shell: `:as` is a container component or a registered component name; Vue 3 also accepts a VNode; renders `:as` with the container props / slots declared by the content component, with local attrs / slots of the same name overriding them | `Component` |
+| `LinkSlot` | Renders the named container slot declared by the content component for `name`; falls back to its own `default` slot when nothing is declared | `Component` |
+| `getLinkProp` | Reads a container prop declared by the content component by `name`; `getLinkProp(name, default)` returns `default` only when the prop is `undefined` (`null` is returned as-is) | `(name, default?) => value` |
+| `getLink` | Reads all container `props` and `slots` declared by the content component; both are empty objects when nothing is declared, with no default fallback (use `getLinkProp` / `LinkSlot` for defaults). Read `getLink().props` / `.slots` directly to stay reactive; destructuring only yields a one-shot snapshot | `() => LinkData` |
 
-> `LinkContent` does not need to be nested with the components consuming the delivered config: `LinkSlot` / `getLinkProp` / `getLink` can consume the delivered config anywhere under the same link; `LinkContainer` is just an optional rendering shell.
+> `LinkContent` does not need to be nested with the components using the config: `LinkSlot` / `getLinkProp` / `getLink` can read it anywhere under the same link; `LinkContainer` is just an optional rendering shell.
 
 ### Types
 

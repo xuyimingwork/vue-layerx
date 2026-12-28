@@ -638,7 +638,7 @@ Related API: [LayerNoContainer](#layernocontainer) · [defineLayer](#definelayer
 
 Inside a layer, a content component configures the layer container's props and slots via `defineLayer` / `LayerTemplate`. At its core, this is **one component controlling another from a distance** (IoC): the container only declares which props / slots it accepts; the content decides what to fill in.
 
-When the content is not inside a layer, create a link with `createLayerLink` to deliver the content component anywhere.
+Outside a layer, create a link with `createLayerLink`: the container-side config a content component declares via `defineLayer` / `LayerTemplate` can be read anywhere under the same link, or rendered into a container component with `LinkContainer`.
 
 The content component is written exactly the same way as inside a layer:
 
@@ -667,8 +667,8 @@ const { LinkContainer, LinkContent } = createLayerLink()
 </script>
 
 <template>
-  <!-- LinkContent renders the content component specified by as and collects the config it writes via defineLayer / LayerTemplate -->
-  <!-- LinkContainer delivers that config to the container component DetailLayout specified by as -->
+  <!-- LinkContent renders the content component specified by as; the container-side config it declares via defineLayer / LayerTemplate can be read by components under the same link -->
+  <!-- LinkContainer renders the container component DetailLayout specified by as with that config -->
   <LinkContainer :as="DetailLayout">
     <LinkContent :as="UserDetail" user-id="1" />
   </LinkContainer>
@@ -677,7 +677,7 @@ const { LinkContainer, LinkContent } = createLayerLink()
 
 The `title` and `actions` declared by `UserDetail` land on `DetailLayout`; the same `UserDetail` can still be opened directly with `useDialog(UserDetail)` — one content component, reused in multiple places.
 
-If you only want to read a specific slot or prop, keep `LinkContent` to collect the config, then read them separately with `LinkSlot` and `getLinkProp`:
+If you only want to read a specific slot or prop, keep `LinkContent` to declare the config, then read them separately with `LinkSlot` and `getLinkProp`:
 
 ```vue
 <script setup lang="ts">
