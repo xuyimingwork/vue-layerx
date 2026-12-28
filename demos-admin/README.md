@@ -6,7 +6,7 @@
 - `DetailDialog`：footer
 - `DetailDrawer`：header 右侧（header-end）
 
-路由直接使用布局组件：`AppLayout` 负责外层布局与 `RouterView`，`DetailLayout` 负责详情布局与 `RouterView`。`DetailLayout` 通过 `createLayerLink` 的 `LinkContent` 收集详情页用 `defineLayer` / `LayerTemplate` 声明的配置，再用 `getLinkProp` 读取 `title`、用 `LinkSlot` 渲染 `actions`，`UserDetail` / `OrderDetail` 无需拆出独立路由壳组件即可投到 `DetailLayout`。
+路由直接使用布局组件：`AppLayout` 负责外层布局与 `RouterView`，`DetailLayout` 负责详情布局与 `RouterView`。`DetailLayout` 通过 `createLayerLink` 读取详情页（`LinkContent` 渲染的页面）用 `defineLayer` / `LayerTemplate` 声明的容器侧配置，再用 `getLinkProp` 读取 `title`、用 `LinkSlot` 渲染 `actions`，`UserDetail` / `OrderDetail` 无需拆出独立路由壳组件即可落到 `DetailLayout`。
 
 路由出口用 `KeepAlive` 缓存页面：`AppLayout` 只缓存列表页（`include` `UserList` / `OrderList`，按匹配到的路由记录做 key，不随 id / query 变化拆出多份实例）；`DetailLayout` 内层按路由名缓存详情内容。列表页在 `onDeactivated` 里关闭 Dialog / Drawer，避免缓存页的弹层残留。
 
