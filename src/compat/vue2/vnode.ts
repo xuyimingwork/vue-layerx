@@ -1,4 +1,3 @@
-import * as Vue from 'vue'
 import {
   getCurrentInstance,
   h as createElement,
@@ -8,9 +7,10 @@ import {
 } from 'vue'
 import type { MaybeRefOrGetter } from '@/types/instance'
 import { fromOn, isOn, toOn } from '@/shared/utils'
+import { Vue, VueNS } from './module'
 
 /** D0.19 inverse: `useListeners` is Vue 2.7-only; read it from the namespace. */
-const { useListeners } = Vue as unknown as {
+const { useListeners } = VueNS as unknown as {
   useListeners: () => Record<string, unknown>
 }
 
@@ -24,13 +24,16 @@ export const ON_LIFE_CLAIM = 'onHook:created' as const
 const LAYER_FRAGMENT_TAG = 'layer-fragment'
 
 function ensureIgnoredElements(): void {
-  const { ignoredElements } = (
+  const config = (
     Vue as unknown as {
-      default: { config: { ignoredElements: (string | RegExp)[] } }
+      config?: { ignoredElements?: (string | RegExp)[] }
     }
-  ).default.config
-  if (ignoredElements.includes(LAYER_FRAGMENT_TAG)) return
-  ignoredElements.push(LAYER_FRAGMENT_TAG)
+  ).config
+  if (!config) return
+  const ignored = config.ignoredElements ??= []
+  if (!Array.isArray(ignored)) return
+  if (ignored.includes(LAYER_FRAGMENT_TAG)) return
+  ignored.push(LAYER_FRAGMENT_TAG)
 }
 
 /**
