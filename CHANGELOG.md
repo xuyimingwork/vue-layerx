@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **`createLayerLink`** — 读取内容组件声明的容器侧配置：内容组件照常通过 `defineLayer` / `LayerTemplate` 声明容器侧配置（容器 props / slots），无需打开弹层，同一 link 下的组件即可读取这些配置，或用 `LinkContainer` 按这些配置渲染容器组件；link 只用到容器 props / slots，`component` / `model` 不参与（容器组件由 `LinkContainer` 的 `:as` 决定）。
+  - `LinkContent` 渲染内容组件（`:as` 为组件、已注册组件名，Vue 3 还可传 VNode 如 `RouterView` 插槽的 `Component`；Vue 2 可传 `RouterView` 组件本身），并使其声明的容器侧配置可被同一 link 下的组件读取。
+  - `LinkContainer` 渲染容器组件（`:as` 支持同上）：用内容组件声明的容器 props / slots 渲染该容器组件，本地同名 attrs / slots 覆盖这些配置。内容组件与读取方无需嵌套，`LinkContainer` 可选。
+  - `LinkSlot` 按 `name` 渲染内容组件声明的容器具名插槽；无声明时回落到自身 `default` 插槽（Vue 2 下多节点回落会规范化为单根包裹）。
+  - `getLinkProp(name, default?)` 按 `name` 读取内容组件声明的容器 prop：仅 `undefined` 回落 `default`，`null` 原样返回。
+  - `getLink()` 读取内容组件声明的全部容器 `props` / `slots`（无声明时为空对象，不做默认值回落）；`props` / `slots` 为 getter，需直接读取以保持响应式。
+  - 一条 link 同一时刻只有当前激活的 `LinkContent` 声明的配置生效：被 `KeepAlive` 缓存的内容失活时，link 清空当前配置，再激活时恢复其自身声明。
+- **`LayerLink` / `LinkAs` / `LinkData` / `LinkPropGetter`** — `createLayerLink` 相关类型；公开导出。
+
+### Fixed
+
+- **`container.model` 为空字符串时回落默认显隐字段** — 配置 `model: ''` 时改用默认 `modelValue`（Vue 2 为 `value`），不再把它直接作为显隐 prop 名。
+- **`LayerConfirmError` 空 `message` 回落默认文案** — 传入 `message: ''` 时改用内置默认消息，不再抛出空消息的 Error。
+- **Vue 2 Host 构造器解析** — 只取 `host.$root.constructor`，不再回落到 `host.constructor`（宿主组件自身的 `Vue.extend` 子类会带上该组件的 options）；取不到时回落到包内解析出的 Vue 构造器。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.4.0` or `vue-layerx@latest`
+- 本条目为累计改动（自 1.3.3，含 1.4.0-beta.1 / 1.4.0-beta.2 的全部内容）
+- 无公开 API breaking（相对 1.3.3）；`createLayerLink` 为新增 API，既有 `useLayer` / `createLayer` / `defineLayer` / `LayerTemplate` 写法无需迁移。
+
 ## [1.4.0-beta.2] - 2026-12-24
 
 ### Added
@@ -522,7 +547,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.2...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0
 [1.4.0-beta.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.1...v1.4.0-beta.2
 [1.4.0-beta.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0-beta.1
 [1.3.3]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.2...v1.3.3
