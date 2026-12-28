@@ -24,9 +24,9 @@
 </p>
 
 <p align="center">
-  📚 <a href="https://xuyimingwork.github.io/vue-layerx/">Docs</a> ·
-  📝 <a href="https://xuyimingwork.github.io/vue-layerx/changelog">Changelog</a> ·
-  🤖 <a href="https://xuyimingwork.github.io/vue-layerx/llms.txt">llms.txt</a>
+  📚 <a href="https://vue-layerx.js.org/">Docs</a> ·
+  📝 <a href="https://vue-layerx.js.org/changelog">Changelog</a> ·
+  🤖 <a href="https://vue-layerx.js.org/llms.txt">llms.txt</a>
   <br />
   🎮 <a href="https://element-plus.run/#eyJBcHAudnVlIjoiPHNjcmlwdCBzZXR1cCBsYW5nPVwidHNcIj5cbmltcG9ydCB7IEVsQnV0dG9uIH0gZnJvbSAnZWxlbWVudC1wbHVzJ1xuaW1wb3J0IEhlbGxvV29ybGQgZnJvbSAnLi9IZWxsb1dvcmxkLnZ1ZSdcbmltcG9ydCB7IHVzZURpYWxvZyB9IGZyb20gJy4vZGlhbG9nJ1xuXG5jb25zdCBkaWFsb2cgPSB1c2VEaWFsb2coSGVsbG9Xb3JsZClcbjwvc2NyaXB0PlxuXG48dGVtcGxhdGU+XG4gIDxFbEJ1dHRvbiBAY2xpY2s9XCJkaWFsb2cub3BlbigpXCI+5omT5byA5by556qXPC9FbEJ1dHRvbj5cbjwvdGVtcGxhdGU+XG4iLCJlbGVtZW50LXBsdXMuanMiOiJpbXBvcnQgRWxlbWVudFBsdXMgZnJvbSAnZWxlbWVudC1wbHVzJ1xuaW1wb3J0IHsgZ2V0Q3VycmVudEluc3RhbmNlIH0gZnJvbSAndnVlJ1xuXG5sZXQgaW5zdGFsbGVkID0gZmFsc2VcbmF3YWl0IGxvYWRTdHlsZSgpXG5cbmV4cG9ydCBmdW5jdGlvbiBzZXR1cEVsZW1lbnRQbHVzKCkge1xuICBpZiAoaW5zdGFsbGVkKSByZXR1cm5cbiAgY29uc3QgaW5zdGFuY2UgPSBnZXRDdXJyZW50SW5zdGFuY2UoKVxuICBpbnN0YW5jZS5hcHBDb250ZXh0LmFwcC51c2UoRWxlbWVudFBsdXMpXG4gIGluc3RhbGxlZCA9IHRydWVcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGxvYWRTdHlsZSgpIHtcbiAgY29uc3Qgc3R5bGVzID0gWydodHRwczovL2Zhc3RseS5qc2RlbGl2ci5uZXQvbnBtL2VsZW1lbnQtcGx1c0BsYXRlc3QvZGlzdC9pbmRleC5jc3MnLCAnaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9lbGVtZW50LXBsdXNAbGF0ZXN0L3RoZW1lLWNoYWxrL2RhcmsvY3NzLXZhcnMuY3NzJ10ubWFwKChzdHlsZSkgPT4ge1xuICAgIHJldHVybiBuZXcgUHJvbWlzZSgocmVzb2x2ZSwgcmVqZWN0KSA9PiB7XG4gICAgICBjb25zdCBsaW5rID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnbGluaycpXG4gICAgICBsaW5rLnJlbCA9ICdzdHlsZXNoZWV0J1xuICAgICAgbGluay5ocmVmID0gc3R5bGVcbiAgICAgIGxpbmsuYWRkRXZlbnRMaXN0ZW5lcignbG9hZCcsIHJlc29sdmUpXG4gICAgICBsaW5rLmFkZEV2ZW50TGlzdGVuZXIoJ2Vycm9yJywgcmVqZWN0KVxuICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmQobGluaylcbiAgICB9KVxuICB9KVxuICByZXR1cm4gUHJvbWlzZS5hbGxTZXR0bGVkKHN0eWxlcylcbn1cbiIsInRzY29uZmlnLmpzb24iOiJ7XG4gIFwiY29tcGlsZXJPcHRpb25zXCI6IHtcbiAgICBcInRhcmdldFwiOiBcIkVTTmV4dFwiLFxuICAgIFwianN4XCI6IFwicHJlc2VydmVcIixcbiAgICBcIm1vZHVsZVwiOiBcIkVTTmV4dFwiLFxuICAgIFwibW9kdWxlUmVzb2x1dGlvblwiOiBcIkJ1bmRsZXJcIixcbiAgICBcInR5cGVzXCI6IFtcImVsZW1lbnQtcGx1cy9nbG9iYWwuZC50c1wiXSxcbiAgICBcImFsbG93SW1wb3J0aW5nVHNFeHRlbnNpb25zXCI6IHRydWUsXG4gICAgXCJhbGxvd0pzXCI6IHRydWUsXG4gICAgXCJjaGVja0pzXCI6IHRydWVcbiAgfSxcbiAgXCJ2dWVDb21waWxlck9wdGlvbnNcIjoge1xuICAgIFwidGFyZ2V0XCI6IDMuM1xuICB9XG59XG4iLCJQbGF5Z3JvdW5kTWFpbi52dWUiOiI8c2NyaXB0IHNldHVwPlxuaW1wb3J0IEFwcCBmcm9tICcuL0FwcC52dWUnXG5pbXBvcnQgeyBzZXR1cEVsZW1lbnRQbHVzIH0gZnJvbSAnLi9lbGVtZW50LXBsdXMuanMnXG5zZXR1cEVsZW1lbnRQbHVzKClcbjwvc2NyaXB0PlxuXG48dGVtcGxhdGU+XG4gIDxBcHAgLz5cbjwvdGVtcGxhdGU+XG4iLCJpbXBvcnQtbWFwLmpzb24iOiJ7XG4gIFwiaW1wb3J0c1wiOiB7XG4gICAgXCJ2dWVcIjogXCJodHRwczovL2Zhc3RseS5qc2RlbGl2ci5uZXQvbnBtL0B2dWUvcnVudGltZS1kb21AbGF0ZXN0L2Rpc3QvcnVudGltZS1kb20uZXNtLWJyb3dzZXIuanNcIixcbiAgICBcIkB2dWUvc2hhcmVkXCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9AdnVlL3NoYXJlZEBsYXRlc3QvZGlzdC9zaGFyZWQuZXNtLWJ1bmRsZXIuanNcIixcbiAgICBcImVsZW1lbnQtcGx1c1wiOiBcImh0dHBzOi8vZmFzdGx5LmpzZGVsaXZyLm5ldC9ucG0vZWxlbWVudC1wbHVzQGxhdGVzdC9kaXN0L2luZGV4LmZ1bGwubWluLm1qc1wiLFxuICAgIFwiZWxlbWVudC1wbHVzL1wiOiBcImh0dHBzOi8vZmFzdGx5LmpzZGVsaXZyLm5ldC9ucG0vZWxlbWVudC1wbHVzQGxhdGVzdC9cIixcbiAgICBcIkBlbGVtZW50LXBsdXMvaWNvbnMtdnVlXCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9AZWxlbWVudC1wbHVzL2ljb25zLXZ1ZUAyL2Rpc3QvaW5kZXgubWluLmpzXCIsXG4gICAgXCJ2dWUtbGF5ZXJ4XCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS92dWUtbGF5ZXJ4QGxhdGVzdC9kaXN0L2luZGV4LmpzXCJcbiAgfSxcbiAgXCJzY29wZXNcIjoge31cbn0iLCJIZWxsb1dvcmxkLnZ1ZSI6Ijx0ZW1wbGF0ZT5cbiAg5L2g5aW95LiW55WMXG48L3RlbXBsYXRlPiIsImRpYWxvZy50cyI6ImltcG9ydCB7IGNyZWF0ZUxheWVyIH0gZnJvbSAndnVlLWxheWVyeCdcbmltcG9ydCB7IEVsRGlhbG9nIH0gZnJvbSAnZWxlbWVudC1wbHVzJ1xuXG5leHBvcnQgY29uc3QgdXNlRGlhbG9nID0gY3JlYXRlTGF5ZXIoRWxEaWFsb2csIHsgcHJvcHM6IHsgYXBwZW5kVG9Cb2R5OiB0cnVlIH0gfSkiLCJfbyI6e319">Element Plus</a> ·
   🎮 <a href="https://play.vuetifyjs.com/#eNqlVmFv2zYQ/SusOkAyYEsJkqJbkGTeugztUKxFE3Qf4nyQpbPNhCI1knJsBP7vOx4pWXaMLECBEKHuHu/eHclH3z5F1hRKzvg8vTdKRmfR00QyNokKVdVcgP5SW66kmURnjDzOlwuhHv8im9UNDFt7sYDi4YD93qycbRJ91WBAL2ESdT6b6zlY7766/htWOO+clSobgegXnN/AKNE4jh72eyNLpN3DEdtPVa205XJ+Y65WFqRpi3JEHXJD+Em0bODDC6Vv6Z6kJ7RuIvEvGkacMoyqvN7rpHfshsEsnu7C2tqcZVlRSlxWguBLnUqwmayrbIywTDfS8gpGparGJ+m79PQ4K7mxfXsKphpNtXrE5mKUXu0uAHVcjzTIErTrzOvy7i3byb3nezG/5bP1K3IG5Pg0PU5/9lmCaSTyqXEpnoVGzxp0OFv/Fz2AxyK3gMEpA0f+KwrbbiVupODywezfBkP7d9sm/6FSKJiLdOcTGl1kv9V1iiDMeG6hqh3JSwc5X47yuqYpfUytZONC8OLhYhKVPBdqnv6kapDJYBJdfsEJ+4Os5xmBfRCc+yjnWS86fppC89oyA7bxSfxhZR8BL80/SouSzbSqWJxmW5MjGvfAT6wx4LOyTYf35BDnkCgxxjJvYhdbfLKNOnDsPB9kEtpS5Vym1mBbulyFBqSP/epyeTodIPS6RyVYtiC3unWGzm+daKN+EHVPHJuHrLvMCQ6ki9Y0aCdorfTHnKQHkcAuLqlmJcD7EsAFfgkWnwRGna1SeJuT+C3OYzSG6omGL19DpZZwbdcCbvI5brb8ivy5gRTlLbkVKi//VBhiMGRu/sklTwZ3lGDWyMIpGdsNwpKBFyRfo0XLBStV0VQgbfpvA3p9DQIKi+zjt+0JtgtA0TEuhlkAWEcXT8KMJW8wwgBz2EbTnuNnWueoEfZK4BqM6fN/WHBRJg5M0tnj55gTO4rMkoWGWeDowzIJjywUniT4mCixhCE675HmwDU9KKwvyd3kfk1+AwObJHZuT58RFPkJhMe94npORwa97l/Pmpfl1RKjfcZbDhKwU66I2HEicv3wz7F0NAhMBXhsR3eqynWKJwJVNnEByL852DW3991+hl7tdjOJW82aIdakc6XmAvKaox6pKkNN+nWWV1ysL76pqbLq7PjoaHiC4xTHOxzvcfxydOQa9jw/nbfXEjj85lQlJ2rj9+nK0cG7b0GjSpRg+FxylyGtUA7QF0iEaxKO5kGd+L4nBlspmEhYEdSflVY12mseFiZUEB367vkuYZY3wt54Ix6j+cLG4V3KsvbHhNuoQHBXOg9pfJHr8tKrLiPgGxJtMu+pdogZtP9QzZ/dQ9evODx9z4ve6nZbNq1N4u/eTFq0GUb+7cfM9KRFw1kuDOw+XK0t9DEaPnXTs7Bsc/cfuvyVjw==">Vuetify</a>
@@ -63,13 +63,13 @@ dialog.$open()
 
 ### Engineering
 
-- Supports Vue 3.3+ (including [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)) & [2.7](https://xuyimingwork.github.io/vue-layerx/en/guide/start/vue2)
+- Supports Vue 3.3+ (including [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)) & [2.7](https://vue-layerx.js.org/en/guide/start/vue2)
 - Server-side rendering (SSR) support
 - Inspectable in Vue DevTools
 - No additional runtime dependencies (`vue` is the only peer)
 - Full TypeScript type support
-- [100% test coverage](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/testing)
-- AI / Agent friendly: [llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt)
+- [100% test coverage](https://vue-layerx.js.org/en/guide/reference/testing)
+- AI / Agent friendly: [llms.txt](https://vue-layerx.js.org/llms.txt) / [llms-full.txt](https://vue-layerx.js.org/llms-full.txt)
 
 > Once your project has more than 5 dialogs, or you start needing to reuse dialog content, give vue-layerx a try
 
@@ -184,7 +184,7 @@ You can also pass a registered component name (self-reference, global registrati
 const dialog = useDialog('UserForm')
 ```
 
-> Resolution rules: [useLayer](#uselayer). For self-reference without circular imports, see [Nested Self-Referencing Detail](https://xuyimingwork.github.io/vue-layerx/en/guide/cookbook/nested-self).
+> Resolution rules: [useLayer](#uselayer). For self-reference without circular imports, see [Nested Self-Referencing Detail](https://vue-layerx.js.org/en/guide/cookbook/nested-self).
 
 #### 3. Call instance methods from anywhere
 
@@ -202,7 +202,7 @@ dialog.open({ props: { id: 1 } })
 dialog.close()
 ```
 
-> Call these methods from anywhere within the instance's intended lifetime. The instance is bound to a Host component, which owns its context and lifecycle. See [Context & Lifecycle](https://xuyimingwork.github.io/vue-layerx/en/guide/basics/context-lifecycle) when sharing instances across components or routes.
+> Call these methods from anywhere within the instance's intended lifetime. The instance is bound to a Host component, which owns its context and lifecycle. See [Context & Lifecycle](https://vue-layerx.js.org/en/guide/basics/context-lifecycle) when sharing instances across components or routes.
 
 > Calling `$open` / `open` again while the layer is open **fully replaces** the previous open config: after `$open({ id: 1 })`, calling `$open({ mode: 'create' })` drops the `id` prop.
 
@@ -915,7 +915,7 @@ Common imperative dialog solutions mostly mount components dynamically via `rend
 | Context inheritance | ✅ | ⚠️ Component-level provide is lost; plugins often need re-registering | ✅ Automatically inherits provide, `$router`, etc. from the call site |
 | DevTools | ✅ | ⚠️ Support varies | ✅ Inspectable in Vue DevTools |
 
-Further reading: [Why Imperative Dialogs](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/why-imperative)
+Further reading: [Why Imperative Dialogs](https://vue-layerx.js.org/en/guide/extra/why-imperative)
 <!-- /shared:comparison -->
 <!-- shared:api -->
 <!-- Generated by scripts/sync-shared-docs.mjs from docs/shared/en/api.md. Do not edit manually. -->
@@ -1187,15 +1187,15 @@ The error `confirm` / `$confirm` rejects with; import it from `vue-layerx` for `
 | `message` | Error message | `string` |
 | `result` | Close result; only present when `code` is `'close'` | `LayerConfirmResult` |
 
-See the [docs](https://xuyimingwork.github.io/vue-layerx/en/guide/reference/api) for more details.
+See the [docs](https://vue-layerx.js.org/en/guide/reference/api) for more details.
 <!-- /shared:api -->
 
 ## Further reading
 
-- [Why Imperative Dialogs](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/why-imperative): why imperative calls are still state-driven
-- [Container & Content Design Philosophy](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/split-container-content): why container and content are separated instead of built in
-- [Deep Dive: Layer Config System](https://xuyimingwork.github.io/vue-layerx/en/guide/extra/layer-config-system): config merge rules and the trade-offs around reactivity
-- [llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt): documentation index and full text for coding agents (also shipped at the npm package root)
+- [Why Imperative Dialogs](https://vue-layerx.js.org/en/guide/extra/why-imperative): why imperative calls are still state-driven
+- [Container & Content Design Philosophy](https://vue-layerx.js.org/en/guide/extra/split-container-content): why container and content are separated instead of built in
+- [Deep Dive: Layer Config System](https://vue-layerx.js.org/en/guide/extra/layer-config-system): config merge rules and the trade-offs around reactivity
+- [llms.txt](https://vue-layerx.js.org/llms.txt) / [llms-full.txt](https://vue-layerx.js.org/llms-full.txt): documentation index and full text for coding agents (also shipped at the npm package root)
 
 ## Contributing
 

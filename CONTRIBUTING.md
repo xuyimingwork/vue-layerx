@@ -6,7 +6,7 @@
 
 ## Issue
 
-- 先搜索 [已有 Issues](https://github.com/xuyimingwork/vue-layerx/issues) 和 [文档](https://xuyimingwork.github.io/vue-layerx/)。
+- 先搜索 [已有 Issues](https://github.com/xuyimingwork/vue-layerx/issues) 和 [文档](https://vue-layerx.js.org/)。
 - Bug 请注明 vue-layerx、Vue、弹窗组件库的版本，并附**最小复现**。可以用 README 顶部的 Playground 改，也可以提供 StackBlitz 或仓库链接。
 - 功能建议请先描述使用场景。部分设计是刻意取舍，可先看 [ADR](./docs/adr/README.md)。
 
