@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DemoGroup } from '../demos/types'
 import DemoSource from './DemoSource.vue'
+import { docsUrl } from '../../../demos-shared/docs-url'
 
 defineProps<{
   groups: DemoGroup[]
@@ -18,7 +19,9 @@ function scrollToSection(id: string) {
   <div class="demo-shell">
     <header class="demo-shell-header">
       <div class="demo-shell-header__inner">
-        <h1>Vue Layerx · Vue 2.7</h1>
+        <h1>
+          <a class="demo-shell-docs" :href="docsUrl" title="返回文档">Vue Layerx</a> · Vue 2.7
+        </h1>
         <p>
           Element UI 示例。关键差异：Dialog 需
           <code>model: 'visible'</code>（不是默认 <code>value</code>）。
@@ -104,6 +107,17 @@ function scrollToSection(id: string) {
 .demo-shell-header h1 {
   margin: 0 0 8px;
   font-size: 1.45rem;
+}
+
+.demo-shell-docs {
+  color: var(--pg-accent);
+  text-decoration: none;
+}
+
+.demo-shell-docs:hover,
+.demo-shell-docs:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .demo-shell-header p {

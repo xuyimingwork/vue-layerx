@@ -11,6 +11,7 @@ import {
   resolveAssistantReply,
 } from './script'
 import type { ChatMessage, LayerHostMode } from './types'
+import { docsUrl } from '../../../demos-shared/docs-url'
 
 const SourcePanel = defineAsyncComponent(() => import('@/source/SourcePanel.vue'))
 
@@ -61,7 +62,9 @@ function send() {
     <div class="chat">
       <header class="chat__header">
         <div>
-          <h1 class="chat__title">Vue Layerx · AI Chat</h1>
+          <h1 class="chat__title">
+            <a class="chat__docs" :href="docsUrl" title="返回文档">Vue Layerx</a> · AI Chat
+          </h1>
           <p class="chat__subtitle">
             业务内容默认平铺在气泡里；点详情下方的「弹窗」或「抽屉」，同一
             <code>content</code> 改 <code>host</code>（按次切
@@ -156,6 +159,17 @@ function send() {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+.chat__docs {
+  color: var(--chat-accent);
+  text-decoration: none;
+}
+
+.chat__docs:hover,
+.chat__docs:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .chat__subtitle {

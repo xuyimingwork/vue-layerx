@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DemoGroup } from '../demos/types'
 import DemoSection from './DemoSection.vue'
+import { docsUrl } from '../../../demos-shared/docs-url'
 
 defineProps<{
   groups: DemoGroup[]
@@ -11,7 +12,9 @@ defineProps<{
   <div class="demo-shell">
     <header class="demo-shell-header">
       <div class="demo-shell-header__inner">
-        <h1>Vue Layerx · Vue 3</h1>
+        <h1>
+          <a class="demo-shell-docs" :href="docsUrl" title="返回文档">Vue Layerx</a> · Vue 3
+        </h1>
         <p>
           由易到难逐级演示：先 <code>open()</code> 打开弹层，再接触插槽、换层、
           配置合并与生命周期。示例按 <strong>Lv.1 → Lv.8</strong> 排列。
@@ -84,6 +87,17 @@ defineProps<{
 .demo-shell-header h1 {
   margin: 0 0 8px;
   font-size: 1.5rem;
+}
+
+.demo-shell-docs {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+.demo-shell-docs:hover,
+.demo-shell-docs:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .demo-shell-header p {

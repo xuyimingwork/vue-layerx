@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { docsUrl } from '../../../demos-shared/docs-url'
 
 const route = useRoute()
 
@@ -23,8 +24,12 @@ const sectionTitle = computed(() =>
 
 <template>
   <el-container class="app-layout">
-    <el-aside width="180px" class="app-layout__aside">
-      <div class="app-layout__brand">运营后台</div>
+    <el-aside width="200px" class="app-layout__aside">
+      <div class="app-layout__brand">
+        <span>
+          <a class="app-layout__docs" :href="docsUrl" title="返回文档">Vue Layerx</a> · Admin
+        </span>
+      </div>
       <el-menu :default-active="activeMenu" router>
         <el-menu-item index="/users">用户管理</el-menu-item>
         <el-menu-item index="/orders">订单管理</el-menu-item>
@@ -67,7 +72,19 @@ const sectionTitle = computed(() =>
   align-items: center;
   padding: 0 20px;
   font-weight: 700;
+  white-space: nowrap;
   border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.app-layout__docs {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+.app-layout__docs:hover,
+.app-layout__docs:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .app-layout__header {
