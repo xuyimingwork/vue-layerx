@@ -24,9 +24,9 @@
 </p>
 
 <p align="center">
-  📚 <a href="https://xuyimingwork.github.io/vue-layerx/">文档</a> ·
-  📝 <a href="https://xuyimingwork.github.io/vue-layerx/changelog">Changelog</a> ·
-  🤖 <a href="https://xuyimingwork.github.io/vue-layerx/llms.txt">llms.txt</a>
+  📚 <a href="https://vue-layerx.js.org/">文档</a> ·
+  📝 <a href="https://vue-layerx.js.org/changelog">Changelog</a> ·
+  🤖 <a href="https://vue-layerx.js.org/llms.txt">llms.txt</a>
   <br />
   🎮 <a href="https://element-plus.run/#eyJBcHAudnVlIjoiPHNjcmlwdCBzZXR1cCBsYW5nPVwidHNcIj5cbmltcG9ydCB7IEVsQnV0dG9uIH0gZnJvbSAnZWxlbWVudC1wbHVzJ1xuaW1wb3J0IEhlbGxvV29ybGQgZnJvbSAnLi9IZWxsb1dvcmxkLnZ1ZSdcbmltcG9ydCB7IHVzZURpYWxvZyB9IGZyb20gJy4vZGlhbG9nJ1xuXG5jb25zdCBkaWFsb2cgPSB1c2VEaWFsb2coSGVsbG9Xb3JsZClcbjwvc2NyaXB0PlxuXG48dGVtcGxhdGU+XG4gIDxFbEJ1dHRvbiBAY2xpY2s9XCJkaWFsb2cub3BlbigpXCI+5omT5byA5by556qXPC9FbEJ1dHRvbj5cbjwvdGVtcGxhdGU+XG4iLCJlbGVtZW50LXBsdXMuanMiOiJpbXBvcnQgRWxlbWVudFBsdXMgZnJvbSAnZWxlbWVudC1wbHVzJ1xuaW1wb3J0IHsgZ2V0Q3VycmVudEluc3RhbmNlIH0gZnJvbSAndnVlJ1xuXG5sZXQgaW5zdGFsbGVkID0gZmFsc2VcbmF3YWl0IGxvYWRTdHlsZSgpXG5cbmV4cG9ydCBmdW5jdGlvbiBzZXR1cEVsZW1lbnRQbHVzKCkge1xuICBpZiAoaW5zdGFsbGVkKSByZXR1cm5cbiAgY29uc3QgaW5zdGFuY2UgPSBnZXRDdXJyZW50SW5zdGFuY2UoKVxuICBpbnN0YW5jZS5hcHBDb250ZXh0LmFwcC51c2UoRWxlbWVudFBsdXMpXG4gIGluc3RhbGxlZCA9IHRydWVcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGxvYWRTdHlsZSgpIHtcbiAgY29uc3Qgc3R5bGVzID0gWydodHRwczovL2Zhc3RseS5qc2RlbGl2ci5uZXQvbnBtL2VsZW1lbnQtcGx1c0BsYXRlc3QvZGlzdC9pbmRleC5jc3MnLCAnaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9lbGVtZW50LXBsdXNAbGF0ZXN0L3RoZW1lLWNoYWxrL2RhcmsvY3NzLXZhcnMuY3NzJ10ubWFwKChzdHlsZSkgPT4ge1xuICAgIHJldHVybiBuZXcgUHJvbWlzZSgocmVzb2x2ZSwgcmVqZWN0KSA9PiB7XG4gICAgICBjb25zdCBsaW5rID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnbGluaycpXG4gICAgICBsaW5rLnJlbCA9ICdzdHlsZXNoZWV0J1xuICAgICAgbGluay5ocmVmID0gc3R5bGVcbiAgICAgIGxpbmsuYWRkRXZlbnRMaXN0ZW5lcignbG9hZCcsIHJlc29sdmUpXG4gICAgICBsaW5rLmFkZEV2ZW50TGlzdGVuZXIoJ2Vycm9yJywgcmVqZWN0KVxuICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmQobGluaylcbiAgICB9KVxuICB9KVxuICByZXR1cm4gUHJvbWlzZS5hbGxTZXR0bGVkKHN0eWxlcylcbn1cbiIsInRzY29uZmlnLmpzb24iOiJ7XG4gIFwiY29tcGlsZXJPcHRpb25zXCI6IHtcbiAgICBcInRhcmdldFwiOiBcIkVTTmV4dFwiLFxuICAgIFwianN4XCI6IFwicHJlc2VydmVcIixcbiAgICBcIm1vZHVsZVwiOiBcIkVTTmV4dFwiLFxuICAgIFwibW9kdWxlUmVzb2x1dGlvblwiOiBcIkJ1bmRsZXJcIixcbiAgICBcInR5cGVzXCI6IFtcImVsZW1lbnQtcGx1cy9nbG9iYWwuZC50c1wiXSxcbiAgICBcImFsbG93SW1wb3J0aW5nVHNFeHRlbnNpb25zXCI6IHRydWUsXG4gICAgXCJhbGxvd0pzXCI6IHRydWUsXG4gICAgXCJjaGVja0pzXCI6IHRydWVcbiAgfSxcbiAgXCJ2dWVDb21waWxlck9wdGlvbnNcIjoge1xuICAgIFwidGFyZ2V0XCI6IDMuM1xuICB9XG59XG4iLCJQbGF5Z3JvdW5kTWFpbi52dWUiOiI8c2NyaXB0IHNldHVwPlxuaW1wb3J0IEFwcCBmcm9tICcuL0FwcC52dWUnXG5pbXBvcnQgeyBzZXR1cEVsZW1lbnRQbHVzIH0gZnJvbSAnLi9lbGVtZW50LXBsdXMuanMnXG5zZXR1cEVsZW1lbnRQbHVzKClcbjwvc2NyaXB0PlxuXG48dGVtcGxhdGU+XG4gIDxBcHAgLz5cbjwvdGVtcGxhdGU+XG4iLCJpbXBvcnQtbWFwLmpzb24iOiJ7XG4gIFwiaW1wb3J0c1wiOiB7XG4gICAgXCJ2dWVcIjogXCJodHRwczovL2Zhc3RseS5qc2RlbGl2ci5uZXQvbnBtL0B2dWUvcnVudGltZS1kb21AbGF0ZXN0L2Rpc3QvcnVudGltZS1kb20uZXNtLWJyb3dzZXIuanNcIixcbiAgICBcIkB2dWUvc2hhcmVkXCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9AdnVlL3NoYXJlZEBsYXRlc3QvZGlzdC9zaGFyZWQuZXNtLWJ1bmRsZXIuanNcIixcbiAgICBcImVsZW1lbnQtcGx1c1wiOiBcImh0dHBzOi8vZmFzdGx5LmpzZGVsaXZyLm5ldC9ucG0vZWxlbWVudC1wbHVzQGxhdGVzdC9kaXN0L2luZGV4LmZ1bGwubWluLm1qc1wiLFxuICAgIFwiZWxlbWVudC1wbHVzL1wiOiBcImh0dHBzOi8vZmFzdGx5LmpzZGVsaXZyLm5ldC9ucG0vZWxlbWVudC1wbHVzQGxhdGVzdC9cIixcbiAgICBcIkBlbGVtZW50LXBsdXMvaWNvbnMtdnVlXCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS9AZWxlbWVudC1wbHVzL2ljb25zLXZ1ZUAyL2Rpc3QvaW5kZXgubWluLmpzXCIsXG4gICAgXCJ2dWUtbGF5ZXJ4XCI6IFwiaHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L25wbS92dWUtbGF5ZXJ4QGxhdGVzdC9kaXN0L2luZGV4LmpzXCJcbiAgfSxcbiAgXCJzY29wZXNcIjoge31cbn0iLCJIZWxsb1dvcmxkLnZ1ZSI6Ijx0ZW1wbGF0ZT5cbiAg5L2g5aW95LiW55WMXG48L3RlbXBsYXRlPiIsImRpYWxvZy50cyI6ImltcG9ydCB7IGNyZWF0ZUxheWVyIH0gZnJvbSAndnVlLWxheWVyeCdcbmltcG9ydCB7IEVsRGlhbG9nIH0gZnJvbSAnZWxlbWVudC1wbHVzJ1xuXG5leHBvcnQgY29uc3QgdXNlRGlhbG9nID0gY3JlYXRlTGF5ZXIoRWxEaWFsb2csIHsgcHJvcHM6IHsgYXBwZW5kVG9Cb2R5OiB0cnVlIH0gfSkiLCJfbyI6e319">Element Plus</a> ·
   🎮 <a href="https://play.vuetifyjs.com/#eNqlVmFv2zYQ/SusOkAyYEsJkqJbkGTeugztUKxFE3Qf4nyQpbPNhCI1knJsBP7vOx4pWXaMLECBEKHuHu/eHclH3z5F1hRKzvg8vTdKRmfR00QyNokKVdVcgP5SW66kmURnjDzOlwuhHv8im9UNDFt7sYDi4YD93qycbRJ91WBAL2ESdT6b6zlY7766/htWOO+clSobgegXnN/AKNE4jh72eyNLpN3DEdtPVa205XJ+Y65WFqRpi3JEHXJD+Em0bODDC6Vv6Z6kJ7RuIvEvGkacMoyqvN7rpHfshsEsnu7C2tqcZVlRSlxWguBLnUqwmayrbIywTDfS8gpGparGJ+m79PQ4K7mxfXsKphpNtXrE5mKUXu0uAHVcjzTIErTrzOvy7i3byb3nezG/5bP1K3IG5Pg0PU5/9lmCaSTyqXEpnoVGzxp0OFv/Fz2AxyK3gMEpA0f+KwrbbiVupODywezfBkP7d9sm/6FSKJiLdOcTGl1kv9V1iiDMeG6hqh3JSwc5X47yuqYpfUytZONC8OLhYhKVPBdqnv6kapDJYBJdfsEJ+4Os5xmBfRCc+yjnWS86fppC89oyA7bxSfxhZR8BL80/SouSzbSqWJxmW5MjGvfAT6wx4LOyTYf35BDnkCgxxjJvYhdbfLKNOnDsPB9kEtpS5Vym1mBbulyFBqSP/epyeTodIPS6RyVYtiC3unWGzm+daKN+EHVPHJuHrLvMCQ6ki9Y0aCdorfTHnKQHkcAuLqlmJcD7EsAFfgkWnwRGna1SeJuT+C3OYzSG6omGL19DpZZwbdcCbvI5brb8ivy5gRTlLbkVKi//VBhiMGRu/sklTwZ3lGDWyMIpGdsNwpKBFyRfo0XLBStV0VQgbfpvA3p9DQIKi+zjt+0JtgtA0TEuhlkAWEcXT8KMJW8wwgBz2EbTnuNnWueoEfZK4BqM6fN/WHBRJg5M0tnj55gTO4rMkoWGWeDowzIJjywUniT4mCixhCE675HmwDU9KKwvyd3kfk1+AwObJHZuT58RFPkJhMe94npORwa97l/Pmpfl1RKjfcZbDhKwU66I2HEicv3wz7F0NAhMBXhsR3eqynWKJwJVNnEByL852DW3991+hl7tdjOJW82aIdakc6XmAvKaox6pKkNN+nWWV1ysL76pqbLq7PjoaHiC4xTHOxzvcfxydOQa9jw/nbfXEjj85lQlJ2rj9+nK0cG7b0GjSpRg+FxylyGtUA7QF0iEaxKO5kGd+L4nBlspmEhYEdSflVY12mseFiZUEB367vkuYZY3wt54Ix6j+cLG4V3KsvbHhNuoQHBXOg9pfJHr8tKrLiPgGxJtMu+pdogZtP9QzZ/dQ9evODx9z4ve6nZbNq1N4u/eTFq0GUb+7cfM9KRFw1kuDOw+XK0t9DEaPnXTs7Bsc/cfuvyVjw==">Vuetify</a>
@@ -63,13 +63,13 @@ dialog.$open()
 
 ### 工程特性
 
-- 支持 Vue 3.3+（含 [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)）& [2.7](https://xuyimingwork.github.io/vue-layerx/guide/start/vue2)
+- 支持 Vue 3.3+（含 [Vapor](https://github.com/xuyimingwork/vue-layerx/issues/2)）& [2.7](https://vue-layerx.js.org/guide/start/vue2)
 - 支持服务端渲染（SSR）
 - 支持 Vue DevTools 查看
 - 无额外运行时依赖（仅 peer：`vue`）
 - 完整 TypeScript 类型支持
-- [100% 测试覆盖](https://xuyimingwork.github.io/vue-layerx/guide/reference/testing)
-- AI / Agent 友好：[llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt)
+- [100% 测试覆盖](https://vue-layerx.js.org/guide/reference/testing)
+- AI / Agent 友好：[llms.txt](https://vue-layerx.js.org/llms.txt) / [llms-full.txt](https://vue-layerx.js.org/llms-full.txt)
 
 > 当项目里的弹窗超过 5 个，或者开始出现弹窗内容复用的需求时，不妨试试 vue-layerx
 
@@ -184,7 +184,7 @@ const dialog = useDialog(UserForm, () => ({
 const dialog = useDialog('UserForm')
 ```
 
-> 解析规则见 [useLayer](#uselayer)。自引用避免循环依赖见 [嵌套同款详情](https://xuyimingwork.github.io/vue-layerx/guide/cookbook/nested-self)。
+> 解析规则见 [useLayer](#uselayer)。自引用避免循环依赖见 [嵌套同款详情](https://vue-layerx.js.org/guide/cookbook/nested-self)。
 
 #### 3. 随处调用实例方法
 
@@ -202,7 +202,7 @@ dialog.open({ props: { id: 1 } })
 dialog.close()
 ```
 
-> 可在实例预期生命周期内任意处调用这些方法。实例会绑定到 Host 组件，由 Host 持有其上下文与生命周期。跨组件或跨路由共享实例时，见 [上下文与生命周期](https://xuyimingwork.github.io/vue-layerx/guide/basics/context-lifecycle)。
+> 可在实例预期生命周期内任意处调用这些方法。实例会绑定到 Host 组件，由 Host 持有其上下文与生命周期。跨组件或跨路由共享实例时，见 [上下文与生命周期](https://vue-layerx.js.org/guide/basics/context-lifecycle)。
 
 > 打开状态下再次 `$open` / `open` 会**整体替换**上一次的 open 配置：`$open({ id: 1 })` 后 `$open({ mode: 'create' })`，`id` 参数会被覆盖。
 
@@ -915,7 +915,7 @@ function edit(id: number) {
 | 上下文继承 | ✅ | ⚠️ 丢失组件级 provide，常需重新注册插件 | ✅ 自动继承调用处的 provide、$router 等 |
 | 开发者工具 | ✅ | ⚠️ 支持程度不一 | ✅ 可在 Vue DevTools 中查看 |
 
-延伸阅读：[为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)
+延伸阅读：[为什么是命令式弹窗](https://vue-layerx.js.org/guide/extra/why-imperative)
 <!-- /shared:comparison -->
 <!-- shared:api -->
 <!-- 由 scripts/sync-shared-docs.mjs 从 docs/shared/zh/api.md 生成，请勿手动修改 -->
@@ -1187,15 +1187,15 @@ function createLayerLink(): LayerLink
 | `message` | 错误消息 | `string` |
 | `result` | 关闭结果，仅 `code` 为 `'close'` 时有 | `LayerConfirmResult` |
 
-更多说明见 [文档](https://xuyimingwork.github.io/vue-layerx/guide/reference/api)。
+更多说明见 [文档](https://vue-layerx.js.org/guide/reference/api)。
 <!-- /shared:api -->
 
 ## 扩展阅读
 
-- [为什么是命令式弹窗](https://xuyimingwork.github.io/vue-layerx/guide/extra/why-imperative)：命令式调用为什么仍然是状态驱动的
-- [容器与内容的设计哲学](https://xuyimingwork.github.io/vue-layerx/guide/extra/split-container-content)：为什么容器与内容要分开，而不是内置弹窗
-- [深入配置体系](https://xuyimingwork.github.io/vue-layerx/guide/extra/layer-config-system)：多层配置的合并规则与响应式取舍
-- [llms.txt](https://xuyimingwork.github.io/vue-layerx/llms.txt) / [llms-full.txt](https://xuyimingwork.github.io/vue-layerx/llms-full.txt)：给编码 Agent 的文档索引与全文（npm 包根目录同步发布）
+- [为什么是命令式弹窗](https://vue-layerx.js.org/guide/extra/why-imperative)：命令式调用为什么仍然是状态驱动的
+- [容器与内容的设计哲学](https://vue-layerx.js.org/guide/extra/split-container-content)：为什么容器与内容要分开，而不是内置弹窗
+- [深入配置体系](https://vue-layerx.js.org/guide/extra/layer-config-system)：多层配置的合并规则与响应式取舍
+- [llms.txt](https://vue-layerx.js.org/llms.txt) / [llms-full.txt](https://vue-layerx.js.org/llms-full.txt)：给编码 Agent 的文档索引与全文（npm 包根目录同步发布）
 
 ## 贡献
 

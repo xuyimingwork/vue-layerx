@@ -6,7 +6,7 @@ Thanks for your interest in contributing to vue-layerx! Please take a few minute
 
 ## Issues
 
-- Search [existing issues](https://github.com/xuyimingwork/vue-layerx/issues) and the [docs](https://xuyimingwork.github.io/vue-layerx/) first.
+- Search [existing issues](https://github.com/xuyimingwork/vue-layerx/issues) and the [docs](https://vue-layerx.js.org/) first.
 - For bugs, include the versions of vue-layerx, Vue, and your dialog component library, plus a **minimal reproduction**. You can fork one of the Playground links at the top of the README, or share a StackBlitz or a repository.
 - For feature requests, describe the use case first. Some designs are deliberate trade-offs. See the [ADRs](./docs/adr/README.md).
 
