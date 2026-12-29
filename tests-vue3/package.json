@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "^3.5.16",
+    "vue": "^3.5.48",
     "vue-layerx": "workspace:*"
   },
   "devDependencies": {
