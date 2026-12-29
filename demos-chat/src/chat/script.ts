@@ -1,52 +1,93 @@
-import type { ChatMessage, ChatWidget, HostMode, QuickIntent } from './types'
+import {
+  approvalStatusLabel,
+  getApprovalApi,
+  getCustomerFormSeedApi,
+  getOrderApi,
+  getRefundApi,
+  getShipmentApi,
+  orderStatusLabel,
+  shipmentStatusLabel,
+} from '@/content/api'
+import type { ChatMessage, ChatWidget, LayerHostMode, QuickIntent } from './types'
 
 interface Topic {
   content: string
   /** 业务组件自行 mock 查询；这里只传主键 id */
   props?: Record<string, unknown>
   name: string
-  linkLabel: string
   inlineText: string
+  /** 模拟 AI 对业务数据的一句话概述 */
+  summarize: () => Promise<string>
+}
+
+const ORDER_ID = 'LX-20260317-008'
+const TRACKING_NO = 'SF1429983765'
+const REQUEST_ID = 'AP-88421'
+
+function money(value: number) {
+  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 const TOPICS: Record<string, Topic> = {
   order: {
     content: 'OrderDetail',
     name: '订单',
-    linkLabel: '查看订单详情',
-    inlineText: '正在查询订单…结果会平铺在气泡里。需要更大空间可再点「用弹窗查看」或「用抽屉查看」。',
-    props: { orderId: 'LX-20260317-008' },
+    inlineText: '好的，这是这笔订单的详情：',
+    props: { orderId: ORDER_ID },
+    summarize: async () => {
+      const order = await getOrderApi(ORDER_ID)
+      return `客户${order.customer}的订单 ${order.orderId} 创建于 ${order.createdAt}，金额 ${order.amount}，当前状态为${orderStatusLabel[order.status]}。`
+    },
   },
   shipment: {
     content: 'ShipmentTracker',
     name: '物流',
-    linkLabel: '打开物流详情',
-    inlineText: '正在查询物流…结果会平铺在气泡里。可用弹窗或抽屉换种方式查看。',
-    props: { trackingNo: 'SF1429983765' },
+    inlineText: '好的，这是这个包裹的物流信息：',
+    props: { trackingNo: TRACKING_NO },
+    summarize: async () => {
+      const shipment = await getShipmentApi(TRACKING_NO)
+      const step = shipment.steps[Math.min(shipment.active, shipment.steps.length - 1)]
+      return `${shipment.carrier}运单 ${shipment.trackingNo} 当前${shipmentStatusLabel[shipment.status]}，最新动态：${step.description}（${step.time}）。`
+    },
   },
   refund: {
     content: 'RefundForm',
     name: '退款',
-    linkLabel: '填写退款申请',
-    inlineText: '正在拉取可退金额…表单会平铺在气泡里。字段较多时可改用弹窗或抽屉。',
-    props: { orderId: 'LX-20260317-008' },
+    inlineText: '好的，可以在这里填写退款申请：',
+    props: { orderId: ORDER_ID },
+    summarize: async () => {
+      const refund = await getRefundApi(ORDER_ID)
+      if (refund.status === 'none') {
+        return `订单 ${refund.orderId} 还没有提交退款申请，最多可退 ${money(refund.maxAmount)}。`
+      }
+      const amount = money(refund.amount ?? 0)
+      return refund.status === 'submitted'
+        ? `订单 ${refund.orderId} 的 ${amount} 退款申请正在审核中，原因是「${refund.reason}」。`
+        : `订单 ${refund.orderId} 已退款 ${amount}。`
+    },
   },
   approval: {
     content: 'ApprovalCard',
     name: '审批',
-    linkLabel: '打开审批详情',
-    inlineText: '正在查询审批单…结果会平铺在气泡里。也可改用弹窗或抽屉查看。',
-    props: { requestId: 'AP-88421' },
+    inlineText: '好的，这是这笔采购的审批单：',
+    props: { requestId: REQUEST_ID },
+    summarize: async () => {
+      const approval = await getApprovalApi(REQUEST_ID)
+      return `${approval.applicant}提交的审批单 ${approval.requestId} 用于${approval.summary}，金额 ${approval.amount}，当前状态为${approvalStatusLabel[approval.status]}。`
+    },
   },
   customer: {
     content: 'CustomerForm',
     name: '客户',
-    linkLabel: '打开新建客户表单',
-    inlineText: '正在准备客户表单…准备好后平铺在气泡里。需要沉浸填写时可改用弹窗或抽屉。',
+    inlineText: '好的，可以在这里填写客户资料：',
+    summarize: async () => {
+      const seed = await getCustomerFormSeedApi()
+      return `新建客户需要填写联系人姓名，公司已默认填为${seed.company}，可以按需修改。`
+    },
   },
 }
 
-/** 最近一次业务上下文；「用弹窗/抽屉查看」基于它改 host */
+/** 最近一次业务上下文；输入「弹窗」「抽屉」时基于它改 host */
 let lastTopic: Topic | null = null
 
 export const QUICK_INTENTS: QuickIntent[] = [
@@ -55,8 +96,6 @@ export const QUICK_INTENTS: QuickIntent[] = [
   { id: 'refund', label: '申请退款' },
   { id: 'approval', label: '审批采购' },
   { id: 'customer', label: '新建客户' },
-  { id: 'as-dialog', label: '用弹窗查看' },
-  { id: 'as-drawer', label: '用抽屉查看' },
 ]
 
 const INTENT_USER_TEXT: Record<string, string> = {
@@ -65,8 +104,6 @@ const INTENT_USER_TEXT: Record<string, string> = {
   refund: '我要申请退款',
   approval: '帮我审批这笔采购',
   customer: '新建客户资料',
-  'as-dialog': '用弹窗查看',
-  'as-drawer': '用抽屉查看',
 }
 
 let seq = 0
@@ -102,17 +139,17 @@ function presentInline(topic: Topic): ChatMessage {
   })
 }
 
-function presentAsHost(host: Exclude<HostMode, 'inline'>): ChatMessage {
-  if (!lastTopic) {
+async function presentAsHost(topic: Topic | null | undefined, host: LayerHostMode): Promise<ChatMessage> {
+  if (!topic) {
     return textMessage('先点一个业务（订单 / 物流 / 退款 / 审批 / 客户），再选查看方式。')
   }
 
-  const hostLabel = host === 'dialog' ? '弹窗' : '抽屉'
-  return widgetMessage(`好的，改用${hostLabel}查看「${lastTopic.name}」。点链接打开。`, {
-    content: lastTopic.content,
+  lastTopic = topic
+  return widgetMessage(await topic.summarize(), {
+    content: topic.content,
     host,
-    props: lastTopic.props ? { ...lastTopic.props } : undefined,
-    linkLabel: lastTopic.linkLabel,
+    props: topic.props ? { ...topic.props } : undefined,
+    linkLabel: '查看详细',
   })
 }
 
@@ -128,25 +165,37 @@ export function createWelcomeMessage(): ChatMessage {
   return {
     id: nextId('assistant'),
     role: 'assistant',
-    text: '先点业务快捷按钮，我会在气泡里平铺内容；再点「用弹窗查看」或「用抽屉查看」，同一 content 换成链接打开。',
+    text: '你好，点下方的业务按钮试试。我会先把详情平铺在气泡里，你也可以换成弹窗或抽屉来看。',
   }
 }
 
-export function resolveAssistantReply(input: string): ChatMessage {
+export function replyForHostSwitch(
+  content: string,
+  host: LayerHostMode,
+): { userText: string; assistant: Promise<ChatMessage> } {
+  const topic = Object.values(TOPICS).find((item) => item.content === content)
+  const hostLabel = host === 'dialog' ? '弹窗' : '抽屉'
+  return {
+    userText: `用${hostLabel}展示这个${topic?.name ?? '详情'}`,
+    assistant: presentAsHost(topic, host),
+  }
+}
+
+export function resolveAssistantReply(input: string): ChatMessage | Promise<ChatMessage> {
   const text = input.trim()
   const lower = text.toLowerCase()
 
   if (/用弹窗|弹窗查看/.test(text) || (/^弹窗/.test(text) && !/订单|物流|退款|审批|客户/.test(text))) {
-    return presentAsHost('dialog')
+    return presentAsHost(lastTopic, 'dialog')
   }
   if (/用抽屉|抽屉查看|侧栏查看/.test(text) || (/^(抽屉|侧栏)/.test(text) && !/订单|物流|退款|审批|客户/.test(text))) {
-    return presentAsHost('drawer')
+    return presentAsHost(lastTopic, 'drawer')
   }
   if ((/弹窗|dialog/.test(lower) || /弹窗/.test(text)) && !/订单|物流|退款|审批|客户|采购|快递/.test(text)) {
-    return presentAsHost('dialog')
+    return presentAsHost(lastTopic, 'dialog')
   }
   if ((/抽屉|drawer|侧栏/.test(lower) || /抽屉|侧栏/.test(text)) && !/订单|物流|退款|审批|客户|采购|快递/.test(text)) {
-    return presentAsHost('drawer')
+    return presentAsHost(lastTopic, 'drawer')
   }
 
   if (/客户|资料|新建/.test(text) || lower.includes('customer')) {
@@ -168,15 +217,11 @@ export function resolveAssistantReply(input: string): ChatMessage {
   return textMessage('可以点业务快捷按钮，或输入「订单 / 物流 / 退款 / 审批 / 客户」；再用「弹窗」「抽屉」切换查看方式。')
 }
 
-export function replyForQuickIntent(id: string): { userText: string; assistant: ChatMessage } {
+export function replyForQuickIntent(id: string): {
+  userText: string
+  assistant: ChatMessage | Promise<ChatMessage>
+} {
   const userText = INTENT_USER_TEXT[id] ?? id
-
-  if (id === 'as-dialog') {
-    return { userText, assistant: presentAsHost('dialog') }
-  }
-  if (id === 'as-drawer') {
-    return { userText, assistant: presentAsHost('drawer') }
-  }
 
   const topic = TOPICS[id]
   if (topic) {

@@ -1,21 +1,46 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
 import { ElButton, ElInput } from 'element-plus'
 import MessageList from './MessageList.vue'
 import {
   createUserMessage,
   createWelcomeMessage,
   QUICK_INTENTS,
+  replyForHostSwitch,
   replyForQuickIntent,
   resolveAssistantReply,
 } from './script'
-import type { ChatMessage } from './types'
+import type { ChatMessage, LayerHostMode } from './types'
+
+const SourcePanel = defineAsyncComponent(() => import('@/source/SourcePanel.vue'))
 
 const messages = ref<ChatMessage[]>([createWelcomeMessage()])
 const draft = ref('')
+const activeId = ref<string>()
 
-function pushTurn(userText: string, assistant: ChatMessage) {
-  messages.value.push(createUserMessage(userText), assistant)
+const wideQuery = window.matchMedia('(min-width: 1200px)')
+const wide = ref(wideQuery.matches)
+const onWideChange = (event: MediaQueryListEvent) => {
+  wide.value = event.matches
+}
+wideQuery.addEventListener('change', onWideChange)
+onBeforeUnmount(() => wideQuery.removeEventListener('change', onWideChange))
+
+let queue: Promise<void> = Promise.resolve()
+
+function pushTurn(userText: string, assistant: ChatMessage | Promise<ChatMessage>) {
+  queue = queue.then(async () => {
+    messages.value.push(createUserMessage(userText))
+    const reply = await assistant
+    messages.value.push(reply)
+    if (reply.widget) activeId.value = reply.id
+  })
+}
+
+function switchHost(message: ChatMessage, host: LayerHostMode) {
+  if (!message.widget) return
+  const { userText, assistant } = replyForHostSwitch(message.widget.content, host)
+  pushTurn(userText, assistant)
 }
 
 function runQuickIntent(id: string) {
@@ -32,57 +57,76 @@ function send() {
 </script>
 
 <template>
-  <div class="chat">
-    <header class="chat__header">
-      <div>
-        <h1 class="chat__title">Vue Layerx · AI Chat</h1>
-        <p class="chat__subtitle">
-          业务按钮默认气泡平铺；再点「用弹窗 / 抽屉查看」同一
-          <code>content</code> 改 <code>host</code>（按次切
-          <code>container</code>）。
-        </p>
-      </div>
-    </header>
+  <div class="workspace" :class="{ 'workspace--wide': wide }">
+    <div class="chat">
+      <header class="chat__header">
+        <div>
+          <h1 class="chat__title">Vue Layerx · AI Chat</h1>
+          <p class="chat__subtitle">
+            业务内容默认平铺在气泡里；点详情下方的「弹窗」或「抽屉」，同一
+            <code>content</code> 改 <code>host</code>（按次切
+            <code>container</code>）。
+          </p>
+        </div>
+      </header>
 
-    <MessageList class="chat__messages" :messages="messages" />
+      <MessageList
+        class="chat__messages"
+        :messages="messages"
+        :inspectable="wide"
+        :active-id="activeId"
+        @inspect="activeId = $event"
+        @switch-host="switchHost"
+      />
 
-    <footer class="chat__footer">
-      <div class="chat__intents">
-        <ElButton
-          v-for="intent in QUICK_INTENTS.filter((i) => !i.id.startsWith('as-'))"
-          :key="intent.id"
-          size="small"
-          round
-          @click="runQuickIntent(intent.id)"
-        >
-          {{ intent.label }}
-        </ElButton>
-        <span class="chat__intents-sep" aria-hidden="true" />
-        <ElButton
-          v-for="intent in QUICK_INTENTS.filter((i) => i.id.startsWith('as-'))"
-          :key="intent.id"
-          size="small"
-          round
-          plain
-          @click="runQuickIntent(intent.id)"
-        >
-          {{ intent.label }}
-        </ElButton>
-      </div>
-      <div class="chat__composer">
-        <ElInput
-          v-model="draft"
-          placeholder="输入消息，或点上方快捷意图…"
-          clearable
-          @keyup.enter="send"
-        />
-        <ElButton type="primary" @click="send">发送</ElButton>
-      </div>
-    </footer>
+      <footer class="chat__footer">
+        <div class="chat__intents">
+          <ElButton
+            v-for="intent in QUICK_INTENTS"
+            :key="intent.id"
+            size="small"
+            round
+            @click="runQuickIntent(intent.id)"
+          >
+            {{ intent.label }}
+          </ElButton>
+        </div>
+        <div class="chat__composer">
+          <ElInput
+            v-model="draft"
+            placeholder="输入消息，或点上方快捷意图…"
+            clearable
+            @keyup.enter="send"
+          />
+          <ElButton type="primary" @click="send">发送</ElButton>
+        </div>
+      </footer>
+    </div>
+
+    <SourcePanel v-if="wide" :messages="messages" :active-id="activeId" />
   </div>
 </template>
 
 <style scoped>
+.workspace {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.workspace--wide {
+  max-width: 1440px;
+}
+
+.workspace--wide .chat {
+  flex: 0 0 clamp(520px, 44%, 640px);
+  width: auto;
+  margin: 0;
+}
+
 .chat {
   display: flex;
   flex-direction: column;
@@ -143,13 +187,6 @@ function send() {
   align-items: center;
   gap: 8px;
   padding: 12px 20px 0;
-}
-
-.chat__intents-sep {
-  width: 1px;
-  height: 20px;
-  margin: 0 4px;
-  background: var(--chat-border);
 }
 
 .chat__composer {

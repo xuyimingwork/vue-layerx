@@ -15,6 +15,11 @@ src/
     MessageBubble.vue      # inline: createLayerLink；弹层: useChatLayer
     types.ts               # ChatWidget 协议
     script.ts              # 脚本化意图
+  source/
+    SourcePanel.vue        # 宽屏（≥1200px）展示当前详情源码与各宿主用法
+    CodeBlock.vue
+    sources.ts             # ?raw 读取 content 源码，标出 defineLayer / LayerTemplate
+    highlight.ts           # 轻量语法高亮
   content/
     registry.ts            # import.meta.glob + defineAsyncComponent → contentComponents
     OrderDetail.vue

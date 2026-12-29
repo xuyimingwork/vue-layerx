@@ -1,5 +1,7 @@
 export type HostMode = 'inline' | 'dialog' | 'drawer'
 
+export type LayerHostMode = Exclude<HostMode, 'inline'>
+
 export type MessageRole = 'user' | 'assistant'
 
 /** AI / script payload: content file stem + host + props. */
