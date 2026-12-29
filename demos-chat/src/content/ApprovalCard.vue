@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   ElButton,
   ElDescriptions,
@@ -8,7 +9,12 @@ import {
 } from 'element-plus'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { decideApprovalApi, getApprovalApi } from './api'
+import {
+  approvalStatusLabel,
+  approvalStatusTagType,
+  decideApprovalApi,
+  getApprovalApi,
+} from './api'
 
 const props = withDefaults(
   defineProps<{
@@ -21,7 +27,7 @@ const emit = defineEmits<{
   done: [payload: { requestId: string; action: 'approve' | 'reject' }]
 }>()
 
-const { approval, queryApprovalLoading } = useAsyncData(
+const { approval, queryApproval, queryApprovalLoading } = useAsyncData(
   'approval',
   () => getApprovalApi(props.requestId),
   {
@@ -37,47 +43,61 @@ const layer = defineLayer(() => ({
     direction: 'rtl',
     size: '400px',
   },
-  content: {
-    closeOn: ['done'],
-  },
 }))
 
+async function refreshAfterDecide(
+  message: string,
+  payload: { requestId: string; action: 'approve' | 'reject' },
+) {
+  await queryApproval()
+  ElMessage.success(message)
+  emit('done', payload)
+}
+
 const { approveRequest, approveRequestLoading } = useAsync('approveRequest', () => {
-  if (!approval.value) return
+  if (!approval.value || approval.value.status !== 'pending') return
   const requestId = approval.value.requestId
-  return decideApprovalApi(requestId, 'approve').then(() => {
-    ElMessage.success('已同意')
-    emit('done', { requestId, action: 'approve' })
-  })
+  return decideApprovalApi(requestId, 'approve').then(() =>
+    refreshAfterDecide('已同意', { requestId, action: 'approve' }),
+  )
 })
 
 const { rejectRequest, rejectRequestLoading } = useAsync('rejectRequest', () => {
-  if (!approval.value) return
+  if (!approval.value || approval.value.status !== 'pending') return
   const requestId = approval.value.requestId
-  return decideApprovalApi(requestId, 'reject').then(() => {
-    ElMessage.success('已驳回')
-    emit('done', { requestId, action: 'reject' })
-  })
+  return decideApprovalApi(requestId, 'reject').then(() =>
+    refreshAfterDecide('已驳回', { requestId, action: 'reject' }),
+  )
 })
+
+const busy = computed(
+  () =>
+    queryApprovalLoading.value ||
+    approveRequestLoading.value ||
+    rejectRequestLoading.value,
+)
 </script>
 
 <template>
   <div v-loading="queryApprovalLoading && !approval" class="approval">
     <ElDescriptions v-if="approval" :column="1" border size="small">
       <ElDescriptionsItem label="单号">{{ approval.requestId }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="状态">
+        <ElTag size="small" :type="approvalStatusTagType[approval.status]">
+          {{ approvalStatusLabel[approval.status] }}
+        </ElTag>
+      </ElDescriptionsItem>
       <ElDescriptionsItem label="申请人">{{ approval.applicant }}</ElDescriptionsItem>
       <ElDescriptionsItem label="摘要">{{ approval.summary }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="金额">
-        <ElTag size="small" type="warning">{{ approval.amount }}</ElTag>
-      </ElDescriptionsItem>
+      <ElDescriptionsItem label="金额">{{ approval.amount }}</ElDescriptionsItem>
     </ElDescriptions>
   </div>
 
-  <LayerTemplate :to="layer" name="actions">
+  <LayerTemplate v-if="approval?.status === 'pending'" :to="layer" name="actions">
     <ElButton
       type="primary"
       :loading="approveRequestLoading"
-      :disabled="queryApprovalLoading || !approval"
+      :disabled="busy"
       @click="approveRequest"
     >
       同意
@@ -86,7 +106,7 @@ const { rejectRequest, rejectRequestLoading } = useAsync('rejectRequest', () => 
       type="danger"
       plain
       :loading="rejectRequestLoading"
-      :disabled="queryApprovalLoading || !approval"
+      :disabled="busy"
       @click="rejectRequest"
     >
       驳回

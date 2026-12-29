@@ -9,7 +9,7 @@ const props = defineProps<{
 }>()
 
 const layer = useChatLayer()
-const { LinkContent, LinkSlot } = createLayerLink()
+const { LinkContent, LinkSlot, getLink } = createLayerLink()
 
 function resolveContent(name: string) {
   const component = contentComponents[name]
@@ -49,7 +49,7 @@ function onOpenLink() {
         :as="resolveContent(message.widget.content)"
         v-bind="message.widget.props ?? {}"
       />
-      <div class="bubble__actions">
+      <div v-if="getLink().slots.actions" class="bubble__actions">
         <LinkSlot name="actions" />
       </div>
     </div>

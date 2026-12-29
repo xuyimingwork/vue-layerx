@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   ElButton,
   ElDescriptions,
@@ -8,7 +9,14 @@ import {
 } from 'element-plus'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { confirmOrderApi, getOrderApi } from './api'
+import {
+  cancelOrderApi,
+  confirmOrderApi,
+  getOrderApi,
+  orderStatusLabel,
+  orderStatusTagType,
+  shipOrderApi,
+} from './api'
 
 const props = withDefaults(
   defineProps<{
@@ -21,7 +29,7 @@ const emit = defineEmits<{
   done: [orderId: string]
 }>()
 
-const { order, queryOrderLoading } = useAsyncData(
+const { order, queryOrder, queryOrderLoading } = useAsyncData(
   'order',
   () => getOrderApi(props.orderId),
   {
@@ -37,19 +45,45 @@ const layer = defineLayer(() => ({
     direction: 'rtl',
     size: '420px',
   },
-  content: {
-    closeOn: ['done'],
-  },
 }))
 
+async function refreshAfterAction(message: string, orderId: string) {
+  await queryOrder()
+  ElMessage.success(message)
+  emit('done', orderId)
+}
+
 const { confirmOrder, confirmOrderLoading } = useAsync('confirmOrder', () => {
-  if (!order.value) return
+  if (!order.value || order.value.status !== 'pending') return
   const orderId = order.value.orderId
-  return confirmOrderApi(orderId).then(() => {
-    ElMessage.success(`订单 ${orderId} 已确认`)
-    emit('done', orderId)
-  })
+  return confirmOrderApi(orderId).then(() =>
+    refreshAfterAction(`订单 ${orderId} 已确认`, orderId),
+  )
 })
+
+const { cancelOrder, cancelOrderLoading } = useAsync('cancelOrder', () => {
+  if (!order.value || order.value.status !== 'pending') return
+  const orderId = order.value.orderId
+  return cancelOrderApi(orderId).then(() =>
+    refreshAfterAction(`订单 ${orderId} 已取消`, orderId),
+  )
+})
+
+const { shipOrder, shipOrderLoading } = useAsync('shipOrder', () => {
+  if (!order.value || order.value.status !== 'confirmed') return
+  const orderId = order.value.orderId
+  return shipOrderApi(orderId).then(() =>
+    refreshAfterAction(`订单 ${orderId} 已发货`, orderId),
+  )
+})
+
+const busy = computed(
+  () =>
+    queryOrderLoading.value ||
+    confirmOrderLoading.value ||
+    cancelOrderLoading.value ||
+    shipOrderLoading.value,
+)
 </script>
 
 <template>
@@ -57,7 +91,9 @@ const { confirmOrder, confirmOrderLoading } = useAsync('confirmOrder', () => {
     <ElDescriptions v-if="order" :column="1" border size="small">
       <ElDescriptionsItem label="订单号">{{ order.orderId }}</ElDescriptionsItem>
       <ElDescriptionsItem label="状态">
-        <ElTag size="small" type="warning">{{ order.status }}</ElTag>
+        <ElTag size="small" :type="orderStatusTagType[order.status]">
+          {{ orderStatusLabel[order.status] }}
+        </ElTag>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="客户">{{ order.customer }}</ElDescriptionsItem>
       <ElDescriptionsItem label="金额">{{ order.amount }}</ElDescriptionsItem>
@@ -65,14 +101,34 @@ const { confirmOrder, confirmOrderLoading } = useAsync('confirmOrder', () => {
     </ElDescriptions>
   </div>
 
-  <LayerTemplate :to="layer" name="actions">
+  <LayerTemplate v-if="order?.status === 'pending'" :to="layer" name="actions">
     <ElButton
       type="primary"
       :loading="confirmOrderLoading"
-      :disabled="queryOrderLoading || !order"
+      :disabled="busy"
       @click="confirmOrder"
     >
-      确认
+      确认订单
+    </ElButton>
+    <ElButton
+      type="danger"
+      plain
+      :loading="cancelOrderLoading"
+      :disabled="busy"
+      @click="cancelOrder"
+    >
+      取消订单
+    </ElButton>
+  </LayerTemplate>
+
+  <LayerTemplate v-if="order?.status === 'confirmed'" :to="layer" name="actions">
+    <ElButton
+      type="primary"
+      :loading="shipOrderLoading"
+      :disabled="busy"
+      @click="shipOrder"
+    >
+      发货
     </ElButton>
   </LayerTemplate>
 </template>

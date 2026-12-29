@@ -1,8 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { ElButton, ElMessage, ElStep, ElSteps, ElTag } from 'element-plus'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
-import { getShipmentApi, subscribeShipmentApi } from './api'
+import {
+  getShipmentApi,
+  refreshShipmentApi,
+  shipmentStatusLabel,
+  signShipmentApi,
+} from './api'
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +21,7 @@ const emit = defineEmits<{
   done: [trackingNo: string]
 }>()
 
-const { shipment, queryShipmentLoading } = useAsyncData(
+const { shipment, queryShipment, queryShipmentLoading } = useAsyncData(
   'shipment',
   () => getShipmentApi(props.trackingNo),
   {
@@ -31,19 +37,35 @@ const layer = defineLayer(() => ({
     direction: 'rtl',
     size: '420px',
   },
-  content: {
-    closeOn: ['done'],
-  },
 }))
 
-const { subscribeShipment, subscribeShipmentLoading } = useAsync('subscribeShipment', () => {
-  if (!shipment.value) return
+const { refreshShipment, refreshShipmentLoading } = useAsync('refreshShipment', () => {
+  if (!shipment.value || shipment.value.status !== 'delivering') return
   const trackingNo = shipment.value.trackingNo
-  return subscribeShipmentApi(trackingNo).then(() => {
-    ElMessage.success(`已订阅物流更新：${trackingNo}`)
-    emit('done', trackingNo)
-  })
+  return refreshShipmentApi(trackingNo)
+    .then(() => queryShipment())
+    .then(() => {
+      ElMessage.success(`已刷新物流：${trackingNo}`)
+    })
 })
+
+const { signShipment, signShipmentLoading } = useAsync('signShipment', () => {
+  if (!shipment.value || shipment.value.status !== 'delivering') return
+  const trackingNo = shipment.value.trackingNo
+  return signShipmentApi(trackingNo)
+    .then(() => queryShipment())
+    .then(() => {
+      ElMessage.success(`运单 ${trackingNo} 已签收`)
+      emit('done', trackingNo)
+    })
+})
+
+const busy = computed(
+  () =>
+    queryShipmentLoading.value ||
+    refreshShipmentLoading.value ||
+    signShipmentLoading.value,
+)
 </script>
 
 <template>
@@ -51,6 +73,9 @@ const { subscribeShipment, subscribeShipmentLoading } = useAsync('subscribeShipm
     <template v-if="shipment">
       <div class="shipment__meta">
         <ElTag size="small" type="info">{{ shipment.carrier }}</ElTag>
+        <ElTag size="small" :type="shipment.status === 'signed' ? 'success' : 'warning'">
+          {{ shipmentStatusLabel[shipment.status] }}
+        </ElTag>
         <span class="shipment__no">{{ shipment.trackingNo }}</span>
       </div>
       <ElSteps :active="shipment.active" direction="vertical" finish-status="success">
@@ -64,14 +89,25 @@ const { subscribeShipment, subscribeShipmentLoading } = useAsync('subscribeShipm
     </template>
   </div>
 
-  <LayerTemplate :to="layer" name="actions">
+  <LayerTemplate
+    v-if="shipment?.status === 'delivering'"
+    :to="layer"
+    name="actions"
+  >
+    <ElButton
+      :loading="refreshShipmentLoading"
+      :disabled="busy"
+      @click="refreshShipment"
+    >
+      刷新轨迹
+    </ElButton>
     <ElButton
       type="primary"
-      :loading="subscribeShipmentLoading"
-      :disabled="queryShipmentLoading || !shipment"
-      @click="subscribeShipment"
+      :loading="signShipmentLoading"
+      :disabled="busy"
+      @click="signShipment"
     >
-      订阅更新
+      确认签收
     </ElButton>
   </LayerTemplate>
 </template>
