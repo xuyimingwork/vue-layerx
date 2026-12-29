@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-29
+
+### Changed
+
+- **官网启用独立域名** — 官网现已迁移至 [`https://vue-layerx.js.org/`](https://vue-layerx.js.org/)，并同步更新 Changelog、LLMs 文档及 npm `homepage` 中的相关链接。
+
+### Fixed
+
+- **Element Plus Playground 链接失效** — 原 Playground 地址已不能用，README / 文档中的示例改为 `https://run.element-plus.org/`。
+
+### Notes
+
+- Install: `pnpm add vue-layerx@1.4.1` or `vue-layerx@latest`
+- 无公开 API breaking；运行时行为与 1.4.0 相同。
+
 ## [1.4.0] - 2026-12-28
 
 ### Added
@@ -547,7 +562,8 @@ First usable public release. **Not API-frozen** — pre-1.0; minor 0.x releases 
 
 - Placeholder only; use **0.1.0+** for real usage
 
-[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0
 [1.4.0-beta.2]: https://github.com/xuyimingwork/vue-layerx/compare/v1.4.0-beta.1...v1.4.0-beta.2
 [1.4.0-beta.1]: https://github.com/xuyimingwork/vue-layerx/compare/v1.3.3...v1.4.0-beta.1
