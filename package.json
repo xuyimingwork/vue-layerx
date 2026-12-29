@@ -41,6 +41,7 @@
     "test:coverage:merge": "node scripts/merge-coverage.mjs",
     "test:coverage:all": "run-p test:coverage:unit test:coverage:integration:vue2 test:coverage:integration:vue3 && pnpm test:coverage:merge",
     "test:ci": "run-p typecheck test:integration:all test:coverage:all",
+    "bump:vue": "node scripts/bump-vue.mjs && pnpm install",
     "demos": "pnpm demos:vue3",
     "demos:vue2": "pnpm build && pnpm --filter demos-vue2 dev",
     "demos:vue3": "pnpm build && pnpm --filter demos-vue3 dev",

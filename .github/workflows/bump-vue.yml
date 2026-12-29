@@ -1,0 +1,161 @@
+# Weekly Vue bump for the test matrix.
+#
+# Tracks:
+#   - Vue 2.7 → npm v2-latest
+#   - Vue 3   → npm latest (including 3.6+; non-vapor tests still run there)
+#   - Vapor   → newest 3.6 rc, then latest once 3.6 is stable
+#
+# PRs are opened with secret BUMP_VUE_TOKEN so the existing CI workflow
+# runs on the PR automatically. A maintainer only needs to merge.
+# No auto-merge.
+#
+# BUMP_VUE_TOKEN: fine-grained PAT with Contents and Pull requests
+# read/write. Do not reuse REPO_ADMIN_TOKEN.
+name: Bump Vue
+
+on:
+  schedule:
+    # Monday 09:00 Asia/Shanghai
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: bump-vue
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Require bump token
+        env:
+          BUMP_VUE_TOKEN: ${{ secrets.BUMP_VUE_TOKEN }}
+        run: |
+          if [ -z "$BUMP_VUE_TOKEN" ]; then
+            echo "BUMP_VUE_TOKEN is not set. Create a fine-grained PAT with Contents and Pull requests read/write, then add it as the BUMP_VUE_TOKEN repository secret."
+            exit 1
+          fi
+
+      - name: Resolve Vue targets
+        id: plan
+        run: |
+          node scripts/bump-vue.mjs --dry-run --json > /tmp/bump-vue.json
+          cat /tmp/bump-vue.json
+          node <<'NODE'
+          const fs = require('node:fs')
+          const plan = JSON.parse(fs.readFileSync('/tmp/bump-vue.json', 'utf8'))
+          const out = process.env.GITHUB_OUTPUT
+          fs.appendFileSync(out, `changed=${plan.changed}\n`)
+          fs.appendFileSync(out, `branch=${plan.branch}\n`)
+          fs.appendFileSync(out, `vue2=${plan.vue2.to}\n`)
+          fs.appendFileSync(out, `vue3=${plan.vue3.to}\n`)
+          fs.appendFileSync(out, `vapor=${plan.vapor.to}\n`)
+          NODE
+
+      - name: Stop when already current
+        if: steps.plan.outputs.changed != 'true'
+        run: echo "Vue test matrix is already current"
+
+      - name: Skip when this version set already has a PR
+        id: existing
+        if: steps.plan.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BUMP_VUE_TOKEN }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          OPEN=$(gh pr list --state open --head "$BRANCH" --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then
+            echo "PR #$OPEN already open for $BRANCH"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Create branch, bump, and open PR
+        if: steps.plan.outputs.changed == 'true' && steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BUMP_VUE_TOKEN }}
+          BUMP_VUE_TOKEN: ${{ secrets.BUMP_VUE_TOKEN }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+          VUE2: ${{ steps.plan.outputs.vue2 }}
+          VUE3: ${{ steps.plan.outputs.vue3 }}
+          VAPOR: ${{ steps.plan.outputs.vapor }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const { VUE2, VUE3, VAPOR } = process.env
+          fs.writeFileSync('/tmp/bump-vue-pr.md', [
+            'Weekly Vue test-matrix bump.',
+            '',
+            `- Vue 2: \`${VUE2}\``,
+            `- Vue 3: \`${VUE3}\``,
+            `- Vapor: \`${VAPOR}\``,
+            '',
+            'Vue 3 follows npm `latest` (including 3.6+). Vapor follows the newest 3.6 rc until 3.6 is stable, then `latest`.',
+            '',
+            'CI runs `pnpm test:ci` on this PR. Merge when the checks pass.',
+            '',
+          ].join('\n'))
+          NODE
+
+          git remote set-url origin "https://x-access-token:${BUMP_VUE_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "Remote branch $BRANCH already exists; opening a PR from it"
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: bump Vue ${VUE3} / Vapor ${VAPOR}" \
+              --body-file /tmp/bump-vue-pr.md
+            exit 0
+          fi
+
+          git checkout -b "$BRANCH"
+          node scripts/bump-vue.mjs
+          # GitHub Actions sets CI=true, which makes pnpm install frozen by default
+          pnpm install --no-frozen-lockfile
+          if git diff --quiet; then
+            echo "Bump produced no file changes"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml tests-vue2/package.json tests-vue3/package.json tests-vue3vapor/package.json
+          git commit -m "chore: bump Vue ${VUE3} / Vapor ${VAPOR}"
+          git push -u origin "$BRANCH"
+
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore: bump Vue ${VUE3} / Vapor ${VAPOR}" \
+            --body-file /tmp/bump-vue-pr.md
+
+      - name: Close superseded bump PRs
+        if: steps.plan.outputs.changed == 'true' && steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BUMP_VUE_TOKEN }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
+        run: |
+          gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("chore/bump-vue-")) | @json' \
+            | while read -r row; do
+                NUMBER=$(node -e 'const pr = JSON.parse(process.argv[1]); process.stdout.write(String(pr.number))' "$row")
+                HEAD=$(node -e 'const pr = JSON.parse(process.argv[1]); process.stdout.write(pr.headRefName)' "$row")
+                if [ "$HEAD" = "$BRANCH" ]; then
+                  continue
+                fi
+                gh pr close "$NUMBER" --comment "Superseded by the newer Vue bump on \`$BRANCH\`."
+              done

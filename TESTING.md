@@ -159,6 +159,16 @@ it('should close layer when use-tier closeOn event is emitted', () => { ... })
 it('should pass empty flat slot props when Content is mounted on page with visible-outside', () => { ... })
 ```
 
+## Vue version tracks
+
+| Suite | Package | Follows |
+|------|---------|---------|
+| Vue 2.7 | `tests-vue2`, root `vue2` | npm `v2-latest` |
+| Vue 3 | root `vue`, `tests-vue3` | npm `latest` (including 3.6+; non-vapor coverage stays here) |
+| Vue 3 Vapor | `tests-vue3vapor` | newest `3.6.0-rc.*` until 3.6 is stable, then npm `latest` |
+
+`.github/workflows/bump-vue.yml` checks these tracks weekly and opens a PR when a newer target exists. The PR is opened with `BUMP_VUE_TOKEN` so the existing CI workflow runs on it; merge stays manual. `pnpm bump:vue` does the same bump locally.
+
 ## Running Tests
 
 ```bash

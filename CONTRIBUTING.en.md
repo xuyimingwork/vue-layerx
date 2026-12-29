@@ -48,6 +48,7 @@ pnpm test:integration:vue3vapor  # Vue 3.6 Vapor integration tests (consume dist
 pnpm test:integration:vue2   # Vue 2.7 integration tests (consume dist; build first)
 pnpm test:integration:all    # build, then vue3 + vue3vapor + vue2 in parallel
 pnpm test:ci                 # same gate as CI: typecheck ∥ integration:all ∥ coverage:all
+pnpm bump:vue                # bump the Vue test matrix to the current targets
 pnpm demos:vue3              # Vue 3 + Element Plus demos (short: demos)
 pnpm demos:vue2              # Vue 2.7 + Element UI demos
 pnpm demos:chat              # AI chat multi-host scenario

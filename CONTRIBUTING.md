@@ -48,6 +48,7 @@ pnpm test:integration:vue3vapor  # Vue 3.6 Vapor 集成测试（消费 dist，�
 pnpm test:integration:vue2   # Vue 2.7 集成测试（消费 dist，需先 build）
 pnpm test:integration:all    # 先 build，再并行 vue3 + vue3vapor + vue2
 pnpm test:ci                 # 与 CI 同门禁：typecheck ∥ integration:all ∥ coverage:all
+pnpm bump:vue                # 把测试矩阵的 Vue 升到当前目标版本
 pnpm demos:vue3              # Vue 3 + Element Plus 示例（短名 demos）
 pnpm demos:vue2              # Vue 2.7 + Element UI 示例
 pnpm demos:chat              # AI 聊天多宿主场景
