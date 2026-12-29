@@ -122,7 +122,9 @@ function send() {
 }
 
 .workspace--wide .chat {
-  flex: 0 0 clamp(520px, 44%, 640px);
+  flex: 1 1 520px;
+  min-width: 0;
+  max-width: 720px;
   width: auto;
   margin: 0;
 }

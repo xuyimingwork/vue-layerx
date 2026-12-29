@@ -10,6 +10,8 @@ const props = defineProps<{
   activeId?: string
 }>()
 
+const collapsed = ref(false)
+
 const HOSTS: { mode: HostMode; label: string; api: string }[] = [
   { mode: 'inline', label: '气泡平铺', api: 'createLayerLink' },
   { mode: 'dialog', label: '弹窗', api: 'ChatDialog' },
@@ -104,80 +106,101 @@ function jumpTo(range: MarkedRange) {
 </script>
 
 <template>
-  <aside class="source-panel" aria-label="详情源码">
-    <header class="source-panel__header">
-      <h2 class="source-panel__title">一份详情，多处使用</h2>
-      <p class="source-panel__subtitle">
-        详情组件只写一次，自己声明标题和操作按钮；放在气泡、弹窗还是抽屉里，由调用方决定。
-      </p>
-    </header>
+  <aside
+    class="source-panel"
+    :class="{ 'source-panel--collapsed': collapsed }"
+    aria-label="详情源码"
+  >
+    <button
+      type="button"
+      class="source-panel__toggle"
+      :aria-expanded="!collapsed"
+      aria-controls="source-panel-body"
+      :title="collapsed ? '展开源码面板' : '收起源码面板'"
+      @click="collapsed = !collapsed"
+    >
+      <svg class="source-panel__chevron" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M6 3.5 10.5 8 6 12.5" />
+      </svg>
+      <span class="source-panel__toggle-label">{{ collapsed ? '详情源码' : '收起' }}</span>
+    </button>
 
-    <section class="reuse">
-      <div class="reuse__origin">
-        <code class="reuse__file">{{ content }}.vue</code>
-        <span class="reuse__count">
-          {{ totalUsage ? `本次对话已使用 ${totalUsage} 次` : '点左侧业务按钮开始' }}
-        </span>
-      </div>
+    <div v-show="!collapsed" id="source-panel-body" class="source-panel__body">
+      <header class="source-panel__header">
+        <h2 class="source-panel__title">一份详情，多处使用</h2>
+        <p class="source-panel__subtitle">
+          详情组件只写一次，自己声明标题和操作按钮；放在气泡、弹窗还是抽屉里，由调用方决定。
+        </p>
+      </header>
 
-      <div class="reuse__hosts" role="tablist" aria-label="使用方式">
-        <button
-          v-for="item in HOSTS"
-          :key="item.mode"
-          type="button"
-          role="tab"
-          class="reuse__host"
-          :class="{
-            'reuse__host--selected': host === item.mode,
-            'reuse__host--used': usage[item.mode] > 0,
-          }"
-          :aria-selected="host === item.mode"
-          @click="host = item.mode"
-        >
-          <span class="reuse__host-label">
-            {{ item.label }}
-            <span v-if="usage[item.mode]" class="reuse__badge">×{{ usage[item.mode] }}</span>
+      <section class="reuse">
+        <div class="reuse__origin">
+          <code class="reuse__file">{{ content }}.vue</code>
+          <span class="reuse__count">
+            {{ totalUsage ? `本次对话已使用 ${totalUsage} 次` : '点左侧业务按钮开始' }}
           </span>
-          <code class="reuse__host-api">{{ item.api }}</code>
-        </button>
-      </div>
+        </div>
 
-      <div class="reuse__snippet" role="tabpanel">
-        <CodeBlock :code="usageSnippet.code" :lang="usageSnippet.lang" />
-      </div>
-    </section>
-
-    <section class="file">
-      <div class="file__bar">
-        <code class="file__path">src/content/{{ content }}.vue</code>
-        <div class="file__jumps">
+        <div class="reuse__hosts" role="tablist" aria-label="使用方式">
           <button
-            v-for="range in jumps"
-            :key="range.kind"
+            v-for="item in HOSTS"
+            :key="item.mode"
             type="button"
-            class="file__jump"
-            @click="jumpTo(range)"
+            role="tab"
+            class="reuse__host"
+            :class="{
+              'reuse__host--selected': host === item.mode,
+              'reuse__host--used': usage[item.mode] > 0,
+            }"
+            :aria-selected="host === item.mode"
+            @click="host = item.mode"
           >
-            {{ range.kind }}
+            <span class="reuse__host-label">
+              {{ item.label }}
+              <span v-if="usage[item.mode]" class="reuse__badge">×{{ usage[item.mode] }}</span>
+            </span>
+            <code class="reuse__host-api">{{ item.api }}</code>
           </button>
         </div>
-      </div>
-      <div ref="scrollRef" class="file__body" tabindex="0">
-        <CodeBlock v-if="source" :code="source" lang="vue" line-numbers :marked="marked" />
-      </div>
-      <p class="file__legend">
-        <span class="file__swatch" aria-hidden="true" />
-        高亮部分是组件声明的宿主配置和操作按钮，各宿主按自己的布局渲染。
-      </p>
-    </section>
+
+        <div class="reuse__snippet" role="tabpanel">
+          <CodeBlock :code="usageSnippet.code" :lang="usageSnippet.lang" />
+        </div>
+      </section>
+
+      <section class="file">
+        <div class="file__bar">
+          <code class="file__path">src/content/{{ content }}.vue</code>
+          <div class="file__jumps">
+            <button
+              v-for="range in jumps"
+              :key="range.kind"
+              type="button"
+              class="file__jump"
+              @click="jumpTo(range)"
+            >
+              {{ range.kind }}
+            </button>
+          </div>
+        </div>
+        <div ref="scrollRef" class="file__body" tabindex="0">
+          <CodeBlock v-if="source" :code="source" lang="vue" line-numbers :marked="marked" />
+        </div>
+        <p class="file__legend">
+          <span class="file__swatch" aria-hidden="true" />
+          高亮部分是组件声明的宿主配置和操作按钮，各宿主按自己的布局渲染。
+        </p>
+      </section>
+    </div>
   </aside>
 </template>
 
 <style scoped>
 .source-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  flex: 1 1 0;
+  flex: 0 1 540px;
   min-width: 0;
   height: 100%;
   background: var(--chat-surface);
@@ -185,6 +208,91 @@ function jumpTo(range: MarkedRange) {
   border-radius: 16px;
   box-shadow: 0 12px 40px rgb(15 23 42 / 8%);
   overflow: hidden;
+  transition: flex-basis 0.2s ease;
+}
+
+.source-panel--collapsed {
+  flex-basis: 52px;
+  flex-shrink: 0;
+}
+
+.source-panel__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 420px;
+  min-height: 0;
+}
+
+.source-panel__toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--chat-border);
+  border-radius: 999px;
+  background: var(--chat-surface);
+  color: var(--chat-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.source-panel__toggle:hover {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+}
+
+.source-panel__toggle:focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: -2px;
+}
+
+.source-panel__chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.source-panel--collapsed .source-panel__toggle {
+  inset: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 18px 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.source-panel--collapsed .source-panel__toggle:hover {
+  background: #f0fdfa;
+}
+
+.source-panel--collapsed .source-panel__chevron {
+  transform: rotate(180deg);
+}
+
+.source-panel--collapsed .source-panel__toggle-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source-panel {
+    transition: none;
+  }
 }
 
 .source-panel__header {
@@ -193,6 +301,7 @@ function jumpTo(range: MarkedRange) {
 
 .source-panel__title {
   margin: 0;
+  padding-right: 72px;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
