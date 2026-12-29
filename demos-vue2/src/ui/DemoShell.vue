@@ -18,7 +18,7 @@ function scrollToSection(id: string) {
   <div class="demo-shell">
     <header class="demo-shell-header">
       <div class="demo-shell-header__inner">
-        <h1>vue-layerx Demos · Vue 2.7</h1>
+        <h1>Vue Layerx · Vue 2.7</h1>
         <p>
           Element UI 示例。关键差异：Dialog 需
           <code>model: 'visible'</code>（不是默认 <code>value</code>）。

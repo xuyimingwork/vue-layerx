@@ -35,7 +35,7 @@ function send() {
   <div class="chat">
     <header class="chat__header">
       <div>
-        <h1 class="chat__title">vue-layerx · AI Chat</h1>
+        <h1 class="chat__title">Vue Layerx · AI Chat</h1>
         <p class="chat__subtitle">
           业务按钮默认气泡平铺；再点「用弹窗 / 抽屉查看」同一
           <code>content</code> 改 <code>host</code>（按次切
