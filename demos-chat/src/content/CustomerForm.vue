@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import {
   ElButton,
   ElDescriptions,
@@ -8,6 +8,8 @@ import {
   ElFormItem,
   ElInput,
   ElMessage,
+  type FormInstance,
+  type FormRules,
 } from 'element-plus'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
@@ -21,8 +23,11 @@ const emit = defineEmits<{
   done: [name: string]
 }>()
 
-const name = ref('')
-const company = ref('')
+const formRef = ref<FormInstance>()
+const form = reactive({ name: '', company: '' })
+const rules: FormRules<typeof form> = {
+  name: [{ required: true, whitespace: true, message: '请填写姓名', trigger: 'blur' }],
+}
 const createdId = ref('')
 
 const { formSeed, queryFormSeedLoading } = useAsyncData(
@@ -32,7 +37,7 @@ const { formSeed, queryFormSeedLoading } = useAsyncData(
 )
 
 watch(formSeed, (seed) => {
-  if (seed && !createdId.value) company.value = seed.company
+  if (seed && !createdId.value) form.company = seed.company
 })
 
 const { customer, queryCustomer, queryCustomerLoading } = useAsyncData(
@@ -53,14 +58,12 @@ const layer = defineLayer(() => ({
   },
 }))
 
-const { createCustomer, createCustomerLoading } = useAsync('createCustomer', () => {
+const { createCustomer, createCustomerLoading } = useAsync('createCustomer', async () => {
   if (createdId.value) return
-  const value = name.value.trim()
-  if (!value) {
-    ElMessage.warning('请填写姓名')
-    return
-  }
-  return createCustomerApi({ name: value, company: company.value.trim() }).then(
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  const value = form.name.trim()
+  return createCustomerApi({ name: value, company: form.company.trim() }).then(
     async (row) => {
       createdId.value = row.customerId
       await queryCustomer()
@@ -79,8 +82,8 @@ const busy = computed(
 
 function resetForm() {
   createdId.value = ''
-  name.value = ''
-  company.value = formSeed.value?.company ?? ''
+  form.name = ''
+  form.company = formSeed.value?.company ?? ''
 }
 </script>
 
@@ -95,12 +98,19 @@ function resetForm() {
       <ElDescriptionsItem label="公司">{{ customer.company || '—' }}</ElDescriptionsItem>
     </ElDescriptions>
 
-    <ElForm v-else-if="formSeed" label-width="72px" @submit.prevent="createCustomer">
-      <ElFormItem label="姓名">
-        <ElInput v-model="name" placeholder="客户联系人" />
+    <ElForm
+      v-else-if="formSeed"
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-width="72px"
+      @submit.prevent="createCustomer"
+    >
+      <ElFormItem label="姓名" prop="name">
+        <ElInput v-model="form.name" placeholder="客户联系人" />
       </ElFormItem>
-      <ElFormItem label="公司">
-        <ElInput v-model="company" placeholder="选填" />
+      <ElFormItem label="公司" prop="company">
+        <ElInput v-model="form.company" placeholder="选填" />
       </ElFormItem>
     </ElForm>
   </div>

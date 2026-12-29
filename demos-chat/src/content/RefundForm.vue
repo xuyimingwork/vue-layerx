@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import {
   ElButton,
   ElDescriptions,
@@ -10,6 +10,8 @@ import {
   ElInputNumber,
   ElMessage,
   ElTag,
+  type FormInstance,
+  type FormRules,
 } from 'element-plus'
 import { useAsync, useAsyncData } from 'vue-asyncx'
 import { defineLayer, LayerTemplate } from 'vue-layerx'
@@ -32,8 +34,11 @@ const emit = defineEmits<{
   done: [payload: { orderId: string; amount: number; reason: string }]
 }>()
 
-const amount = ref(0)
-const reason = ref('')
+const formRef = ref<FormInstance>()
+const form = reactive({ amount: 0, reason: '' })
+const rules: FormRules<typeof form> = {
+  reason: [{ required: true, whitespace: true, message: '请填写退款原因', trigger: 'blur' }],
+}
 
 const { refund, queryRefund, queryRefundLoading } = useAsyncData(
   'refund',
@@ -46,8 +51,8 @@ const { refund, queryRefund, queryRefundLoading } = useAsyncData(
 
 watch(refund, (row) => {
   if (!row) return
-  amount.value = row.amount ?? row.maxAmount
-  reason.value = row.reason ?? ''
+  form.amount = row.amount ?? row.maxAmount
+  form.reason = row.reason ?? ''
 })
 
 const layer = defineLayer(() => ({
@@ -65,16 +70,14 @@ const refundTagType = computed(() => {
   return 'info'
 })
 
-const { submitRefund, submitRefundLoading } = useAsync('submitRefund', () => {
+const { submitRefund, submitRefundLoading } = useAsync('submitRefund', async () => {
   if (!refund.value || refund.value.status !== 'none') return
-  if (!reason.value.trim()) {
-    ElMessage.warning('请填写退款原因')
-    return
-  }
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
   const payload = {
     orderId: refund.value.orderId,
-    amount: amount.value,
-    reason: reason.value.trim(),
+    amount: form.amount,
+    reason: form.reason.trim(),
   }
   return submitRefundApi(payload)
     .then(() => queryRefund())
@@ -127,14 +130,17 @@ const busy = computed(
 
       <ElForm
         v-if="refund.status === 'none'"
+        ref="formRef"
+        :model="form"
+        :rules="rules"
         label-width="72px"
         @submit.prevent="submitRefund"
       >
-        <ElFormItem label="金额">
-          <ElInputNumber v-model="amount" :min="1" :max="refund.maxAmount" :precision="2" />
+        <ElFormItem label="金额" prop="amount">
+          <ElInputNumber v-model="form.amount" :min="1" :max="refund.maxAmount" :precision="2" />
         </ElFormItem>
-        <ElFormItem label="原因">
-          <ElInput v-model="reason" type="textarea" :rows="3" placeholder="请填写退款原因" />
+        <ElFormItem label="原因" prop="reason">
+          <ElInput v-model="form.reason" type="textarea" :rows="3" placeholder="请填写退款原因" />
         </ElFormItem>
       </ElForm>
 
