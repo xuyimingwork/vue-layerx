@@ -15,7 +15,8 @@
   🤖 <a href="{{docsUrl}}/llms.txt">llms.txt</a>
   <br />
   🎮 <a href="{{playground.elementPlus}}">Element Plus</a> ·
-  🎮 <a href="{{playground.vuetify}}">Vuetify</a>
+  🎮 <a href="{{playground.vuetify}}">Vuetify</a> ·
+  🎮 <a href="{{playground.naiveUi}}">Naive UI</a>
 </p>
 
 <p align="center">

@@ -54,6 +54,7 @@ const sharedNav = [
     items: [
       { text: 'Element Plus', link: playgroundLinks.elementPlus, target: '_blank' },
       { text: 'Vuetify', link: playgroundLinks.vuetify, target: '_blank' },
+      { text: 'Naive UI', link: playgroundLinks.naiveUi, target: '_blank' },
     ],
   },
 ]

@@ -6,7 +6,7 @@
  * --check only verifies tracked README outputs (and README TOC); gitignored
  * site pages are still written so llms generation can run on a clean checkout.
  *
- * Playground URLs (Element Plus / Vuetify) live in docs/shared/playground-links.json
+ * Playground URLs (Element Plus / Vuetify / Naive UI) live in docs/shared/playground-links.json
  * and are injected into readme-badges.md placeholders; VitePress nav imports the same file.
  * Guide sidebar / llms index come from docs/shared/guide-toc.json + llms-header.md + llms-pitfalls-*.md.
  *
@@ -44,6 +44,7 @@ function resolvePlaygroundLinks(content) {
   return content
     .replaceAll('{{playground.elementPlus}}', playgroundLinks.elementPlus)
     .replaceAll('{{playground.vuetify}}', playgroundLinks.vuetify)
+    .replaceAll('{{playground.naiveUi}}', playgroundLinks.naiveUi)
 }
 
 function syncStandaloneDocsLinks(md, { includeHomeLink = false } = {}) {
