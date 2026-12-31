@@ -1,6 +1,7 @@
 /**
- * Bundle git commit messages (subject + body only) into one markdown file for
- * AI review of change history. Co-authored-by trailers are dropped.
+ * Bundle git commit messages (date + subject + body) into one markdown file for
+ * AI review of change history. The date is the committer date (YYYY-MM-DD),
+ * which follows git log order. Co-authored-by trailers are dropped.
  *
  * Usage: pnpm bundle:commits
  * Output: reports/bundle/commits.md (gitignored via reports/)
@@ -21,7 +22,7 @@ const CO_AUTHORED_BY_RE = /^co-authored-by:/i
  * @returns {string}
  */
 function readGitLog() {
-  return execFileSync('git', ['log', `--pretty=format:%B${RECORD_SEP}`], {
+  return execFileSync('git', ['log', `--pretty=format:%cs %B${RECORD_SEP}`], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 512 * 1024 * 1024,
@@ -29,7 +30,7 @@ function readGitLog() {
 }
 
 /**
- * @typedef {{ subject: string, body: string }} Commit
+ * @typedef {{ date: string, subject: string, body: string }} Commit
  */
 
 /**
@@ -40,14 +41,17 @@ function parseCommits(raw) {
   /** @type {Commit[]} */
   const commits = []
   for (const record of raw.split(RECORD_SEP)) {
-    const message = record.trim()
+    const entry = record.trim()
+    if (!entry) continue
+    const date = entry.slice(0, 10)
+    const message = entry.slice(10).trim()
     if (!message) continue
     const [subject = '', ...bodyLines] = message.split('\n')
     const body = bodyLines
       .filter((line) => !CO_AUTHORED_BY_RE.test(line.trim()))
       .join('\n')
       .trim()
-    commits.push({ subject: subject.trim(), body })
+    commits.push({ date, subject: subject.trim(), body })
   }
   return commits
 }
@@ -71,7 +75,7 @@ function formatCommitNo(newestFirstIndex, total) {
  * @returns {string[]}
  */
 function renderCommit(commit, no) {
-  const lines = [`### ${no} ${commit.subject || '(no subject)'}`, '']
+  const lines = [`### ${no} ${commit.date} ${commit.subject || '(no subject)'}`, '']
   if (commit.body) {
     lines.push(commit.body, '')
   }
@@ -90,7 +94,7 @@ function main() {
   const out = [
     '# Git Commits Bundle',
     '',
-    '> 由 `pnpm bundle:commits`（`scripts/bundle-commits.mjs`）生成：仅收录每次提交的 subject 与 body（已去掉 Co-authored-by）。序号从最早提交起计（`feat: init` → `001`）。',
+    '> 由 `pnpm bundle:commits`（`scripts/bundle-commits.mjs`）生成：收录每次提交的日期（committer date）、subject 与 body（已去掉 Co-authored-by）。序号从最早提交起计（`feat: init` → `001`）。',
     '',
     `> generatedAt: ${new Date().toISOString()}`,
     '',
