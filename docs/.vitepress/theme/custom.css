@@ -8,6 +8,17 @@
   max-width: 960px;
 }
 
+.VPHero .text {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+@media (min-width: 960px) {
+  .VPHero .text {
+    max-width: 720px;
+  }
+}
+
 /*
  * VitePress base.css 在 prefers-reduced-motion: reduce 下把 * 的
  * animation-duration 压成 1ms。系统开「减少动态效果」时，文档站 Demo

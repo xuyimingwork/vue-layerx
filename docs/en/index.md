@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: Vue Layerx
-  text: A New Paradigm for Dialogs
-  tagline: Open dialogs like routing<br />Write content as regular components<br />Adapt your existing Dialog / Drawer / Popup components
+  text: Open dialogs like routing
+  tagline: Write content as regular components<br />Adapt your existing Dialog / Drawer / Popup components
   actions:
     - theme: brand
       text: Get Started

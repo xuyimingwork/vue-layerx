@@ -5,8 +5,7 @@
 </p>
 
 <p align="center">
-  <b>A new paradigm for modal programming</b><br />
-  Open dialogs like routing<br />
+  <b>Open dialogs like routing</b><br />
   Write content as regular components
 </p>
 

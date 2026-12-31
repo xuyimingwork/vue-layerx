@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: Vue Layerx
-  text: 弹窗编程新范式
-  tagline: 像路由导航一样调度弹窗<br />像普通组件一样复用弹窗内容<br />适配已有 Dialog / Drawer / Popup 组件
+  text: "像路由导航一样<wbr>打开弹窗"
+  tagline: 像普通组件一样复用弹窗内容<br />适配已有 Dialog / Drawer / Popup 组件
   actions:
     - theme: brand
       text: 快速开始
