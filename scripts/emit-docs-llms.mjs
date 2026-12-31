@@ -44,4 +44,10 @@ for (const section of toc.sections) {
   }
 }
 
+// 已发布的 llms.txt 仍指向改名前的地址
+const movedPages = { 'cookbook/action-dual-host': 'cookbook/content-reuse' }
+for (const [from, to] of Object.entries(movedPages)) {
+  copyFileSync(join(dist, 'en/guide', `${to}.md`), join(dist, 'en/guide', `${from}.md`))
+}
+
 console.log(`Emitted ${pageCount} English guide .md files into docs/.vitepress/dist/en/guide/`)
