@@ -85,7 +85,13 @@ async function openHeavy() {
   ]"
 />
 
-也可以直接把 Vue 的 `defineAsyncComponent` 传给 `open`（加载态画在弹层内，用它的 `loadingComponent` / `errorComponent`）。内容里写的 `defineLayer`（标题、`closeOn`、footer 等）在 async 内层同样生效。要在**触发按钮**上展示「组件加载中」，用上面这种先 await 再 open 更直观。
+也可以直接传 Vue 的 `defineAsyncComponent`，先打开弹层再加载内容，内层的 `defineLayer` 同样生效：
+
+```ts
+const HeavyForm = defineAsyncComponent(() => import('./HeavyForm.vue'))
+
+layer.open({ component: HeavyForm })
+```
 
 透明包装若包一层再渲染真正内容：须原样转发 **slots**（含 `VUE_LAYERX_CONTENT`），内层 `defineLayer` 才会生效。`defineLayer` 用该名作为 content 的 slot name 判断内容根，请不要占用同名。
 

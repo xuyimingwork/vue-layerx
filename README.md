@@ -187,6 +187,17 @@ const dialog = useDialog('UserForm')
 
 > 解析规则见 [useLayer](#uselayer)。自引用避免循环依赖见 [嵌套同款详情](https://vue-layerx.js.org/guide/cookbook/nested-self)。
 
+也可传异步组件，首次打开时才加载内容：
+
+```ts
+import { defineAsyncComponent } from 'vue'
+
+const UserForm = defineAsyncComponent(() => import('./UserForm.vue'))
+const dialog = useDialog(UserForm)
+```
+
+> 弹窗会立即打开，内容里 `defineLayer` 声明的标题、footer 等在加载完成后才生效。想先加载再打开，见 [异步内容](https://vue-layerx.js.org/guide/cookbook/dynamic-content#异步内容)。
+
 #### 3. 随处调用实例方法
 
 ```ts
@@ -955,7 +966,7 @@ function useLayer(Content?, config?): LayerInstance
 
 | 参数名 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定；也可传已注册组件名 | `Component \| string` | — |
+| `Content` | 弹窗内容组件；可省略，之后在 `open({ component })` 中指定；也可传已注册组件名或 `defineAsyncComponent` | `Component \| string` | — |
 | `config` | 实例的默认配置，支持 ref / getter / computed，见 [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |
 
 > 也可传字符串组件名，解析方式与在调用处模板写 `<Xxx>` 一致（已绑定 **Host** 上的本地注册 + 全局；Pascal / camel / kebab）。尚未 `bindHost()` 时，`app.component(...)` 的全局组件不可用。未注册则当元素标签。本地注册不会进入容器 / 内容内部的组件解析，全局注册可以。`createLayer` 的 `Container` 与各配置里的 `component` 同理。
@@ -966,7 +977,7 @@ function useLayer(Content?, config?): LayerInstance
 
 ### defineLayer
 
-在内容组件 `setup` 中同步调用，配置该内容在弹窗中的行为。配置仅当该组件作为弹窗内容使用时生效。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。
+在内容组件 `setup` 中同步调用，配置该内容在弹窗中的行为。配置仅当该组件作为弹窗内容使用时生效（含 `defineAsyncComponent` 内层）。顶层字段指**容器**，内容侧配置（如 `closeOn`）写在 `content` 内。
 
 ```ts
 function defineLayer(config?): LayerDefine
@@ -998,7 +1009,7 @@ function defineLayer(config?): LayerDefine
 | --- | --- | --- |
 | `visible` | 弹窗是否打开，只读 | `boolean` |
 | `confirming` | 是否处于 `confirm` / `$confirm` 会话中，只读；为 `true` 时 `open` / `$open` 会被忽略，`confirm` / `$confirm` 会 reject `busy` | `boolean` |
-| `content` | 打开时为内容组件实例，否则为 `null`，只读 | `ComponentPublicInstance \| null` |
+| `content` | 打开时为内容组件实例，否则为 `null`，只读；异步组件加载期间为 `null`（显示 `loadingComponent` 时为其实例） | `ComponentPublicInstance \| null` |
 | `container` | 打开时为容器组件实例，否则为 `null`，只读 | `ComponentPublicInstance \| null` |
 
 > 以上属性均为响应式 getter（非 `Ref`），可直接用于模板、`computed`，或通过 getter 形式 `watch`：`watch(() => dialog.visible, (visible) => ...)`

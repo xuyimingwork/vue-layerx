@@ -70,6 +70,17 @@ const dialog = useDialog('UserForm')
 
 > 解析规则见 [useLayer](#uselayer)。自引用避免循环依赖见 [嵌套同款详情]({{docsUrl}}/guide/cookbook/nested-self)。
 
+也可传异步组件，首次打开时才加载内容：
+
+```ts
+import { defineAsyncComponent } from 'vue'
+
+const UserForm = defineAsyncComponent(() => import('./UserForm.vue'))
+const dialog = useDialog(UserForm)
+```
+
+> 弹窗会立即打开，内容里 `defineLayer` 声明的标题、footer 等在加载完成后才生效。想先加载再打开，见 [异步内容]({{docsUrl}}/guide/cookbook/dynamic-content#异步内容)。
+
 #### 3. 随处调用实例方法
 
 ```ts

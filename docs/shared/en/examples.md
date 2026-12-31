@@ -70,6 +70,17 @@ const dialog = useDialog('UserForm')
 
 > Resolution rules: [useLayer](#uselayer). For self-reference without circular imports, see [Nested Self-Referencing Detail]({{docsUrl}}/en/guide/cookbook/nested-self).
 
+You can also pass an async component so the content is loaded on first open:
+
+```ts
+import { defineAsyncComponent } from 'vue'
+
+const UserForm = defineAsyncComponent(() => import('./UserForm.vue'))
+const dialog = useDialog(UserForm)
+```
+
+> The layer opens immediately; the title, footer, etc. declared by `defineLayer` inside the content take effect once loading finishes. To load before opening, see [Async Content]({{docsUrl}}/en/guide/cookbook/dynamic-content#async-content).
+
 #### 3. Call instance methods from anywhere
 
 ```ts

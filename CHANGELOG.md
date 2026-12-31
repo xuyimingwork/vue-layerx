@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Naive UI Playground** — README 与文档站增加 Naive UI 在线示例链接。
 
+### Changed
+
+- **异步组件文档** — 「用法」与「API」补充 `defineAsyncComponent` 作为内容组件的写法与说明，cookbook「异步内容」补充示例。
+
 ## [1.4.1] - 2026-12-29
 
 ### Changed

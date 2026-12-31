@@ -33,7 +33,7 @@ function useLayer(Content?, config?): LayerInstance
 
 | Name | Description | Type | Default |
 | --- | --- | --- | --- |
-| `Content` | Layer content component; may be omitted and specified later via `open({ component })`; may also be a registered component name | `Component \| string` | — |
+| `Content` | Layer content component; may be omitted and specified later via `open({ component })`; may also be a registered component name or a `defineAsyncComponent` | `Component \| string` | — |
 | `config` | Default instance config; supports ref / getter / computed. See [LayerConfigUse](#layerconfiguse) | `MaybeRefOrGetter<LayerConfigUse>` | `{}` |
 
 > A string component name resolves the same way as writing `<Xxx>` in the call-site template (local registration + globals on the bound **Host**; Pascal / camel / kebab). Without a Host (`bindHost()` not yet called), globals from `app.component(...)` are unavailable. Unregistered names render as element tags. Local registrations do not enter component resolution inside the container / content; global registrations do. The same applies to `createLayer`'s `Container` and any config `component` field.
@@ -44,7 +44,7 @@ Returns a layer instance. See [LayerInstance](#layerinstance).
 
 ### defineLayer
 
-Called synchronously in the content component's `setup` to configure how the content behaves inside a layer. The config only takes effect when the component is used as layer content. Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.
+Called synchronously in the content component's `setup` to configure how the content behaves inside a layer. The config only takes effect when the component is used as layer content (including `defineAsyncComponent` inners). Top-level fields refer to the **container**; content-side config (such as `closeOn`) goes inside `content`.
 
 ```ts
 function defineLayer(config?): LayerDefine
@@ -76,7 +76,7 @@ The layer instance returned by `useLayer` / `clone`.
 | --- | --- | --- |
 | `visible` | Whether the layer is open; read-only | `boolean` |
 | `confirming` | Whether a `confirm` / `$confirm` session is pending; read-only. When `true`, `open` / `$open` are ignored and `confirm` / `$confirm` reject with `busy` | `boolean` |
-| `content` | The content component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \| null` |
+| `content` | The content component instance while open, otherwise `null`; read-only. While an async component loads, it is `null` (or the `loadingComponent` instance when one is shown) | `ComponentPublicInstance \| null` |
 | `container` | The container component instance while open, otherwise `null`; read-only | `ComponentPublicInstance \| null` |
 
 > All properties above are reactive getters (not `Ref`s). Use them directly in templates or `computed`, or `watch` them via a getter: `watch(() => dialog.visible, (visible) => ...)`
