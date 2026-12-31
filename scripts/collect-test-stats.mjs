@@ -6,7 +6,8 @@
  *   node scripts/collect-test-stats.mjs --aggregate   # read existing reports only (CI)
  *   node scripts/collect-test-stats.mjs --placeholder # docs:dev / docs:build ensure:
  *       full sources → aggregate; coverage + existing JSON → refresh coverage;
- *       else keep existing / write stub if missing
+ *       else keep existing / write stub if missing.
+ *       Failed or unreadable sources only warn (keep existing / write stub).
  *
  * Output: docs/data/test-stats.json
  */
@@ -96,20 +97,29 @@ function isTypeTestFile(filePath) {
   return /\.test-d\.[cm]?[jt]sx?$/.test(filePath ?? '')
 }
 
+/** Expected source problem; reported without a stack trace. */
+class StatsSourceError extends Error {}
+
+function readJson(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch (error) {
+    throw new StatsSourceError(`cannot read ${relative(root, file)}: ${error.message}`)
+  }
+}
+
 /** Split Vitest JSON into runtime vs typecheck (`.test-d.ts`) counts. */
 function readVitestJson(file) {
   if (!existsSync(file)) {
-    console.error(`[collect-test-stats] missing report ${relative(root, file)}`)
-    process.exit(1)
+    throw new StatsSourceError(`missing report ${relative(root, file)}`)
   }
-  const report = JSON.parse(readFileSync(file, 'utf8'))
+  const report = readJson(file)
   const total = Number(report.numTotalTests ?? 0)
   const failed = Number(report.numFailedTests ?? 0)
   if (report.success === false || failed > 0) {
-    console.error(
-      `[collect-test-stats] ${relative(root, file)} has failures (failed=${failed}, success=${report.success})`,
+    throw new StatsSourceError(
+      `${relative(root, file)} has failures (failed=${failed}, success=${report.success})`,
     )
-    process.exit(1)
   }
 
   let types = 0
@@ -127,14 +137,12 @@ function tierTotal(tier) {
 
 function readCoverage() {
   if (!existsSync(coverageSummaryFile)) {
-    console.error(`[collect-test-stats] missing ${relative(root, coverageSummaryFile)}`)
-    process.exit(1)
+    throw new StatsSourceError(`missing ${relative(root, coverageSummaryFile)}`)
   }
-  const summary = JSON.parse(readFileSync(coverageSummaryFile, 'utf8'))
+  const summary = readJson(coverageSummaryFile)
   const total = summary.total
   if (!total) {
-    console.error('[collect-test-stats] coverage-summary.json missing total')
-    process.exit(1)
+    throw new StatsSourceError('coverage-summary.json missing total')
   }
   return {
     lines: total.lines.pct,
@@ -265,7 +273,7 @@ function writeAggregatedStats() {
 
 /** Refresh coverage (+ loc / meta) on an existing stats file when suite JSONs are incomplete. */
 function refreshCoverageInStats() {
-  const stats = JSON.parse(readFileSync(outFile, 'utf8'))
+  const stats = readJson(outFile)
   stats.coverage = readCoverage()
   stats.loc = readLoc()
   stats.generatedAt = new Date().toISOString()
@@ -278,15 +286,35 @@ function refreshCoverageInStats() {
   )
 }
 
+function hasUsableStats() {
+  if (!existsSync(outFile)) return false
+  try {
+    const stats = readJson(outFile)
+    return Boolean(stats?.suites && stats?.coverage)
+  } catch {
+    return false
+  }
+}
+
 if (placeholderMode) {
-  if (hasAggregateInputs()) {
-    writeAggregatedStats()
-  } else if (existsSync(coverageSummaryFile) && existsSync(outFile)) {
-    refreshCoverageInStats()
-  } else if (!existsSync(outFile)) {
-    writeStats(emptyStats(true))
-  } else {
-    console.log(`[collect-test-stats] kept ${relative(root, outFile)} (sources incomplete)`)
+  try {
+    if (hasAggregateInputs()) {
+      writeAggregatedStats()
+    } else if (existsSync(coverageSummaryFile) && existsSync(outFile)) {
+      refreshCoverageInStats()
+    } else if (!existsSync(outFile)) {
+      writeStats(emptyStats(true))
+    } else {
+      console.log(`[collect-test-stats] kept ${relative(root, outFile)} (sources incomplete)`)
+    }
+  } catch (error) {
+    // Best effort: bad local reports must not block docs:dev / docs:build.
+    console.warn(`[collect-test-stats] warning: ${error?.message ?? error}`)
+    if (hasUsableStats()) {
+      console.warn(`[collect-test-stats] kept ${relative(root, outFile)} (sources unusable)`)
+    } else {
+      writeStats(emptyStats(true))
+    }
   }
   process.exit(0)
 }
@@ -327,4 +355,10 @@ if (!aggregateOnly) {
   run('coverage:all', 'pnpm', ['test:coverage:all'])
 }
 
-writeAggregatedStats()
+try {
+  writeAggregatedStats()
+} catch (error) {
+  if (!(error instanceof StatsSourceError)) throw error
+  console.error(`[collect-test-stats] ${error.message}`)
+  process.exit(1)
+}
