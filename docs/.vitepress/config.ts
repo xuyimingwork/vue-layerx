@@ -80,7 +80,7 @@ export default defineConfig({
             items: [
               { text: 'Getting Started', link: '/en/guide/start/getting-started' },
               { text: 'Usage', link: '/en/guide/basics/usage' },
-              { text: 'Cookbook', link: '/en/guide/cookbook/action-dual-host' },
+              { text: 'Cookbook', link: '/en/guide/cookbook/content-reuse' },
               { text: 'API', link: '/en/guide/reference/api' },
               { text: 'Changelog', link: '/en/changelog' },
             ],
@@ -107,7 +107,7 @@ export default defineConfig({
         items: [
           { text: '快速开始', link: '/guide/start/getting-started' },
           { text: '基础用法', link: '/guide/basics/usage' },
-          { text: '实践示例', link: '/guide/cookbook/action-dual-host' },
+          { text: '实践示例', link: '/guide/cookbook/content-reuse' },
           { text: '接口参考', link: '/guide/reference/api' },
           { text: '更新日志', link: '/changelog' },
         ],

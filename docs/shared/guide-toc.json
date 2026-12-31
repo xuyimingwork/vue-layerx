@@ -48,9 +48,9 @@
       "title": { "zh": "实践", "en": "Cookbook" },
       "pages": [
         {
-          "path": "cookbook/action-dual-host",
-          "title": { "zh": "操作区双宿主", "en": "Dual-Host Action Area" },
-          "note": "footer actions owned by content and/or container"
+          "path": "cookbook/content-reuse",
+          "title": { "zh": "内容跨宿主复用", "en": "Content Reuse Across Hosts" },
+          "note": "reuse content and its actions inline and in layers via visible-outside or createLayerLink"
         },
         {
           "path": "cookbook/form-workflow",

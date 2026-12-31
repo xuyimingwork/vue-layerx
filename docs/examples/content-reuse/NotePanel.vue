@@ -28,8 +28,8 @@ const text = ref(t('defaultNoteText'))
 <template>
   <ElInput v-model="text" type="textarea" :rows="3" />
 
-  <!-- 弹层投进 footer；页内因 visible-outside 仍就地渲染。无额外外壳。 -->
-  <LayerTemplate :to="layer" name="footer" visible-outside>
+  <!-- 弹层投进 action；页内因 visible-outside 仍就地渲染。无额外外壳。 -->
+  <LayerTemplate :to="layer" name="action" visible-outside>
     <ElButton @click="emit('preview', text)">{{ t('preview') }}</ElButton>
     <ElButton type="primary" @click="emit('save', text)">{{ t('save') }}</ElButton>
   </LayerTemplate>

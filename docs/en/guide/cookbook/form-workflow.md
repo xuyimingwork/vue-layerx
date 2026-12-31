@@ -20,7 +20,7 @@ Highlights:
 - **Unified `action` slot on shells**: `BaseDialog` renders it in the footer (alongside its built-in Cancel button) and `BaseDrawer` renders it on the right of the header; content always uses `LayerTemplate name="action"`. In `view` mode, detail content still delivers a warning icon with tooltip alongside the shell's Cancel button—content augments the shell rather than replacing it.
 - **Leave confirmation via shell `beforeClose`**: `UserForm` passes `ElDialog`'s `beforeClose` through `defineLayer` (dirty-form confirmation). `BaseDialog`'s Cancel button calls `handleClose()`, taking the same path as the X icon and backdrop click so `beforeClose` runs—never bypass it with `emit(false)`. Successful saves still use content `emit` + `closeOn`, bypassing `beforeClose`; if you don't want to close, simply don't `emit`.
 - **Per-scenario instances (in this example)**: `userCreate` / `userEdit` / `userDetail` / `userAudit`, with `mode` and callbacks configured in the second argument of `use`. In real projects, you can also use a single `UserForm` instance and pass `mode` in `open`.
-- **Approval reusable inline**: `UserAudit`'s `action` uses `visible-outside` (same action bar in two places); the inline review mode embeds the component directly without a Drawer. When inline and layer shells differ, see [Dual-Host Action Area](./action-dual-host).
+- **Approval reusable inline**: `UserAudit`'s `action` uses `visible-outside` (same action bar in two places); the inline review mode embeds the component directly without a Drawer. When inline and layer shells differ, or each host has its own action area, see [Content Reuse Across Hosts](./content-reuse).
 
 ```vue
 <LayerTemplate :to="layer" name="action">…</LayerTemplate>

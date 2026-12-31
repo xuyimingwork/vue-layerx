@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton, ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { useDialog } from '../shared/layers'
+import { useDialog } from './layers'
 import messages from './messages'
 import NotePanel from './NotePanel.vue'
 

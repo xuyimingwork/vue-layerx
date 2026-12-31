@@ -49,9 +49,9 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
     <ElButton type="primary" @click="emit('approve')">{{ t('approve') }}</ElButton>
   </DefineActions>
 
-  <!-- 弹层：平铺进 footer -->
-  <LayerTemplate v-if="layer.exists" :to="layer" name="footer">
-    <div class="footer-actions">
+  <!-- 弹层：平铺进 action -->
+  <LayerTemplate v-if="layer.exists" :to="layer" name="action">
+    <div class="layer-actions">
       <ReuseActions />
     </div>
   </LayerTemplate>
@@ -72,7 +72,7 @@ const { define: DefineActions, reuse: ReuseActions } = createReusableTemplate()
   color: var(--el-text-color-regular);
 }
 
-.footer-actions {
+.layer-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
