@@ -39,24 +39,32 @@ function rewriteHomeStaticLinks(frontmatter: Record<string, unknown>) {
   }
 }
 
-const sharedNav = [
-  {
+const playgroundNavItems = [
+  { text: 'Element Plus', link: playgroundLinks.elementPlus, target: '_blank' },
+  { text: 'Vuetify', link: playgroundLinks.vuetify, target: '_blank' },
+  { text: 'Naive UI', link: playgroundLinks.naiveUi, target: '_blank' },
+]
+
+function demosNav(chatLabel: string, adminLabel: string) {
+  return {
     text: 'Demos',
     items: [
       { text: 'Vue 3 + Element Plus', link: demosVue3Link, target: '_blank' },
       { text: 'Vue 2.7 + Element UI', link: demosVue2Link, target: '_blank' },
-      { text: 'AI Chat 场景', link: demosChatLink, target: '_blank' },
-      { text: '后台管理场景', link: demosAdminLink, target: '_blank' },
+      { text: chatLabel, link: demosChatLink, target: '_blank' },
+      { text: adminLabel, link: demosAdminLink, target: '_blank' },
     ],
-  },
-  {
-    text: 'Playground',
-    items: [
-      { text: 'Element Plus', link: playgroundLinks.elementPlus, target: '_blank' },
-      { text: 'Vuetify', link: playgroundLinks.vuetify, target: '_blank' },
-      { text: 'Naive UI', link: playgroundLinks.naiveUi, target: '_blank' },
-    ],
-  },
+  }
+}
+
+const sharedNavZh = [
+  demosNav('AI Chat 场景', '后台管理场景'),
+  { text: 'Playground', items: playgroundNavItems },
+]
+
+const sharedNavEn = [
+  demosNav('AI Chat Scenario', 'Admin Dashboard'),
+  { text: 'Playground', items: playgroundNavItems },
 ]
 
 export default defineConfig({
@@ -85,7 +93,7 @@ export default defineConfig({
               { text: 'Changelog', link: '/en/changelog' },
             ],
           },
-          ...sharedNav,
+          ...sharedNavEn,
         ],
         sidebar: {
           '/en/guide/': guideSidebar('en', '/en/guide'),
@@ -112,7 +120,7 @@ export default defineConfig({
           { text: '更新日志', link: '/changelog' },
         ],
       },
-      ...sharedNav,
+      ...sharedNavZh,
     ],
     sidebar: {
       '/guide/': guideSidebar('zh', '/guide'),
