@@ -3,10 +3,12 @@ import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
 import ElementPlus, { ID_INJECTION_KEY } from 'element-plus'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import DemoBlock from './components/DemoBlock.vue'
 import SharedDemo from './components/SharedDemo.vue'
 import DemoTry from './components/DemoTry.vue'
 import DemoDrawerHost from './components/DemoDrawerHost.vue'
+import HomeHeroDemo from './components/HomeHeroDemo.vue'
 import ApiRef from './components/ApiRef.vue'
 import { siteI18n } from './i18n'
 import './custom.css'
@@ -22,6 +24,7 @@ export default {
   Layout() {
     return h(DefaultTheme.Layout, null, {
       'layout-bottom': () => h(DemoDrawerHost),
+      'home-hero-image': () => h(HomeHeroDemo),
     })
   },
   enhanceApp({ app, router, siteData }) {

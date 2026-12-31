@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: Vue Layerx
-  text: Open dialogs like routing<br>Reuse dialog content as regular components
+  text: '<span class="hero-en-line">Open dialogs like routing</span><span class="hero-en-line hero-en-phrase"><span>Reuse dialog content</span><span>as regular components</span></span>'
   tagline: Adapt your existing Dialog / Drawer / Popup components
   actions:
     - theme: brand
