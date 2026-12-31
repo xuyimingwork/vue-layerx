@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>Open dialogs like routing</b><br />
-  Write content as regular components
+  Open dialogs like routing<br />
+  Reuse dialog content as regular components
 </p>
 
 <!-- shared:badges -->

@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: Vue Layerx
-  text: "像路由导航一样<wbr>打开弹窗"
-  tagline: 像普通组件一样复用弹窗内容<br />适配已有 Dialog / Drawer / Popup 组件
+  text: '<span class="hero-line"><span class="hero-mute">像</span><span class="hero-key">路由导航</span><span class="hero-mute">一样</span><span class="hero-key">打开弹窗</span></span><span class="hero-line"><span class="hero-mute">像</span><span class="hero-key">普通组件</span><span class="hero-mute">一样</span><span class="hero-key">复用弹窗内容</span></span>'
+  tagline: 适配已有 Dialog / Drawer / Popup 组件
   actions:
     - theme: brand
       text: 快速开始

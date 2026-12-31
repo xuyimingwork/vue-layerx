@@ -1,6 +1,6 @@
 # vue-layerx
 
-> Imperative Vue layers (dialogs, drawers, popups): open with a call-site API similar to navigation—pass per-open props, then close or await a result. Write content as regular components.
+> Imperative Vue layers (dialogs, drawers, popups): open with a call-site API similar to navigation—pass per-open props, then close or await a result. Reuse dialog content as regular components.
 
 ### Key facts
 

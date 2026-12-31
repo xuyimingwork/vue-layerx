@@ -1,7 +1,7 @@
 {
   "name": "vue-layerx",
   "version": "1.4.1",
-  "description": "Imperative Vue dialogs: open like routing, write content as regular components.",
+  "description": "Imperative Vue dialogs: open like routing, reuse dialog content as regular components.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
