@@ -99,6 +99,7 @@ function introFiles(preferApp: string) {
   })
 }
 
+// scripts/bundle-guide-md.mjs 静态读取这里的 id 和每项唯一的 import() 入口
 export const demoRegistry: Record<string, SharedDemoEntry> = {
   'getting-started': {
     async load() {
